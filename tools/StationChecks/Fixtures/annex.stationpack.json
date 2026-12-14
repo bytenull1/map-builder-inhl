@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "packId": "example.annex",
+  "packVersion": "1.2.3",
+  "minMapBuilderVersion": "1.0.0",
+  "description": {"en": "An additive manifest field"},
+  "stations": [
+    {
+      "stationKey": "solar",
+      "prefabFile": "../Prefabs/Solar Annex.station.json",
+      "name": "SolarAnnex",
+      "airlock": "df7bc926-1446-4ec1-8661-000000000010",
+      "position": [-1000, 0, 2500],
+      "yaw": 45,
+      "extra": [true, null]
+    },
+    {
+      "prefabFile": "../Prefabs/Solar Annex.station.json",
+      "name": "Relay",
+      "airlock": "auto",
+      "radius": 2500,
+      "seed": -17
+    }
+  ]
+}

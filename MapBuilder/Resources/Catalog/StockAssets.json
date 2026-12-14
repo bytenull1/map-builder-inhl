@@ -1,0 +1,4398 @@
+[
+  {
+    "Id": "shipyard.floor.block",
+    "Name": "Floor block",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]"
+  },
+  {
+    "Id": "shipyard.wall.block",
+    "Name": "Wall block",
+    "Category": "Wall",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Walls/BlockWall[0]"
+  },
+  {
+    "Id": "shipyard.door.frame",
+    "Name": "Door frame",
+    "Category": "Doorway",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Doors/DoorFrame[0]"
+  },
+  {
+    "Id": "shipyard.ceiling.block",
+    "Name": "Ceiling block",
+    "Category": "Ceiling",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Ceil/BlockCeil[0]"
+  },
+  {
+    "Id": "shipyard.prop.corner-shelf",
+    "Name": "Corner shelf",
+    "Category": "Storage",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardStorage/YardStorageContent/ShelfCorner[0]"
+  },
+  {
+    "Id": "shipyard.door.gate",
+    "Name": "Interior door",
+    "Category": "Doorway",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Doors/DoorFrame[0]"
+  },
+  {
+    "Id": "fuelstation.prop.dining-table",
+    "Name": "Dining table",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelKitchen/FuelKitchenContent/Table (1)"
+  },
+  {
+    "Id": "shipyard.prop.trash-can",
+    "Name": "Trash can",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/TrashCan",
+    "Native": true,
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "shipyard.dock.airlock",
+    "Name": "Docking airlock",
+    "Category": "Dock",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Airlocks/Docker"
+  },
+  {
+    "Id": "shipyard.door.boarding-hatch",
+    "Name": "Docking boarding hatch",
+    "Category": "Doorway",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Airlocks/Docker"
+  },
+  {
+    "Id": "shipyard.door.docked-hatch",
+    "Name": "Docked hatch (open)",
+    "Category": "Doorway",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Airlocks/Docker"
+  },
+  {
+    "Id": "shipyard.floor.panel",
+    "Name": "Panel floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor01"
+  },
+  {
+    "Id": "shipyard.floor.arrow",
+    "Name": "Arrow floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor02arrow"
+  },
+  {
+    "Id": "shipyard.floor.service",
+    "Name": "Service floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor04clear"
+  },
+  {
+    "Id": "stock.floor.corner",
+    "Name": "Chamfered floor",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockFloorCorner",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.ramp",
+    "Name": "Ramp floor",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockFloorSlopeFlat",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.stairs",
+    "Name": "Steel stairs",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockStairs",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.corridor",
+    "Name": "Corridor deck",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/ShipParts/corridor_floor",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.wall.corner",
+    "Name": "Inside wall corner",
+    "Category": "Wall",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockWallCorner",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.wall.hull",
+    "Name": "Hull side wall",
+    "Category": "Wall",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockWallOutside",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.wall.hull-corner",
+    "Name": "Angled hull corner",
+    "Category": "Wall",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockWallOutsideCorner",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.railing",
+    "Name": "Safety railing",
+    "Category": "Trim",
+    "Collision": "Box",
+    "Source": "Resources:Prefabs/StationParts/Fence"
+  },
+  {
+    "Id": "shipyard.ceiling.ribbed",
+    "Name": "Ribbed ceiling",
+    "Category": "Ceiling",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Ceil/BlockCeil[0]",
+    "Material": "models/blockceil/blockceil01"
+  },
+  {
+    "Id": "shipyard.ceiling.panel",
+    "Name": "Panel ceiling",
+    "Category": "Ceiling",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Ceil/BlockCeil[0]",
+    "Material": "models/blockceil/blockceil02"
+  },
+  {
+    "Id": "stock.ceiling.corner",
+    "Name": "Chamfered ceiling",
+    "Category": "Ceiling",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockCeilCorner",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ceiling.slope",
+    "Name": "Sloped ceiling",
+    "Category": "Ceiling",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockCeilSlope",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ceiling.corridor",
+    "Name": "Corridor canopy",
+    "Category": "Ceiling",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/ShipParts/ceil_corridor",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.window.straight",
+    "Name": "Hull window",
+    "Category": "Window",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/BlockWallOutsideWindow",
+    "Details": [
+      "Glass"
+    ]
+  },
+  {
+    "Id": "stock.window.straight-mirrored",
+    "Name": "Hull window (mirrored)",
+    "Category": "Window",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/BlockWallOutsideWindow",
+    "MirrorX": true,
+    "Details": [
+      "Glass"
+    ]
+  },
+  {
+    "Id": "stock.window.corner",
+    "Name": "Panoramic corner window",
+    "Category": "Window",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/BlockWallOutsideCornerWindow",
+    "Details": [
+      "Glass"
+    ]
+  },
+  {
+    "Id": "stock.window.passage",
+    "Name": "Glazed passage",
+    "Category": "Window",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/BlockAirlockWindow",
+    "Details": [
+      "Glass"
+    ]
+  },
+  {
+    "Id": "stock.door.passage",
+    "Name": "Wide passage frame",
+    "Category": "Doorway",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockAirlockThin",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.door.split",
+    "Name": "Split hatch",
+    "Category": "Doorway",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Doors/Door01",
+    "TileConnectors": false,
+    "Details": [
+      "DoorL",
+      "DoorR"
+    ]
+  },
+  {
+    "Id": "stock.door.armored",
+    "Name": "Armored hatch",
+    "Category": "Doorway",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Doors/Door05",
+    "TileConnectors": false,
+    "Details": [
+      "DoorL",
+      "DoorR"
+    ]
+  },
+  {
+    "Id": "stock.furniture.office-chair",
+    "Name": "Office chair",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Furniture/OfficeChair",
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.couch",
+    "Name": "Lounge couch",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Furniture/OfficeCouch",
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.armchair",
+    "Name": "Lounge armchair",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Furniture/OfficeCouchSmall",
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.chair",
+    "Name": "Utility chair",
+    "Category": "Furniture",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Furniture/Chair",
+    "Native": true
+  },
+  {
+    "Id": "stock.furniture.desk",
+    "Name": "Work desk",
+    "Category": "Furniture",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Furniture/OfficeTable"
+  },
+  {
+    "Id": "stock.furniture.corner-desk",
+    "Name": "Corner desk",
+    "Category": "Furniture",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Furniture/OfficeTableCorner"
+  },
+  {
+    "Id": "stock.furniture.bed",
+    "Name": "Bunk bed",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/StagedBed",
+    "Details": [
+      "BedPlate",
+      "Bed"
+    ],
+    "Native": true
+  },
+  {
+    "Id": "stock.furniture.single-bed",
+    "Name": "Single bed",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/Bed",
+    "Native": true
+  },
+  {
+    "Id": "stock.furniture.fridge",
+    "Name": "Galley refrigerator",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/Fridge",
+    "Details": [
+      "Fridge",
+      "FridgeDoor/Door"
+    ],
+    "Native": true
+  },
+  {
+    "Id": "stock.storage.locker",
+    "Name": "Suit locker",
+    "Category": "Storage",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/Locker",
+    "Details": [
+      "DoorAnchor/Door"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.storage.metal-case",
+    "Name": "Steel storage case",
+    "Category": "Storage",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Furniture/MetalBox"
+  },
+  {
+    "Id": "stock.prop.plant",
+    "Name": "Potted plant",
+    "Category": "Prop",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Furniture/PlantPot",
+    "Details": [
+      "Plant"
+    ],
+    "Native": true,
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.furniture.decoding-console",
+    "Name": "Decoding console",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardLibrary/YardLibraryContent/DecodingTable",
+    "Details": [
+      "ChipPlacer/Chip",
+      "Button/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.vending",
+    "Name": "Drink vending",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/VendingMachineDrink",
+    "Details": [
+      "Button/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.storage.cardboard",
+    "Name": "Cardboard carton",
+    "PlaytestPickup": "Native",
+    "Category": "Storage",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/CardboardBox",
+    "Native": true
+  },
+  {
+    "Id": "stock.storage.basket",
+    "Name": "Utility basket",
+    "PlaytestPickup": "Native",
+    "Category": "Storage",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/ItemBasket",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.15625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.lighting.white-lamp",
+    "Name": "White standing lamp",
+    "PlaytestPickup": "Native",
+    "Category": "Lighting",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelBackyard/FuelBackyardContent/LampWhite",
+    "Native": true
+  },
+  {
+    "Id": "stock.lighting.purple-lamp",
+    "Name": "Purple standing lamp",
+    "PlaytestPickup": "Native",
+    "Category": "Lighting",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/LampPurple",
+    "Native": true
+  },
+  {
+    "Id": "stock.lighting.street-lamp",
+    "Name": "Exterior lamp post",
+    "Category": "Lighting",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelBackyard/FuelBackyardContent/StreetLamp",
+    "Details": [
+      "Light"
+    ],
+    "Native": true
+  },
+  {
+    "Id": "stock.lighting.panel",
+    "Name": "Square light panel",
+    "Category": "Lighting",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Powerables/LightPanel",
+    "Native": true
+  },
+  {
+    "Id": "stock.lighting.strip",
+    "Name": "Strip light fixture",
+    "Category": "Lighting",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Powerables/LightPanelThin",
+    "Native": true
+  },
+  {
+    "Id": "stock.lighting.switch",
+    "Name": "Room light switch",
+    "Category": "Lighting",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Emitters/SwitchBased",
+    "Details": [
+      "Handle"
+    ],
+    "Native": true
+  },
+  {
+    "Id": "shipyard.prop.sell-station",
+    "Name": "Sales bay",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/SellStation",
+    "Details": [
+      "TransportElevatorPanel",
+      "BottomPart",
+      "UpperPart",
+      "UpperPart (1)",
+      "GameObject/DoorAnchor/Door",
+      "FenceShort",
+      "FenceShort (1)",
+      "FenceShort (2)",
+      "FenceShort (3)",
+      "FenceShort (4)"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.sell-kiosk",
+    "Name": "Compact sales bay",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelEntry/FuelEntryContent/SellStation",
+    "Details": [
+      "BottomPart",
+      "UpperPart",
+      "DoorAnchor/Door"
+    ],
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.3125,
+      0
+    ],
+    "YawOffset": 180
+  },
+  {
+    "Id": "shipyard.prop.shop-terminal",
+    "Name": "Shop terminal",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/ShopStation",
+    "Details": [
+      "SmallButtonUp/Button",
+      "SmallButtonDown/Button",
+      "SmallButtonLeft/Button",
+      "SmallButtonRight/Button",
+      "SmallButtonEnter/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "shipyard.prop.cryo-capsule",
+    "Name": "Cryo capsule",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardCryo/YardCryoContent/CrioCapsule2",
+    "Details": [
+      "DoorPivot/CrioCapsuleDoor"
+    ]
+  },
+  {
+    "Id": "shipyard.prop.poster",
+    "Name": "Station poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/Poster",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.asteroid-tiny",
+    "Name": "Tiny asteroid",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/StationParts/TinyAsteroid",
+    "PropSection": "ExteriorScenery"
+  },
+  {
+    "Id": "stock.prop.asteroid-small",
+    "Name": "Small asteroid",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/StationParts/SmallAsteroid",
+    "PropSection": "ExteriorScenery"
+  },
+  {
+    "Id": "stock.prop.asteroid-medium",
+    "Name": "Medium asteroid",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/StationParts/MediumAsteroid",
+    "PropSection": "ExteriorScenery"
+  },
+  {
+    "Id": "fuelstation.prop.tank",
+    "Name": "Exterior tank",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/FuelStationParts/Structures/HugeFuelTank",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "solarstation.prop.array",
+    "Name": "Solar array",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "StaticObjects/SolarStationParts/SolarPanels/SolarPanel[0]",
+    "Details": [
+      "SolarArray",
+      "BlockStructurePileBase (4)"
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.hull.dock-block",
+    "Name": "Airlock hull block",
+    "Category": "Wall",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Airlocks/BlockAirlock",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.hull.dock-trim",
+    "Name": "Airlock hull trim",
+    "Category": "Trim",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Airlocks/BlockAirlockThin",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.hull.dock-window",
+    "Name": "Airlock window",
+    "Category": "Window",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/Airlocks/BlockAirlockWindow",
+    "TileConnectors": false,
+    "Details": [
+      "Glass"
+    ]
+  },
+  {
+    "Id": "stock.hull.base",
+    "Name": "Hull fascia",
+    "Category": "Trim",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Ceil/BlockFloorOutsideSlope",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.hull.bumper",
+    "Name": "Hull bumper",
+    "Category": "Trim",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Ceil/BlockBump",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.support.block",
+    "Name": "Structural pile block",
+    "Category": "Trim",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Piles/BlockStructurePile",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.support.foot",
+    "Name": "Structural pile foot",
+    "Category": "Trim",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Piles/StructurePileBase",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.support.mount",
+    "Name": "Hull mounting plate",
+    "Category": "Trim",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Piles/BlockStructurePileBase",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.support.pile",
+    "Name": "Asteroid brace",
+    "Category": "Trim",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Piles/StructurePile",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.support.bay",
+    "Name": "Bay brace",
+    "Category": "Trim",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Bay/BlockPileBay",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.support.bay-angle",
+    "Name": "Angled bay brace",
+    "Category": "Trim",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Bay/BlockPileBayTilted",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.support.bay-thin",
+    "Name": "Thin bay brace",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/BlockPileBayThin",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.wall.hull-corner-small",
+    "Name": "Small hull corner",
+    "Category": "Wall",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/BlockWallOutsideCornerSmall",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.slope",
+    "Name": "Sloped floor edge",
+    "Category": "Floor",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/BlockFloorSlope",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.support.pile-block",
+    "Name": "Exterior support column",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/BlockPile",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.railing-short",
+    "Name": "Short safety railing",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/FenceShort",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.railing-stairs",
+    "Name": "Stair railing",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/FenceShortStairs",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.railing-broken",
+    "Name": "Damaged railing",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/StationParts/FenceBroken",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.railing-metal",
+    "Name": "Heavy metal railing",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "StaticObjects/FuelStationParts/Structures/FenceMetal",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.storage.closet",
+    "Name": "Utility closet",
+    "Category": "Storage",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/Closet",
+    "Details": [
+      "GameObject",
+      "plate",
+      "plate (1)",
+      "cuboid"
+    ],
+    "Native": true,
+    "YawOffset": 270
+  },
+  {
+    "Id": "stock.storage.chest",
+    "Name": "Equipment chest",
+    "Category": "Storage",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/Chest",
+    "Details": [
+      "ChestHood"
+    ],
+    "Native": true
+  },
+  {
+    "Id": "stock.prop.plants-panel",
+    "Name": "Hydroponic plant rack",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/PlantsPanel",
+    "Details": [
+      "Sprinkler",
+      "Plant"
+    ],
+    "Native": true,
+    "PivotOffset": [
+      0,
+      -0.09375,
+      0
+    ],
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.lighting.alarm",
+    "Name": "Alarm beacon",
+    "Category": "Lighting",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Powerables/AlarmLamp",
+    "Native": true
+  },
+  {
+    "Id": "stock.prop.antennas",
+    "Name": "Antenna array",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/StationParts/AntennasArray",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.transformer",
+    "Name": "Wall power transformer",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/DecoTransformator",
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.pipe",
+    "Name": "Conduit pipe",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "StaticObjects/FuelStationParts/Structures/Pipe02",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.furniture.vending-cereal",
+    "Name": "Food vending",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/VendingMachineCereal",
+    "Details": [
+      "Button/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.pilot-chair",
+    "Name": "Crew station chair",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/PilotChair",
+    "Details": [
+      "Chair"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.station.eva-airlock",
+    "Name": "EVA outer airlock",
+    "Category": "Dock",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Airlocks/Airlock",
+    "Details": [
+      "Door03 Outer",
+      "Door03 Inner",
+      "Content/Hatch/HatchMesh",
+      "Content/AirlockDisplay",
+      "Content/ButtonBased"
+    ],
+    "Native": true
+  },
+  {
+    "Id": "stock.station.elevator",
+    "Name": "Multi-floor elevator",
+    "Category": "Room",
+    "Collision": "Compound",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenMain/OxygenMainContent/Elevator",
+    "Details": [
+      "TransportElevatorPlatform",
+      "TransportElevatorBase",
+      "TransportElevatorDoor",
+      "TransportElevatorPanel (1)",
+      "TransportElevatorPanel (2)"
+    ],
+    "TileConnectors": false,
+    "Native": true,
+    "PivotOffset": [
+      1.928,
+      0,
+      -4.214
+    ]
+  },
+  {
+    "Id": "stock.station.fuel-refiller",
+    "Name": "Fuel refill terminal",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Terminals/RefillingTerminalFuel",
+    "Details": [
+      "SmallButtonBased"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.station.oxygen-refiller",
+    "Name": "Oxygen refill terminal",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Terminals/RefillingTerminalOxygen",
+    "Details": [
+      "SmallButtonBased"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.station.solar-controller",
+    "Name": "Solar panel controller",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Terminals/SolarPanelController",
+    "Details": [
+      "SmallButtonBased"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.station.cell-energy",
+    "Name": "Energy dispenser",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent/CellManufactor",
+    "Details": [
+      "SmallButtonBased"
+    ],
+    "Native": true,
+    "PivotOffset": [
+      0.1875,
+      0.3125,
+      -0.28125
+    ],
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.station.cell-oxygen",
+    "Name": "Oxygen dispenser",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenMain/OxygenMainContent/CellManufacturerOxygen",
+    "Details": [
+      "SmallButtonBased"
+    ],
+    "Native": true,
+    "PivotOffset": [
+      0.1875,
+      0.3125,
+      -0.28125
+    ],
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.station.cell-fuel",
+    "Name": "Fuel dispenser",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelBackyard/FuelBackyardContent/CellManufacturerFuel",
+    "Details": [
+      "SmallButtonBased"
+    ],
+    "Native": true,
+    "PivotOffset": [
+      0.1875,
+      0.3125,
+      -0.28125
+    ],
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.station.furnace",
+    "Name": "Ore processor furnace",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelRefinery/FuelRefineryContent/Furnace",
+    "Details": [
+      "SwitchBased",
+      "Red",
+      "FuelController"
+    ],
+    "TileConnectors": false,
+    "Native": true,
+    "PivotOffset": [
+      -0.37,
+      0,
+      -0.085
+    ],
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.trim.fence-gate",
+    "Name": "Safety railing gate",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "StaticObjects/FuelStationParts/Structures/FenceGate",
+    "TileConnectors": false,
+    "Native": true
+  },
+  {
+    "Id": "stock.trim.ceil-soffit",
+    "Name": "Beveled ceiling soffit",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/ShipParts/ceil_side_slope",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.ceil-soffit-wired",
+    "Name": "Wired ceiling soffit",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/ShipParts/ceil_side_slope_wires",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.ceil-angle",
+    "Name": "Angled ceiling header",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/ShipParts/ceil_front_angle",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.ceil-corner-angle",
+    "Name": "Angled ceiling corner",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/ShipParts/ceil_corner_angle",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.trim.ceil-step",
+    "Name": "Stepped bulkhead",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/ShipParts/ceil_elevation",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.cockpit",
+    "Name": "Ship cockpit hull",
+    "Category": "Ships",
+    "Collision": "OpenMesh",
+    "Source": "Resources:prefabs/shipparts/cockpit",
+    "TileConnectors": false,
+    "PreviewDirection": [
+      -0.9,
+      0.6,
+      -1.2
+    ]
+  },
+  {
+    "Id": "stock.ship.floor",
+    "Name": "Ship floor plate",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:prefabs/shipparts/floor",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.floor-corner",
+    "Name": "Ship corner floor plate",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:prefabs/shipparts/floor_corner",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.corner-post",
+    "Name": "Ship corner post",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:prefabs/shipparts/corner",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.ceiling",
+    "Name": "Ship ceiling plate",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:prefabs/shipparts/ceil",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.ceiling-panel",
+    "Name": "Ship ceiling panel",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:prefabs/shipparts/ceil_panel",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.ceiling-front",
+    "Name": "Ship front ceiling",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:prefabs/shipparts/ceil_front",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.ceiling-corner",
+    "Name": "Ship corner ceiling",
+    "Category": "Ships",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:prefabs/shipparts/ceil_corner",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-long",
+    "Name": "Ship long wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/walllong",
+    "Details": [
+      "wall_long"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-long-outside",
+    "Name": "Ship long exterior wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/walllong",
+    "Details": [
+      "wall_long_outside"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-long-window",
+    "Name": "Ship long window wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/walllong",
+    "Details": [
+      "wall_long_window"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-long-frame",
+    "Name": "Ship long doorway wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/walllong",
+    "Details": [
+      "wall_long_frame"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-short",
+    "Name": "Ship short wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallshort",
+    "Details": [
+      "wall_short"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-short-outside",
+    "Name": "Ship short exterior wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallshort",
+    "Details": [
+      "wall_short_outside"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-short-window",
+    "Name": "Ship short window wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallshort",
+    "Details": [
+      "wall_short_window"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-short-armored",
+    "Name": "Ship armored short wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallshort",
+    "Details": [
+      "wall_short_armored"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-short-frame",
+    "Name": "Ship short doorway wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallshort",
+    "Details": [
+      "wall_short_door"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-corner",
+    "Name": "Ship corner wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallcorner",
+    "Details": [
+      "wall_corner"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-corner-window",
+    "Name": "Ship corner window wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallcorner",
+    "Details": [
+      "wall_corner_window"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.wall-cabin-side",
+    "Name": "Ship cabin side wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/cabinwall",
+    "Details": [
+      "Outside"
+    ],
+    "PivotOffset": [
+      0,
+      0,
+      3.75
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.corridor-front",
+    "Name": "Ship corridor front",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/corridorfront",
+    "Details": [
+      "CorridorFront"
+    ],
+    "TileConnectors": false,
+    "PreviewDirection": [
+      -0.9,
+      0.6,
+      -1.2
+    ]
+  },
+  {
+    "Id": "stock.ship.corridor-wall",
+    "Name": "Ship corridor wall",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallcorridor",
+    "Details": [
+      "SolidWall"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.corridor-doorway",
+    "Name": "Ship corridor door frame",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shipwalls/wallcorridor",
+    "Details": [
+      "DoorFrameWall"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.engine",
+    "Name": "Ship engine",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/parts/engine",
+    "Details": [
+      "EngineModel"
+    ],
+    "PivotOffset": [
+      -2.375,
+      0.75,
+      0.0625
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-airlock",
+    "Name": "Ship airlock room",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/airlock1x1_0",
+    "Details": [
+      "RoomPart/EmptyWall/wall_short_outside",
+      "RoomPart/Structure"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-battery-storage",
+    "Name": "Ship battery storage",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/batterystorage1x1_0",
+    "Details": [
+      "RoomPart/WallLong/wall_long_outside",
+      "RoomPart/WallCorner/wall_corner",
+      "RoomPart/WallShort/wall_short_window",
+      "RoomPart/corner",
+      "RoomPart/floor_corner",
+      "RoomPart/ceil_front",
+      "RoomPart/ceil_corner_angle",
+      "RoomPart/ceil_panel",
+      "RoomPart/ceil_side_slope_wires",
+      "RoomPart/corner (1)",
+      "RoomPart/corner (2)",
+      "RoomPart/corner (3)",
+      "RoomPart/corner (4)",
+      "RoomPart/corner (5)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-bedroom",
+    "Name": "Ship bedroom",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/bedroom1x1_0",
+    "Details": [
+      "RoomPart/WallLong/wall_long_outside",
+      "RoomPart/WallCorner/wall_corner",
+      "RoomPart/WallShort/wall_short_window",
+      "RoomPart/floor_corner",
+      "RoomPart/ceil_front_angle",
+      "RoomPart/ceil",
+      "RoomPart/ceil_corner_angle",
+      "RoomPart/ceil_side_slope",
+      "RoomPart/corner (1)",
+      "RoomPart/corner (2)",
+      "RoomPart/corner (3)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-bridge",
+    "Name": "Ship bridge",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/bridge3x1_0",
+    "Details": [
+      "RoomPart/WallCorridor/SolidWall",
+      "RoomPart/wall_long_door/SolidWall",
+      "floor",
+      "RoomPart/corridor_floor",
+      "RoomPart/ceil",
+      "RoomPart/ceil_elevation (3)",
+      "RoomPart/ceil (1)",
+      "RoomPart/ceil (2)",
+      "RoomPart/ceil (3)",
+      "RoomPart/ceil_elevation",
+      "RoomPart/ceil_elevation (1)",
+      "RoomPart/ceil_elevation (2)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-cabin",
+    "Name": "Ship cabin",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/cabin2x1_0",
+    "Details": [
+      "RoomPartCore/CabinWall/Outside",
+      "RoomPartCore/WallShort/wall_short_outside",
+      "RoomPartCore/cockpit",
+      "RoomPartFront/Glass",
+      "SolarPanelCovers/SolarPanelCabinCover"
+    ],
+    "TileConnectors": false,
+    "PreviewDirection": [
+      -0.9,
+      0.6,
+      -1.2
+    ]
+  },
+  {
+    "Id": "stock.ship.room-corridor",
+    "Name": "Ship corridor",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/corridor1x1_0",
+    "Details": [
+      "RoomPart/WallCorridor/SolidWall",
+      "RoomPart/WallCorridor (1)/SolidWall",
+      "RoomPart/WallShort/wall_short_window",
+      "RoomPart/WallShort (1)/wall_short_window",
+      "RoomPart/corridor_floor",
+      "RoomPart/ceil_corridor",
+      "RoomPart/ceil_corridor (1)",
+      "RoomPart/ceil_corridor (2)",
+      "RoomPart/ceil_corridor (3)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-corridor-long",
+    "Name": "Ship long corridor",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/corridor3x1_0",
+    "Details": [
+      "RoomPart/WallCorridor/SolidWall",
+      "RoomPart/wall_long_door/SolidWall",
+      "RoomPartGlassUp/CorridorFront/CorridorFront",
+      "RoomPartGlassDown/CorridorFront/CorridorFront",
+      "RoomPart/corridor_floor",
+      "RoomPart/ceil_corridor (1)",
+      "RoomPart/ceil_corridor (2)",
+      "RoomPart/ceil_corridor (3)",
+      "RoomPart/ceil_corridor (4)",
+      "SolarPanelCovers/SolarPanelCabinRightCover"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-corridor-glass",
+    "Name": "Ship glass corridor",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/corridor3x1_1",
+    "Details": [
+      "RoomPart/WallCorridor/SolidWall",
+      "RoomPart/WallCorridor (1)/SolidWall",
+      "RoomPart/CorridorFront/CorridorFront",
+      "RoomPart/CorridorFront (1)/CorridorFront",
+      "RoomPartGlassUp/CorridorFront/CorridorFront",
+      "RoomPartGlassDown/CorridorFront/CorridorFront",
+      "RoomPart/corridor_floor",
+      "RoomPart/ceil_corridor",
+      "RoomPart/ceil_corridor (1)",
+      "RoomPart/ceil_corridor (2)",
+      "RoomPart/ceil_corridor (3)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-engine",
+    "Name": "Ship engine room",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/engineroom2x1_1",
+    "Details": [
+      "RoomPartFuel/StaticWall/wall_long_outside",
+      "RoomPartFuel/ceil_front",
+      "RoomPartFuel/ceil_front_angle",
+      "RoomPartFuel/ceil_corner",
+      "RoomPartFuel/ceil",
+      "RoomPartFuel/ceil_corner_angle",
+      "RoomPartFuel/DecoEnginePipe",
+      "RoomPartFuel/BlockBump"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-fuel",
+    "Name": "Ship fuel room",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/fuelroom1x1_0",
+    "Details": [
+      "RoomPart/WallLong/wall_long_outside",
+      "RoomPart/WallCorner/wall_corner",
+      "RoomPart/WallShort/wall_short_window",
+      "RoomPart/floor_corner",
+      "RoomPart/ceil_front",
+      "RoomPart/ceil_corner_angle",
+      "RoomPart/ceil_panel",
+      "RoomPart/ceil_side_slope_wires",
+      "RoomPart/corner (1)",
+      "RoomPart/corner (2)",
+      "RoomPart/corner (3)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-kitchen",
+    "Name": "Ship kitchen",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/kitchenroom1x1_0",
+    "Details": [
+      "RoomPart/WallLong/wall_long_outside",
+      "RoomPart/WallCorner/wall_corner",
+      "RoomPart/WallShort/wall_short_window",
+      "RoomPart/ceil_side_slope",
+      "RoomPart/floor_corner",
+      "RoomPart/ceil_front_angle",
+      "RoomPart/ceil",
+      "RoomPart/ceil_corner_angle",
+      "RoomPart/corner (1)",
+      "RoomPart/corner (2)",
+      "RoomPart/corner (3)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-locker",
+    "Name": "Ship locker room",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/lockerroom1x1_0",
+    "Details": [
+      "RoomPart/WallLong/wall_long_outside",
+      "RoomPart/WallShort/wall_short_outside",
+      "RoomPart/ceil_front",
+      "RoomPart/floor",
+      "RoomPart/corner (1)",
+      "RoomPart/corner (2)",
+      "RoomPart/corner (3)",
+      "RoomPart/corner (4)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-planting",
+    "Name": "Ship planting room",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/plantingroom4x4_0",
+    "Details": [
+      "Part0/WallLong/wall_long_outside",
+      "Part0/WallShort/wall_short_window",
+      "Part1/WallLong/wall_long_outside",
+      "Part1/WallShort/wall_short_window",
+      "Part2/WallLong/wall_long_outside",
+      "Part2/WallShort/wall_short_window",
+      "Part3/WallLong/wall_long_outside",
+      "Part3/WallShort/wall_short_window",
+      "Part0/floor",
+      "Part0/ceil_glass",
+      "Part0/ceil_corner",
+      "Part0/ceil_front",
+      "Part0/ceil_side_slope",
+      "Part0/corner (2)",
+      "Part0/corner (3)",
+      "Part0/corner (4)",
+      "Part1/floor",
+      "Part1/ceil_glass",
+      "Part1/ceil_corner",
+      "Part1/ceil_front",
+      "Part1/ceil_side_slope",
+      "Part1/corner (4)",
+      "Part1/corner (6)",
+      "Part1/corner (5)",
+      "Part2/floor",
+      "Part2/ceil_glass",
+      "Part2/ceil_corner",
+      "Part2/ceil_front",
+      "Part2/ceil_side_slope",
+      "Part2/corner (3)",
+      "Part2/corner (4)",
+      "Part2/corner (5)",
+      "Part3/floor",
+      "Part3/ceil_glass",
+      "Part3/ceil_corner",
+      "Part3/ceil_front",
+      "Part3/ceil_side_slope",
+      "Part3/corner (1)",
+      "Part3/corner (3)",
+      "Part3/corner (2)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.room-storage",
+    "Name": "Ship storage room",
+    "Category": "Ships",
+    "Collision": "Compound",
+    "Source": "Resources:prefabs/shiprooms/storageroom1x1_0",
+    "Details": [
+      "RoomPart/WallLong/wall_long_outside",
+      "RoomPart/WallLong (1)/wall_long_outside",
+      "RoomPart/WallShort/wall_short_window",
+      "RoomPart/WallShort (1)/wall_short_window",
+      "RoomPart/BlockBump",
+      "RoomPart/BlockBump (1)",
+      "RoomPart/BlockBump (2)",
+      "RoomPart/BlockBump (3)",
+      "RoomPart/ceil",
+      "RoomPart/ceil_panel",
+      "RoomPart/floor",
+      "RoomPart/corner (1)",
+      "RoomPart/corner (2)",
+      "RoomPart/corner (3)",
+      "RoomPart/corner (4)",
+      "SolarPanelCovers/SolarPanelRightCover"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.airlock",
+    "Name": "Ship airlock",
+    "Category": "Ships",
+    "Collision": "OpenMesh",
+    "Source": "Resources:prefabs/parts/airlock",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ship.docker",
+    "Name": "Ship docker",
+    "Category": "Ships",
+    "Collision": "OpenMesh",
+    "Source": "Resources:prefabs/parts/docker",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.wall.hull-corner-wide",
+    "Name": "Wide hull corner",
+    "Category": "Wall",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/OxygenStationParts/Walls/GameObject/BaseWallOutsideCorner[0]",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.prop.ventilation",
+    "Name": "Wall vent grate",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenKitchen/OxygenKitchenContent/Ventilation",
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.climate-unit",
+    "Name": "Wall AC climate unit",
+    "Category": "Prop",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardWorkshop/YardWorkshopContent/ClimatGeneratorOffice",
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.duct-large",
+    "Name": "Large duct elbow",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Decorations/Pipe00",
+    "PreviewDirection": [
+      -0.9,
+      0.6,
+      -1.2
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.storage.shelf-mirrored",
+    "Name": "Corner shelf (mirrored)",
+    "Category": "Storage",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Furniture/ShelfCorner",
+    "MirrorX": true
+  },
+  {
+    "Id": "stock.furniture.workbench",
+    "Name": "Workshop counter bench",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardWorkshop/YardWorkshopContent/RepairTable",
+    "Details": [
+      "OfficeTableCorner",
+      "OfficeTable"
+    ],
+    "PivotOffset": [
+      3.226,
+      0,
+      -5.596
+    ]
+  },
+  {
+    "Id": "stock.furniture.lab-table",
+    "Name": "Long work table",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenConservatoryRB/OxygenConservatoryRBContent/Table",
+    "Details": [
+      "RightTable",
+      "LeftTable"
+    ]
+  },
+  {
+    "Id": "stock.furniture.data-console",
+    "Name": "Data bench",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Terminals/DataTable",
+    "Details": [
+      "Button"
+    ],
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.prop.pipe-elbow",
+    "Name": "Conduit pipe elbow",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Decorations/Pipe01",
+    "PreviewDirection": [
+      -0.9,
+      0.6,
+      -1.2
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.pipe-small",
+    "Name": "Small pipe bend",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Decorations/Pipe03",
+    "PreviewDirection": [
+      -0.9,
+      0.6,
+      -1.2
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.pipe-joint",
+    "Name": "Pipe collar joint",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Pipe_Joint",
+    "PivotOffset": [
+      0,
+      0.069,
+      0
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.hanging-bay-wire",
+    "Name": "Hanging bay wire",
+    "Category": "Prop",
+    "Collision": "Source",
+    "Source": "StaticObjects[0]/ShipyardStationParts[0]/Bay[0]/Wire[0]",
+    "TileConnectors": false,
+    "MirrorX": true,
+    "VisualOnly": true,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.wire",
+    "Name": "Wall conduit wire",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Decorations/Wire",
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.thin-wire",
+    "Name": "Thin wall wire",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Decorations/ThinWire",
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.poster-scheme",
+    "Name": "Blueprint poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardWorkshop/YardWorkshopContent/Poster (4)",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-future",
+    "Name": "Future station poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/Poster (1)",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-knowledge",
+    "Name": "Knowledge poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardLibrary/YardLibraryContent/Poster",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-fuel",
+    "Name": "Fuel depot poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelEntry/FuelEntryContent/Poster",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-cats",
+    "Name": "Station cats poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardStorage/YardStorageContent/Poster",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.holo-monitor",
+    "Name": "Holo status monitor",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardWorkshop/YardWorkshopContent/CryoPodsMonitor (1)",
+    "Details": [
+      "DisplayBase"
+    ],
+    "Native": true,
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.airlock-display",
+    "Name": "Wall status display",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Terminals/AirlockDisplay",
+    "PreviewDirection": [
+      0.45,
+      0.28,
+      -1.0
+    ],
+    "PreviewRoll": 90,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.furniture.blueprint-console",
+    "Name": "Blueprint desk",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Terminals/ShipEditor",
+    "Details": [
+      "Touchpad"
+    ]
+  },
+  {
+    "Id": "stock.furniture.suit-terminal",
+    "Name": "Ship skin changer",
+    "HiddenInBrowser": true,
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Terminals/SkinChanger",
+    "Details": [
+      "Prev SmallButtonBased",
+      "Next SmallButtonBased",
+      "Buy SmallButtonBased"
+    ],
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.prop.trash-box",
+    "Name": "Trash bin box",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Trash_Box",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.101,
+      0
+    ],
+    "PropSection": "Decorations"
+  },
+  {
+    "Id": "stock.prop.trash-paper",
+    "Name": "Crumpled paper clutter",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Trash",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.055,
+      0
+    ],
+    "PropSection": "Decorations"
+  },
+  {
+    "Id": "stock.prop.repair-kit",
+    "Name": "Toolbox repair kit",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Repair_Kit",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.133,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.first-aid-kit",
+    "Name": "First aid kit",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/First_Aid_Kit",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.133,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.storage.gold-crate",
+    "Name": "Reinforced cargo crate",
+    "PlaytestPickup": "Native",
+    "Category": "Storage",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardWorkshop/YardWorkshopContent/GoldCrate",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.166,
+      0
+    ]
+  },
+  {
+    "Id": "stock.storage.encoded-crate",
+    "Name": "Sealed metal crate",
+    "PlaytestPickup": "Native",
+    "Category": "Storage",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Encoded_Box",
+    "PivotOffset": [
+      0,
+      0.197,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.chip-stand",
+    "Name": "Desk chip rack",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Items/Chip_Stand",
+    "Details": [
+      "Chip_Stand"
+    ],
+    "PivotOffset": [
+      0,
+      0.052,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.music-box",
+    "Name": "Station speaker box",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Decorations/MusicBox",
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.radio",
+    "Name": "Desk radio",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Radio",
+    "Details": [
+      "antenna"
+    ],
+    "PivotOffset": [
+      0,
+      0.136,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.fuel-tank-indoor",
+    "Name": "Industrial fuel cylinder",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent/FuelTank (1)",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.canister-energy",
+    "Name": "Energy canister",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Energy_Cell",
+    "PivotOffset": [
+      0,
+      0.164,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.canister-oxygen",
+    "Name": "Oxygen canister",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Oxygen_Cylinder",
+    "PivotOffset": [
+      0,
+      0.164,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.canister-fuel",
+    "Name": "Fuel canister",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Fuel_Barrel",
+    "PivotOffset": [
+      0,
+      0.164,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.lighting.red-lamp",
+    "Name": "Red standing lamp",
+    "PlaytestPickup": "Native",
+    "Category": "Lighting",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Red_Lamp",
+    "Native": true
+  },
+  {
+    "Id": "stock.furniture.vending-snack",
+    "Name": "Snack vending",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Terminals/VendingMachineGranola",
+    "Details": [
+      "Button/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.vending-juice",
+    "Name": "Juice vending",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Terminals/VendingMachineJuice",
+    "Details": [
+      "Button/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.task-dispenser",
+    "Name": "Task chip dispenser",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Terminals/ChipDispenser",
+    "Details": [
+      "SmallButtonTake/Button",
+      "SmallButtonPrev/Button",
+      "SmallButtonNext/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.prop.keypad",
+    "Name": "Wall keypad lock",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Emitters/PinCodeTemp",
+    "Details": [
+      "PointLight/Green",
+      "PointLight/Red"
+    ],
+    "Native": true,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.furniture.pin-changer",
+    "Name": "Code lock",
+    "Category": "Furniture",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Terminals/PinCodeChanger",
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.prop.miner-bot-sitting",
+    "Name": "Miner robot (sitting)",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelBackyard/FuelBackyardContent/MinerBot",
+    "Details": [
+      "Bot"
+    ],
+    "PivotOffset": [
+      0,
+      -0.452,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "Robots"
+  },
+  {
+    "Id": "stock.prop.miner-bot",
+    "Name": "Miner robot (standing)",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Entities/MinerBot",
+    "Details": [
+      "Bot"
+    ],
+    "YawOffset": 180,
+    "PropSection": "Robots"
+  },
+  {
+    "Id": "stock.prop.oxygen-bot",
+    "Name": "Oxygen station robot",
+    "Category": "Prop",
+    "Collision": "Source",
+    "Source": "StaticObjects[0]/OxygenStationParts[0]/IndoorEnvironment[0]/OxygenMain[0]/OxygenMainContent[0]/OxygenBot[0]",
+    "Native": true,
+    "NativeOriginal": true,
+    "YawOffset": 180,
+    "PropSection": "Robots"
+  },
+  {
+    "Id": "stock.prop.mining-drill",
+    "Name": "Mining drill",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Terminals/Drill",
+    "Details": [
+      "DrillBase",
+      "DrillBaseHolder",
+      "DrillHolder",
+      "ButtonBased"
+    ],
+    "YawOffset": 90,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.asteroid-planetoid",
+    "Name": "Fuel station planetoid",
+    "Category": "Prop",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/FuelStationParts/AsteroidCluster/MediumAsteroid (1)",
+    "PropSection": "ExteriorScenery"
+  },
+  {
+    "Id": "stock.prop.pipe-industrial",
+    "Name": "Industrial pipe",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "StaticObjects/FuelStationParts/Structures/Pipe02",
+    "Details": [
+      "PipeJoint"
+    ],
+    "PivotOffset": [
+      0,
+      0.125,
+      0
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.support.truss-brace",
+    "Name": "Diagonal truss",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "StaticObjects/OxygenStationParts/Piles/GameObject",
+    "Details": [
+      "SmallPile",
+      "StructurePileBase (1)"
+    ],
+    "TileConnectors": false,
+    "PivotOffset": [
+      0,
+      -3.327,
+      5.9375
+    ]
+  },
+  {
+    "Id": "stock.support.truss-column",
+    "Name": "Tall truss",
+    "Category": "Trim",
+    "Collision": "Compound",
+    "Source": "StaticObjects/SolarStationParts/Piles/SmallPile",
+    "Details": [
+      "BlockStructurePile",
+      "BlockStructurePile (1)",
+      "BlockStructurePile (2)",
+      "BlockStructurePile (3)"
+    ],
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.ceiling.glass",
+    "Name": "Skylight ceiling panel",
+    "Category": "Ceiling",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/ShipParts/ceil_glass",
+    "Details": [
+      "Glass"
+    ],
+    "TileConnectors": false,
+    "PivotOffset": [
+      -0.71875,
+      -0.25,
+      -0.9375
+    ]
+  },
+  {
+    "Id": "stock.prop.engine-generator",
+    "Name": "Power generator unit",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Controllers/EngineGenerator",
+    "YawOffset": 180,
+    "PivotOffset": [
+      -0.0625,
+      0,
+      -0.0625
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.battery-rack",
+    "Name": "Heavy battery unit",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Parts/Battery",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.oxygen-cylinder-large",
+    "Name": "Horizontal oxygen tank",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Parts/OxygenCylinder",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.solar-tile",
+    "Name": "Solar panel tile",
+    "Category": "Prop",
+    "Collision": "Box",
+    "Source": "Resources:Prefabs/Parts/SolarPanel",
+    "PivotOffset": [
+      0,
+      -0.094,
+      0
+    ],
+    "PreviewDirection": [
+      0.7,
+      1.3,
+      0.8
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.breaker-panel",
+    "Name": "Breaker panel",
+    "PreviewDirection": [
+      0.35,
+      0.25,
+      1.0
+    ],
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Controllers/Breaker",
+    "Details": [
+      "ElectricityPanelGate",
+      "SwitchLights",
+      "SwitchDoors",
+      "SwitchConsumers",
+      "ElectricityController/BatteryController",
+      "ElectricityController/SmallButton"
+    ],
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.oxygen-panel",
+    "Name": "O2 console",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Controllers/OxygenController",
+    "Details": [
+      "SmallButton",
+      "Switch"
+    ],
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.lifecare-panel",
+    "Name": "Status screen",
+    "PreviewDirection": [
+      0.22,
+      0.18,
+      1.0
+    ],
+    "PreviewRoll": -90,
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Controllers/LifecareController",
+    "Details": [
+      "SmallButtonSwitch",
+      "SmallButtonScan",
+      "SmallButtonSwitchUnits"
+    ],
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.furniture.vending-energy",
+    "Name": "Energy vending",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Terminals/VendingMachineEnergy",
+    "Details": [
+      "Button/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.vending-fish",
+    "Name": "Fish vending",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Terminals/VendingMachineFish",
+    "Details": [
+      "Button/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.furniture.vending-meatballs",
+    "Name": "Meal vending",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Terminals/VendingMachineMeatballs",
+    "Details": [
+      "Button/Button"
+    ],
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.prop.ore-common",
+    "Name": "Raw ore chunk",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Ore",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.094,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.ore-rich",
+    "Name": "Rich ore chunk",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Rich_Ore",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.094,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.ore-rock",
+    "Name": "Asteroid rock sample",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Rock",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.094,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.trophy",
+    "Name": "Station trophy",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Trophy",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.063,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.broken-tablet",
+    "Name": "Broken data tablet",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Broken_Tablet",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.188,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.first-aid-pack",
+    "Name": "Medical pouch",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/First_Aid_Pack",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.094,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.plush-lord",
+    "Name": "Lord plushie",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Lord_Plush",
+    "Details": [
+      "Red",
+      "Red (1)",
+      "Red (2)",
+      "Red (3)"
+    ],
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.144,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.plush-dieter",
+    "Name": "Dieter plushie",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Dieter_Plush",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      -0.007,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.plush-hyena",
+    "Name": "Hyena plushie",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Hyena_Plush",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.125,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.plush-wypher",
+    "Name": "Wypher plushie",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Wypher_Plush",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.144,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.floor.clean",
+    "Name": "Clean tile floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor00clear"
+  },
+  {
+    "Id": "stock.floor.trim",
+    "Name": "Trimmed floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor02"
+  },
+  {
+    "Id": "stock.floor.grid",
+    "Name": "Grid tile floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor03"
+  },
+  {
+    "Id": "stock.floor.industrial",
+    "Name": "Industrial floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor05"
+  },
+  {
+    "Id": "stock.floor.bay-arrow",
+    "Name": "Bay arrow floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor05arrow"
+  },
+  {
+    "Id": "stock.floor.slope-bay",
+    "Name": "Bay sloped floor",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloorSlope",
+    "TileConnectors": false,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.ceiling.industrial",
+    "Name": "Industrial ceiling",
+    "Category": "Ceiling",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Ceil/BlockCeil[0]",
+    "Material": "models/blockceil/blockceil03"
+  },
+  {
+    "Id": "stock.furniture.single-bed-red",
+    "Name": "Red single bed",
+    "Category": "Furniture",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenBedroom/OxygenBedroomContent/Bed (1)",
+    "Native": true
+  },
+  {
+    "Id": "stock.furniture.couch-red",
+    "Name": "Red lounge couch",
+    "Category": "Furniture",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenObserver/OxygenObserverContent/OfficeCouch (1)",
+    "Native": true,
+    "YawOffset": 180
+  },
+  {
+    "Id": "stock.storage.metal-case-closed",
+    "Name": "Closed steel case",
+    "Category": "Storage",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/MetalBox (1)",
+    "YawOffset": 90
+  },
+  {
+    "Id": "stock.storage.weird-box",
+    "Name": "Marked cargo box",
+    "PlaytestPickup": "Native",
+    "Category": "Storage",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Weird_Box",
+    "Native": true
+  },
+  {
+    "Id": "stock.prop.poster-believe",
+    "Name": "Believe poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Furniture/Poster",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-kiwi",
+    "Name": "Kiwi juice poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenKitchen/OxygenKitchenContent/Poster",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-qr",
+    "Name": "QR code poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenBedroom/OxygenBedroomContent/Poster",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-green",
+    "Name": "Green pinup poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelBedroom/FuelBedroomContent/Poster (1)",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-white",
+    "Name": "White pinup poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelBedroom/FuelBedroomContent/Poster (2)",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.poster-monster",
+    "Name": "Monster poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelBedroom/FuelBedroomContent/Poster",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.fuel-generator",
+    "Name": "Fuel generator unit",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Controllers/FuelGenerator",
+    "Details": [
+      "FuelGenerator",
+      "SwitchBased",
+      "Pipe03"
+    ],
+    "PivotOffset": [
+      0,
+      0.125,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.climate-panel",
+    "Name": "Climate panel",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Controllers/ClimateController",
+    "Details": [
+      "Switch",
+      "Lights",
+      "ClimatController"
+    ],
+    "PivotOffset": [
+      0,
+      0.598,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.engine-panel",
+    "Name": "Engine control panel",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Controllers/EngineController",
+    "Details": [
+      "Lights",
+      "SwitchBased Afterburner",
+      "SwitchBased Generation"
+    ],
+    "YawOffset": 180,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.cell-loader",
+    "Name": "Cell loader",
+    "PreviewDirection": [
+      0.48,
+      0.32,
+      1.0
+    ],
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Controllers/ResourceLoader",
+    "Details": [
+      "SmallButtonDrop",
+      "SmallButtonFill"
+    ],
+    "YawOffset": 90,
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.fuel-tank-rust",
+    "Name": "Rusty fuel tank",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Parts/FuelTank",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "solarstation.prop.fuel-tank-striped",
+    "Name": "Yellow-striped fuel tank",
+    "Category": "Prop",
+    "Collision": "Source",
+    "Source": "StaticObjects[0]/SolarStationParts[0]/IndoorEnvironment[0]/SolarL[0]/SolarLContent[0]/FuelTank[0]",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.maintenance-bot",
+    "Name": "Maintenance robot",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Entities/MaintenanceBot",
+    "Details": [
+      "Bot"
+    ],
+    "YawOffset": 180,
+    "PropSection": "Robots"
+  },
+  {
+    "Id": "stock.prop.plant-brown",
+    "Name": "Terracotta plant",
+    "Category": "Prop",
+    "Collision": "OpenMesh",
+    "Source": "StaticObjects/OxygenStationParts/IndoorEnvironment/OxygenBedroom/OxygenBedroomContent/PlantPot",
+    "Details": [
+      "Plant"
+    ],
+    "Native": true,
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.prop.cleaning-brush",
+    "Name": "Cleaning brush",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Brush",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.094,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.metal-pipe",
+    "Name": "Scrap metal pipe",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Metal_Pipe",
+    "Native": true,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.skull",
+    "Name": "Station skull",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Skull",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.249,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.energy-drink",
+    "Name": "Energy drink can",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Energy_Drink",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.094,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.kiwi-juice",
+    "Name": "Kiwi juice carton",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Kiwi_Juice",
+    "Native": true,
+    "PivotOffset": [
+      0,
+      0.141,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.space-suit",
+    "Name": "EVA suit",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Space_Suit",
+    "Details": [
+      "helmet"
+    ],
+    "PivotOffset": [
+      0,
+      0.219,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.pilot-suit",
+    "Name": "Pilot suit",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Pilot_Suit",
+    "Details": [
+      "helmet"
+    ],
+    "PivotOffset": [
+      0,
+      0.125,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.backpack",
+    "Name": "Field backpack",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Backpack",
+    "Details": [
+      "Handle"
+    ],
+    "PivotOffset": [
+      0,
+      0.188,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.utility-belt",
+    "Name": "Utility belt",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Belt",
+    "PivotOffset": [
+      0,
+      0.125,
+      0
+    ],
+    "YawOffset": 180,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.memory-unit",
+    "Name": "Mass memory unit",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Mass_Memory_Unit",
+    "PivotOffset": [
+      0,
+      0.125,
+      0
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.decal-dirt",
+    "Name": "Floor dirt decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent/Dirt (11)",
+    "Native": true,
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.decal-dust",
+    "Name": "Floor dust decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent/DirtDust (7)",
+    "Native": true,
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.decal-footprints",
+    "Name": "Footprints decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent/DirtFootprints (9)",
+    "Native": true,
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.decal-smudge",
+    "Name": "Floor smudge decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "World/Anchor/OldShip/Dirt (10)",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.decal-scuff",
+    "Name": "Light scuff decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "World/Anchor/OldShip/Dirt (5)",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.decal-secret",
+    "Name": "Strange mark decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "World/Anchor/OldShip/DirtSecret",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.asteroid-shipyard",
+    "Name": "Shipyard planetoid",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/Asteroids/MediumAsteroid[1]",
+    "VisualOnly": true,
+    "PropSection": "ExteriorScenery"
+  },
+  {
+    "Id": "stock.prop.solar-column",
+    "Name": "Solar caged column",
+    "Category": "Prop",
+    "HiddenInBrowser": true,
+    "Collision": "Compound",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent",
+    "Details": [
+      "Base",
+      "Base (1)",
+      "Fence",
+      "FuelTank (1)"
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.trim.solar-column-mount",
+    "Name": "Solar column mount",
+    "Category": "Trim",
+    "Collision": "Source",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent/Base[0]"
+  },
+  {
+    "Id": "stock.trim.solar-column-panel",
+    "Name": "Solar column side panel",
+    "Category": "Trim",
+    "Collision": "Source",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent/Base[0]/Gate (1)[0]"
+  },
+  {
+    "Id": "stock.prop.corpse",
+    "Name": "Fuel station corpse",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Decorations/Corpse",
+    "PropSection": "Decorations"
+  },
+  {
+    "Id": "stock.prop.decal-blood",
+    "Name": "Blood decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarConnectorR/SolarConnectorRContent/DirtBlood",
+    "Native": true,
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.decal-blood-smudge",
+    "Name": "Blood smudge decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Decals/DirtBloodSmudge",
+    "Native": true,
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.decal-code",
+    "Name": "Code decal",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Decals/DirtCode",
+    "VisualOnly": true,
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.plant-red",
+    "Name": "Red potted plant",
+    "Category": "Prop",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Furniture/PlantPot",
+    "Details": [
+      "Plant"
+    ],
+    "Native": true,
+    "Material": "Models/PlantPot/PlantPotRed",
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.prop.christmas-tree",
+    "Name": "Christmas tree",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Furniture/ChristmasTree",
+    "Details": [
+      "ChristmasTree"
+    ],
+    "PropSection": "Decorations"
+  },
+  {
+    "Id": "stock.prop.decorative-plant",
+    "Name": "Decorative plant",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Furniture/Plant",
+    "VisualOnly": true,
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.lighting.string-lights",
+    "Name": "Festive string lights",
+    "Category": "Lighting",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Powerables/ChristmasLights",
+    "Details": [
+      "RedLights",
+      "GreenLights",
+      "YellowLights"
+    ],
+    "VisualOnly": true
+  },
+  {
+    "Id": "stock.trim.mesh-fence",
+    "Name": "Metal mesh fence",
+    "Category": "Trim",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Decorations/FenceMetal"
+  },
+  {
+    "Id": "stock.trim.bay-support",
+    "Name": "Bay support",
+    "Category": "Trim",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockPileBay"
+  },
+  {
+    "Id": "stock.trim.bay-support-tilted",
+    "Name": "Angled bay support",
+    "Category": "Trim",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockPileBayTilted"
+  },
+  {
+    "Id": "stock.floor.outside-slope",
+    "Name": "Exterior floor slope",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockFloorOutsideSlope",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.wall.airlock-full",
+    "Name": "Full airlock wall",
+    "Category": "Wall",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockAirlock",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.furniture.skin-changer",
+    "PlacementYaw": 180,
+    "Name": "Ship skin changer",
+    "Category": "Furniture",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Terminals/SkinChanger",
+    "Details": [
+      "Prev SmallButtonBased",
+      "Next SmallButtonBased",
+      "Buy SmallButtonBased"
+    ]
+  },
+  {
+    "Id": "stock.prop.emergency-panel",
+    "PlacementYaw": 180,
+    "Name": "Emergency panel",
+    "Category": "Prop",
+    "Collision": "OpenMesh",
+    "Source": "Resources:Prefabs/Controllers/EmergencyController",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.fuel-panel",
+    "Name": "Fuel gauge",
+    "Category": "Prop",
+    "Collision": "Box",
+    "Source": "Resources:Prefabs/Controllers/FuelController",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.pilot-panel",
+    "Name": "Pilot console",
+    "PreviewDirection": [
+      0.52,
+      0.65,
+      -1.0
+    ],
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Controllers/PilotPanel",
+    "Details": [
+      "SteeringWheel",
+      "SmallButtonBased Docking",
+      "SwitchBased Stabilization",
+      "SwitchBased Toggle"
+    ],
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.belt-tether",
+    "Name": "Tether belt",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Belt_Tether",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.bomb",
+    "Name": "Bomb",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Bomb",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.canned-fish",
+    "Name": "Canned fish",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Items/Canned_Fish",
+    "Details": [
+      "Canned_Fish"
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.cereal-box",
+    "Name": "Cereal box",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Items/Cereal_Box",
+    "Details": [
+      "Cereal_Box",
+      "CerealContent"
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.chip",
+    "Name": "Chip",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Chip",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.comment-plate",
+    "Name": "Comment plate",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Comment_Plate",
+    "Details": [
+      "Avatar"
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.cure-potion",
+    "Name": "Cure potion",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Cure_Potion",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.form-tablet",
+    "PlacementYaw": 180,
+    "Name": "Form tablet",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Form_Tablet",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.granola-bar",
+    "Name": "Granola bar",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Items/Granola_Bar",
+    "Details": [
+      "Granola_Bar",
+      "Content"
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.green-seed-pack",
+    "Name": "Green seeds",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Green_Seed_Pack",
+    "Details": [
+      "Content1",
+      "Content2"
+    ],
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.prop.harvested-green",
+    "Name": "Green harvest",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Harvested_Green",
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.prop.harvested-lime",
+    "Name": "Lime harvest",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Harvested_Lime",
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.prop.harvested-pink",
+    "Name": "Pink harvest",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Harvested_Pink",
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.prop.lime-seed-pack",
+    "Name": "Lime seeds",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Lime_Seed_Pack",
+    "Details": [
+      "Content1",
+      "Content2"
+    ],
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.prop.marked-rock",
+    "Name": "Marked rock",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Marked_Rock",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.meatballs-pack",
+    "Name": "Meatballs pack",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Items/Meatballs_Pack",
+    "Details": [
+      "Meatballs_Pack",
+      "FoodPackFilling"
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.note-chip",
+    "Name": "Note chip",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Note_Chip",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.notepad-tablet",
+    "PlacementYaw": 180,
+    "Name": "Notepad tablet",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Notepad_Tablet",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.oxygen-candle",
+    "Name": "Oxygen candle",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Oxygen_Candle",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.pilot-manual",
+    "PlacementYaw": 180,
+    "Name": "Pilot manual",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Pilot_Manual_Tablet",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.pink-seed-pack",
+    "Name": "Pink seeds",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Pink_Seed_Pack",
+    "Details": [
+      "Content1",
+      "Content2"
+    ],
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.prop.rain-plush",
+    "Name": "Rain plush",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Rain_Plush",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.ship-manual",
+    "PlacementYaw": 180,
+    "Name": "Ship manual",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/Items/Ship_Manual_Tablet",
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.stash-tablet",
+    "PlacementYaw": 180,
+    "Name": "Stash tablet",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Items/Stash_Tablet",
+    "Details": [
+      "Anchor"
+    ],
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.floor.bay",
+    "Name": "Bay floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor04"
+  },
+  {
+    "Id": "stock.floor.bay-clean",
+    "Name": "Clean bay floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor04clear"
+  },
+  {
+    "Id": "stock.floor.bay-threshold",
+    "Name": "Bay threshold floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor04door"
+  },
+  {
+    "Id": "stock.floor.ribbed",
+    "Name": "Ribbed tile floor",
+    "Category": "Floor",
+    "Collision": "Box",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloor[0]",
+    "Material": "models/blockfloor/blockfloor06"
+  },
+  {
+    "Id": "stock.floor.corner-bay",
+    "Name": "Bay corner floor",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockFloorCorner",
+    "Material": "models/blockfloor/blockfloor04",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.corner-industrial",
+    "Name": "Industrial corner",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockFloorCorner",
+    "Material": "models/blockfloor/blockfloor05",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.corner-ribbed",
+    "Name": "Ribbed corner floor",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockFloorCorner",
+    "Material": "models/blockfloor/blockfloor06",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.corner-threshold",
+    "Name": "Threshold corner",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "Resources:Prefabs/StationParts/BlockFloorCorner",
+    "Material": "models/blockfloor/blockfloor04door",
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.slope-industrial",
+    "Name": "Industrial floor slope",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloorSlope",
+    "Material": "models/blockfloor/blockfloor05",
+    "YawOffset": 180,
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.slope-arrow",
+    "Name": "Arrow floor slope",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloorSlope",
+    "Material": "models/blockfloor/blockfloor05arrow",
+    "YawOffset": 180,
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.floor.slope-clean",
+    "Name": "Clean bay slope",
+    "Category": "Floor",
+    "Collision": "ConvexMesh",
+    "Source": "StaticObjects/ShipyardStationParts/Floor/BlockFloorSlope",
+    "Material": "models/blockfloor/blockfloor04clear",
+    "YawOffset": 180,
+    "TileConnectors": false
+  },
+  {
+    "Id": "stock.prop.trash-cardboard",
+    "Name": "Crumpled cardboard",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardStorage/YardStorageContent/TrashCardboard",
+    "VisualOnly": true,
+    "PropSection": "Decorations"
+  },
+  {
+    "Id": "stock.prop.trash-cereal",
+    "Name": "Crumpled cereal box",
+    "PlaytestPickup": "Native",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardStorage/YardStorageContent/TrashPaperCereal",
+    "VisualOnly": true,
+    "PropSection": "Decorations"
+  },
+  {
+    "Id": "stock.prop.green-screen",
+    "Name": "Green screen",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardSecret/YardSecretContent/Plane",
+    "VisualOnly": true,
+    "PropSection": "Decorations"
+  },
+  {
+    "Id": "stock.prop.poster-drink",
+    "Name": "Drink poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/SolarStationParts/IndoorEnvironment/SolarMain/SolarMainContent/Poster (1)",
+    "VisualOnly": true,
+    "PropSection": "PostersAndDecals"
+  },
+  {
+    "Id": "stock.prop.festive-hat",
+    "Name": "Festive hat",
+    "PlaytestPickup": "Geometry",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/Bot/Bot/Body/Head/ChristmasHat",
+    "VisualOnly": true,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.pirate-hat",
+    "Name": "Pirate hat",
+    "PlaytestPickup": "Geometry",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/Bot/Bot/Body/Head/PirateHat",
+    "VisualOnly": true,
+    "PropSection": "LooseItems"
+  },
+  {
+    "Id": "stock.prop.shipyard-bot",
+    "Name": "Shipyard robot",
+    "Category": "Prop",
+    "Collision": "Compound",
+    "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/Bot",
+    "Details": [
+      "Bot"
+    ],
+    "PropSection": "Robots"
+  },
+  {
+    "Id": "stock.prop.alien-pyramid",
+    "Name": "Alien pyramid",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/alienpyramid/alienpyramid",
+    "PropSection": "ExteriorScenery"
+  },
+  {
+    "Id": "stock.prop.display-box",
+    "Name": "Display box",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/displaybox/displaybox",
+    "PropSection": "Equipment",
+    "Details": [
+      "default"
+    ]
+  },
+  {
+    "Id": "stock.prop.vent-industrial",
+    "Name": "Ship vent",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:prefabs/parts/ventilation",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.door.sliding-panel",
+    "Name": "Sliding door panel",
+    "Category": "Doorway",
+    "Collision": "Compound",
+    "Source": "Resources:Prefabs/Doors/Door02",
+    "TileConnectors": false,
+    "Details": [
+      "Door"
+    ],
+    "PivotOffset": [
+      0,
+      0.125,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.hatch-latch",
+    "Name": "Hatch latch",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/door03/doorlock",
+    "PropSection": "Equipment",
+    "PivotOffset": [
+      0,
+      0.09375,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.control-button",
+    "Name": "Push button",
+    "Native": true,
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:prefabs/emitters/buttonbased",
+    "PropSection": "Equipment",
+    "Details": [
+      "Button"
+    ]
+  },
+  {
+    "Id": "stock.prop.control-button-small",
+    "Name": "Small button",
+    "Native": true,
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:prefabs/emitters/smallbuttonbased",
+    "PropSection": "Equipment",
+    "Details": [
+      "Button"
+    ]
+  },
+  {
+    "Id": "stock.prop.door-indicator",
+    "Name": "Door indicator",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:prefabs/emitters/detector",
+    "PropSection": "Equipment"
+  },
+  {
+    "Id": "stock.prop.electrical-cover",
+    "Name": "Electrical panel cover",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/electricitypanel/electricitypanelgate",
+    "PropSection": "Equipment",
+    "Details": [
+      "default"
+    ]
+  },
+  {
+    "Id": "stock.prop.wide-display",
+    "Name": "Wide display",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/screen/screen",
+    "PropSection": "Equipment",
+    "Details": [
+      "default"
+    ]
+  },
+  {
+    "Id": "stock.prop.ac-open",
+    "Name": "Open climate unit",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/climatecontroller/climatgenerator",
+    "PropSection": "Equipment",
+    "PivotOffset": [
+      0,
+      0.125,
+      0
+    ],
+    "Material": "models/climatecontroller/climatcontrolleropened"
+  },
+  {
+    "Id": "stock.prop.sprinkler",
+    "Name": "Sprinkler",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/sprinkler/sprinkler",
+    "PropSection": "Plants"
+  },
+  {
+    "Id": "stock.furniture.bed-screen",
+    "Name": "Bed end panel",
+    "Category": "Furniture",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/bed/bedplate"
+  },
+  {
+    "Id": "stock.furniture.cryo-shell",
+    "Name": "Cryo pod shell",
+    "Category": "Furniture",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/cryopod/criocapsule",
+    "VisualOnly": true
+  },
+  {
+    "Id": "stock.furniture.cryo-door",
+    "Name": "Cryo pod door",
+    "Category": "Furniture",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/cryopod/criocapsuledoor",
+    "Details": [
+      "cuboid",
+      "cuboid_1"
+    ],
+    "VisualOnly": true
+  },
+  {
+    "Id": "stock.prop.crushed-can",
+    "Name": "Crushed drink can",
+    "PlaytestPickup": "Geometry",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/energydrink/energydrinktrash",
+    "PropSection": "LooseItems",
+    "Material": "models/energydrink/drinkenergy"
+  },
+  {
+    "Id": "stock.prop.cereal-open",
+    "Name": "Open cereal box",
+    "PlaytestPickup": "Geometry",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/cerealbox/cereal",
+    "PropSection": "LooseItems",
+    "Details": [
+      "cuboid_3"
+    ]
+  },
+  {
+    "Id": "stock.prop.fish-can-open",
+    "Name": "Open fish can",
+    "PlaytestPickup": "Geometry",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/fishcan/foodcan",
+    "PropSection": "LooseItems",
+    "Details": [
+      "cuboid_2"
+    ]
+  },
+  {
+    "Id": "stock.prop.granola-open",
+    "Name": "Open granola wrapper",
+    "PlaytestPickup": "Geometry",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/granolabar/foodbag",
+    "PropSection": "LooseItems",
+    "Details": [
+      "cuboid_1"
+    ],
+    "MaterialPrefab": "Prefabs/Items/Granola_Bar",
+    "MaterialPrefabChild": "Granola_Bar"
+  },
+  {
+    "Id": "stock.prop.meatballs-open",
+    "Name": "Open meal pack",
+    "PlaytestPickup": "Geometry",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/meatballspack/foodpack",
+    "PropSection": "LooseItems",
+    "Details": [
+      "opened"
+    ]
+  },
+  {
+    "Id": "stock.prop.juice-open",
+    "Name": "Open juice carton",
+    "PlaytestPickup": "Geometry",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/kiwijuice/kiwijuice",
+    "PropSection": "LooseItems",
+    "Details": [
+      "opened"
+    ]
+  },
+  {
+    "Id": "stock.prop.poster-death",
+    "Name": "Death poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/poster/poster",
+    "PropSection": "PostersAndDecals",
+    "PivotOffset": [
+      -0.03125,
+      0,
+      0
+    ],
+    "VisualOnly": true,
+    "Material": "models/poster/posterdeath",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ]
+  },
+  {
+    "Id": "stock.prop.poster-death-soon",
+    "Name": "Death Soon poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/poster/poster",
+    "PropSection": "PostersAndDecals",
+    "PivotOffset": [
+      -0.03125,
+      0,
+      0
+    ],
+    "VisualOnly": true,
+    "Material": "models/poster/posterdeathsoon",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ]
+  },
+  {
+    "Id": "stock.prop.poster-die",
+    "Name": "Die poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/poster/poster",
+    "PropSection": "PostersAndDecals",
+    "PivotOffset": [
+      -0.03125,
+      0,
+      0
+    ],
+    "VisualOnly": true,
+    "Material": "models/poster/posterdie",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ]
+  },
+  {
+    "Id": "stock.prop.poster-protected",
+    "Name": "Protected poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/poster/poster",
+    "PropSection": "PostersAndDecals",
+    "PivotOffset": [
+      -0.03125,
+      0,
+      0
+    ],
+    "VisualOnly": true,
+    "Material": "models/poster/posterprotected",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ]
+  },
+  {
+    "Id": "stock.prop.poster-softlock",
+    "Name": "Softlock poster",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/poster/poster",
+    "PropSection": "PostersAndDecals",
+    "PivotOffset": [
+      -0.03125,
+      0,
+      0
+    ],
+    "VisualOnly": true,
+    "Material": "models/poster/postersoftlock",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-dirt-1",
+    "Name": "Dirt decal 1",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt00",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-blood-1",
+    "Name": "Blood decal 1",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt00blood",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-blood-2",
+    "Name": "Blood decal 2",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt01blood",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-blood-smudge-1",
+    "Name": "Blood smear decal 1",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt00bloodsmudge",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-blood-smudge-2",
+    "Name": "Blood smear decal 2",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt01bloodsmudge",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-code-1",
+    "Name": "Code decal 1",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt00code",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-code-2",
+    "Name": "Code decal 2",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt01code",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-dust-1",
+    "Name": "Dust decal 1",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt00dusty",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-dust-2",
+    "Name": "Dust decal 2",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt01dusty",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-footprints-1",
+    "Name": "Footprint decal 1",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt00footprints",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-footprints-2",
+    "Name": "Footprint decal 2",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt01footprints",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-secret-2",
+    "Name": "Strange mark decal 2",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt01secret",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-secret-3",
+    "Name": "Strange mark decal 3",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt02secret",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-smudge-1",
+    "Name": "Smudge decal 1",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt00smudge",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.decal-smudge-2",
+    "Name": "Smudge decal 2",
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:models/dirt/dirt",
+    "PropSection": "PostersAndDecals",
+    "VisualOnly": true,
+    "Material": "models/dirt/dirt01smudge",
+    "PreviewDirection": [
+      0,
+      1.5,
+      -0.2
+    ],
+    "PivotOffset": [
+      0,
+      0.00390625,
+      0
+    ]
+  },
+  {
+    "Id": "stock.prop.control-button-flush",
+    "Name": "Flush button",
+    "Native": true,
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Emitters/Button",
+    "PropSection": "Equipment",
+    "Details": [
+      "Button"
+    ]
+  },
+  {
+    "Id": "stock.prop.control-switch-flush",
+    "Name": "Flush switch",
+    "Native": true,
+    "Category": "Prop",
+    "Collision": "BoundsBox",
+    "Source": "Resources:Prefabs/Emitters/Switch",
+    "PropSection": "Equipment",
+    "Details": [
+      "Handle"
+    ]
+  }
+]

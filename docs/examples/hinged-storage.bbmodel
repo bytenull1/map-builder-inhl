@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "free",
+    "box_uv": false
+  },
+  "name": "One-door supply cabinet",
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "textures": [],
+  "mapBuilderCabinet": {
+    "handle": [
+      22,
+      28.5,
+      -36
+    ],
+    "leaves": [
+      {
+        "prefix": "Door/",
+        "hinge": [
+          -29,
+          6,
+          -27
+        ],
+        "openYaw": -95
+      }
+    ]
+  },
+  "elements": [
+    {"name": "Floor", "type": "cube", "uuid": "c6f5de12-1950-5545-ad6c-065f810c19fd", "from": [-35, 0, -24], "to": [35, 5, 26], "origin": [0, 0, 0]},
+    {"name": "Roof", "type": "cube", "uuid": "b52eda06-0b2e-562c-9da3-151bd393a3b7", "from": [-35, 57, -24], "to": [35, 62, 26], "origin": [0, 0, 0]},
+    {"name": "Back", "type": "cube", "uuid": "77608ec9-298a-5088-b580-2b8aa7eca319", "from": [-35, 5, 22], "to": [35, 57, 26], "origin": [0, 0, 0]},
+    {"name": "Left side", "type": "cube", "uuid": "c08967ce-d84a-5e9d-8526-2fb4881ea002", "from": [-35, 5, -24], "to": [-30, 57, 22], "origin": [0, 0, 0]},
+    {"name": "Right side", "type": "cube", "uuid": "4c83fa12-4cf0-5ee9-ab1e-416cbffbe976", "from": [30, 5, -24], "to": [35, 57, 22], "origin": [0, 0, 0]},
+    {"name": "Door/Panel", "type": "cube", "uuid": "d56606de-f6ff-5e08-abb2-5b8194c84529", "from": [-29, 6, -28], "to": [29, 56, -25], "origin": [0, 0, 0]},
+    {"name": "Door/Handle", "type": "cube", "uuid": "26807adf-a1f3-582f-a591-65e5f9e84428", "from": [18, 27, -32], "to": [26, 30, -28], "origin": [0, 0, 0]}
+  ],
+  "outliner": [
+    "c6f5de12-1950-5545-ad6c-065f810c19fd",
+    "b52eda06-0b2e-562c-9da3-151bd393a3b7",
+    "77608ec9-298a-5088-b580-2b8aa7eca319",
+    "c08967ce-d84a-5e9d-8526-2fb4881ea002",
+    "4c83fa12-4cf0-5ee9-ab1e-416cbffbe976",
+    "d56606de-f6ff-5e08-abb2-5b8194c84529",
+    "26807adf-a1f3-582f-a591-65e5f9e84428"
+  ]
+}

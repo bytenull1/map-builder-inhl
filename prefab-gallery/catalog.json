@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "prefabs": [
+    {
+      "stationId": "13207c3c-8510-5b52-bf1a-f5b823155b1f",
+      "name": "Switchyard Freight Depot",
+      "author": "null5311",
+      "version": "1.0.0",
+      "gameBuild": "0.9.0.5",
+      "minMapBuilder": "1.0.0",
+      "description": "An orbital cargo transfer hub with three pressure-screen berths. Follow freight through Receiving, Bulk Warehouse, and Outbound Staging, or take the east airlock out to space.",
+      "download": "downloads/Switchyard-Freight-Depot-v1.0.0.zip",
+      "screenshot": "photos/switchyard-freight-depot-v1.0.0.png",
+      "sha256": "539aa72f7c608d783f1236bcab5778e6eed4c87da14f47ab63953b1b41d9309f"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "stryker-config": {
+    "project": "StationChecks.Subject.csproj",
+    "configuration": "Release",
+    "mutate": ["**/StationDraft.cs", "**/StationFile.cs", "**/StationLibrary.cs"],
+    "reporters": ["progress", "cleartext", "json"]
+  }
+}

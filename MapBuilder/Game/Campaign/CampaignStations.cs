@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using BepInEx.Logging;
+using MapBuilder.Api;
+using Newtonsoft.Json.Linq;
+using Space.Data;
+using UnityEngine;
+using static MapBuilder.StationAssembly;
+using StationSources = System.Collections.Generic.Dictionary<string,
+    (MapBuilder.StockAsset Asset, UnityEngine.Transform Source, MapBuilder.StockGeometry Geometry)>;
+
+using static MapBuilder.CampaignDocking;
+using static MapBuilder.CampaignFlightMap;
+using static MapBuilder.CampaignStationRecords;
+using static MapBuilder.StationGeometryBounds;
+
+namespace MapBuilder;
+
+/// <summary>Places saved prefab snapshots into the campaign's moving world frame.</summary>
+internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, ManualLogSource log, WorldPacks? worldPacks = null)
+{
+    internal void Place(GameManager game, StationDraft draft, Guid airlock, string name, Vector3 position, float yaw,
+        bool global = false)
+    {
+        var (dock, _) = FindAirlock(draft, airlock);
+        if (!float.IsFinite(position.x) || !float.IsFinite(position.z) || position.y != 0f ||
+            !float.IsFinite(yaw))
+            throw new InvalidDataException("Choose a point on the flight map and enter a finite station yaw.");
+        var sources = Resolve(game.gameObject.scene, draft, catalog);
+        Bounds footprint = Footprint(draft, id => sources[id].Geometry);
+        if (PlacementProblem(game, name, MapPoint(position), Radius(dock, footprint), ReadMap(game)) is { } problem)
+            throw new InvalidDataException(problem);
+
+        if (global)
+        {
+            if (worldPacks == null) throw new InvalidOperationException("Global World Pack storage is unavailable.");
+            worldPacks.PlaceGlobally(draft, airlock, name, position, yaw,
+                identity => CommitPlacement(game, draft, sources, airlock, name, position, yaw, identity));
+        }
+        else CommitPlacement(game, draft, sources, airlock, name, position, yaw, null);
+    }
+
+    private void CommitPlacement(GameManager game, StationDraft draft, StationSources sources, Guid airlock, string name,
+        Vector3 position, float yaw, PackIdentity? pack)
+    {
+        SaveData save = SceneLoader.Instance.SaveData;
+        var (stations, placement, stationId, atmosphereId, roomIds) =
+            CampaignStationRecords.Prepare(save, draft, airlock, name, position, yaw, pack);
+        CampaignStationAssembly.Build(log, game, draft, sources, airlock, name, position, yaw, stationId, atmosphereId, roomIds, alignFlightPlane: true, placement);
+        stations.Add(placement);
+        log.LogInfo($"[campaign] Placed '{name}' ({stationId}, prefab {draft.Id}) at {position.ToString("F3")}, yaw {yaw}.");
+        MapBuilderApi.NotifyPlaced(new CampaignStationPlacement(name, draft.Id, stationId, airlock,
+            position.x, position.y, position.z, yaw, pack?.PackId, pack?.StationKey), log);
+    }
+
+    internal void Restore(GameManager game)
+    {
+        SaveData save = SceneLoader.Instance.SaveData;
+        CampaignStationRemoval.FinishPending(save, message => log.LogInfo(message), message => log.LogWarning(message));
+        var present = CampaignStationRemoval.SuppressedPacks(SavedPlacements(save))
+            .Select(identity => identity.ComparisonKey).ToHashSet();
+        var restoredItems = new List<Grabbable>();
+        if (SavedPlacements(save)?["stations"] is JArray stations)
+        {
+            foreach (JToken token in stations)
+            {
+                if (token is JObject record && CampaignStationRemoval.ReadIdentity(record) is { } identity)
+                    present.Add(identity.ComparisonKey);
+                RestoreSaved(game, save, token, restoredItems);
+            }
+        }
+
+        CampaignSaveBindings.RestoreCampaignItemParents(save, restoredItems);
+        if (worldPacks != null)
+        {
+            try { RestorePacks(game, save, present, worldPacks); }
+            catch (Exception error) { log.LogError($"[world packs] Could not discover World Packs: {error}"); }
+        }
+        MapBuilderApi.NotifyRestored(log);
+    }
+
+    private void RestoreSaved(GameManager game, SaveData save, JToken token, List<Grabbable> restoredItems)
+    {
+        string? name = null;
+        try
+        {
+            if (token is not JObject placement || placement["name"]?.Type != JTokenType.String)
+                throw new InvalidDataException("Missing destination name.");
+            name = (string?)placement["name"] ?? "";
+            if (!CampaignPlacement.ValidName(name)) throw new InvalidDataException($"Invalid destination name '{name}'.");
+            CheckName(game, name);
+            var (draft, position, yaw, airlock, id, atmosphere, rooms) =
+                CampaignStationRecords.ReadPlacement(game, save, placement, catalog);
+            StationSources sources = Resolve(game.gameObject.scene, draft, catalog, allowMissing: true);
+            CampaignStationAssembly.Build(log, game, draft, sources, airlock, name, position, yaw, id, atmosphere, rooms,
+                alignFlightPlane: placement.Value<bool?>("alignFlightPlane") ?? false, placement, restoredItems);
+            ReportMissingModules(draft, sources, name);
+            log.LogInfo($"[campaign] Restored '{name}' ({id}, prefab {draft.Id}) at {position.ToString("F3")}, yaw {yaw}.");
+        }
+        catch (Exception error)
+        {
+            log.LogError($"[campaign] Could not restore station '{name ?? "<unnamed>"}': {error}");
+        }
+    }
+
+    private void RestorePacks(GameManager game, SaveData save, HashSet<(string PackId, string StationKey)> present, WorldPacks packs)
+    {
+        var stations = packs.Stations(catalog).OrderBy(station => station.Identity.PackId, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(station => station.Identity.StationKey, StringComparer.OrdinalIgnoreCase);
+        foreach (WorldPackStation station in stations)
+        {
+            if (present.Contains(station.Identity.ComparisonKey)) continue;
+            try
+            {
+                StationDraft draft = station.ReadPrefab();
+                Guid airlock = station.Airlock ?? FindAutomaticAirlock(draft);
+                var (dock, _) = FindAirlock(draft, airlock);
+                StationSources sources = Resolve(game.gameObject.scene, draft, catalog, allowMissing: true);
+                float clearance = Radius(dock, Footprint(draft, id => sources.TryGetValue(id, out var entry) ? entry.Geometry : null));
+                string name = CampaignPlacement.AvailableName(station.Name, candidate =>
+                    NameTaken(game, candidate) || SavedNameTaken(save, candidate));
+                Vector2? preferred = station.Position is { } fixedPosition ? MapPoint(fixedPosition) : (Vector2?)null;
+                Vector2 resolved = CampaignPlacement.Resolve(preferred, station.Radius, station.Seed, station.Identity.PackId,
+                    station.Identity.StationKey, clearance, ShipPosition(game), ReadMap(game));
+                Vector3 position = FlightPosition(resolved);
+                CommitPlacement(game, draft, sources, airlock, name, position, station.Yaw, station.Identity);
+                present.Add(station.Identity.ComparisonKey);
+                ReportMissingModules(draft, sources, name);
+                string moved = station.Position is { } requested && (requested.x != position.x || requested.z != position.z)
+                    ? $" (relocated from {requested.ToString("F3")})" : "";
+                log.LogInfo($"[world packs] '{station.Identity}' resolved to '{name}' at {position.ToString("F3")}{moved}, yaw {station.Yaw}.");
+            }
+            catch (Exception error)
+            {
+                log.LogWarning($"[world packs] Could not place '{station.Identity}' ({station.Name}): {error}");
+            }
+        }
+    }
+
+    private void ReportMissingModules(StationDraft draft, StationSources sources, string name)
+    {
+        string[] missing = draft.Modules.Values.Select(module => module.AssetId).Distinct()
+            .Where(id => !sources.ContainsKey(id)).OrderBy(id => id, StringComparer.Ordinal).ToArray();
+        if (missing.Length > 0)
+            log.LogWarning($"[campaign] '{name}' has missing assets: {string.Join(", ", missing)}. The prefab snapshot retains them.");
+    }
+}

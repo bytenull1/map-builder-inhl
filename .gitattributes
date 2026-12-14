@@ -1,0 +1,10 @@
+# Normalization
+*               text=auto eol=lf
+
+# LF + specialized diff
+*.cs            text eol=lf diff=csharp
+
+# Collapsed in GitHub pull requests
+MapBuilder/Resources/**/*.json linguist-generated=true
+tools/StationChecks/**/Fixtures/**/*.json linguist-generated=true
+docs/examples/*.bbmodel linguist-generated=true

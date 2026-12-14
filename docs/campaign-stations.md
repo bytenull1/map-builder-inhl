@@ -1,0 +1,148 @@
+# Campaign stations
+
+## Place a saved prefab
+
+In a campaign, press **F1** and open a saved prefab with an upright **Docking airlock**.
+Fit its −Z end flush to a walkable floor inside one room. Check the hatch route with
+**Test dock approach**, select the collar to align with the ship, and save any edits.
+
+1. Choose **Place in campaign**. Enter a case-insensitively unique destination name of 1–48
+   letters, digits, hyphens, or underscores.
+2. Click the flight map. Blue marks the ship, white stock destinations, purple placed stations,
+   red occupied outlines, and amber possible stock spawn areas.
+3. Zoom with the wheel or **Zoom in** and pan with right-drag. Set yaw with **◀ / ▶**, the
+   slider, **Shift + Left-drag**, **Middle-drag**, or typed degrees. The message below the map
+   identifies a blocked location or field.
+4. Click **Place station**, exit the editor, and save the campaign. Optionally select
+   **Also place in all new campaigns** before confirming to create a global copy.
+
+The map uses X = −world X and Y = −world Z. New placement and named travel align the collar at
+world Y = 0, so a raised collar shifts the station origin. Saved placements retain their XYZ.
+Placement rereads the prefab and rechecks the collar, room, ship, destinations, and stock spawn
+arcs. Arcs use configured angles and distances around world −Z, padded for object triggers.
+The placement circle encloses the draft, approach, and discovery radius.
+
+## Docking and boarding
+
+Scan for the station, fly into range, let autopilot stop the ship, then use the normal docking
+control. The ship aligns with the selected collar and both hatches open. Board through the
+vestibule. Return aboard and undock to close the hatches and leave. Flight requires power and fuel.
+While undocked, `teleport_ship <destination>` uses the exact saved name to reach its map position.
+
+For **Door obstruction detected**, step fully aboard, clear the opening, and retry. The room
+can change before you clear the hatch sweep. Native contact reopens the hatch, and Map Builder
+logs the hatch and touching object.
+
+The station lives under `GameManager.WorldObjects` and moves with that parent as the game
+translates it and turns `WorldAnchor` around the centered ship. Its sphere trigger exposes the
+`SpaceStation` and `Docker` to autopilot. The ship faces into the collar at the
+[alignment point](stock-assets.md#docking-airlock), including at nonzero yaw. Linked interior
+gates load both rooms before opening on approach, close after you clear the threshold, and show
+synced stock indicators on both faces. Crossing updates the pilot's room and atmosphere.
+
+[Native fixtures](stock-assets.md#gameplay-cloning-rules) retain their stock controls and 3D audio.
+Furniture resets to the prefab state on reload. Original Shipyard cryo and paint terminals work
+on placed stations, and the construction terminal shows the docked ship schematic. Use the stock
+Shipyard to build or sell ship rooms. Campaign quest and NPC triggers stay on stock stations.
+
+Built-in and standalone refillers serve the shuttle docked at the selected collar. Select an
+amount and buy it at the stock price. The display shows its tank level and clears the amount
+on undock. Oxygen capacity is zero for a shuttle without oxygen tanks.
+
+## Distance optimization and LOD
+
+| Native `SpaceObject` level | Active station geometry |
+| --- | --- |
+| **Loaded** (`contentParent`) | Full station, rooms, interactions, and lights. |
+| **Optimized** (`optimizedParent`) | Merged exterior meshes and coarse room colliders. Batches renderers only when all materials can merge, disabling their originals. Glass and other fallback renderers keep their meshes and sorting. |
+| **LOD** (`LODParent`) | Batched silhouette with discovery and scanner behavior and no solid colliders. Preserves structural and terrain scale and custom terrain facets. Omits railings, fences, and safety gates, as do the stock silhouettes. |
+
+LOD uses `WallsOutsideLOD` for hulls and merged decks or shafts, `AirlockLOD` for dock sleeves,
+collars, airlocks, and solar supports, `PilesLOD` for bay slabs and supports, `SolarPanelLOD`
+for 0.20 m solar slabs, and `BarrelsLOD` for tanks.
+
+On undock, the hatch closes before content deactivates. Approach, docking, boarding, departure,
+return, and reload use stock `SpaceObject.SetOptimizationLevel`. Map Builder owns generated
+meshes from allocation and releases them on build failure or station destruction. The editor
+releases preview meshes on rebuild, failure, or close. Stock meshes and materials stay shared.
+
+## Save and restore
+
+Each save's `MapBuilderStations` stores the placement's prefab snapshot, name, pose, selected
+collar, and stable station, room, and atmosphere IDs, including EVA exterior IDs. Library edits
+affect future placements. Keep Map Builder installed to restore existing placements.
+
+After scene objects awaken, Map Builder builds stations and registers rooms before the ship,
+pilot, and loose items finish loading. The native `DockedStation` name restores the latch and
+saved IDs restore room and atmosphere. Native loose-item records, including vending purchases,
+restore room-local pose or inventory/hand slots. A failed room build logs the item and missing
+room IDs. Assign a stocked suit locker to a room so its initial suit saves as a native item.
+Taken suits leave an empty locker on reload. Suits left in it return to the holder.
+
+A [Grabbable Blockbench import](custom-models.md) maps its module ID to a per-placement native
+item ID. The game restores its room and pose or equipped hand after rooms register. A physics
+grab reloads as a loose item at the saved pose. A deleted item record leaves the placement empty.
+
+Missing assets log the asset ID and leave pose, ownership, links, and native Grabbable records
+in the snapshot. Restore a missing import before loading a save with it equipped, since the
+game clears unresolved hand slots. A missing selected collar skips that station and preserves
+its snapshot. One failed station build leaves the others available.
+
+## Remove a placed station
+
+Board the ship and undock. In **Campaign stations**, choose **Remove** and confirm
+**Schedule removal**. Exit the editor, save, reload, then save the resulting world.
+**Cancel removal** is available before reload.
+
+Removal runs before the map and native objects initialize. It keeps the station and logs a
+reason if the saved ship is docked there, a player or loose item still uses its rooms or
+atmosphere (including EVA), or a surviving station-owned item needs the prefab. Clear the
+references and reschedule.
+
+Older shared EVA IDs migrate when they have one possible station owner. Ambiguous references
+block removal of every possible owner until cleared. If a player or item cannot be recovered,
+load a backup from before the EVA exit.
+
+Removing a pack station suppresses its entry in this campaign. The pack and other saves retain
+their placements. Recover a removal from a save made before scheduling it.
+
+### Load without Map Builder
+
+For a vanilla copy, bring needed items aboard, undock, and save in a new slot while on a ship
+floor. Keep the untouched modded save.
+
+Without the mod, the player falls back to the first ship room and atmosphere at the saved world
+pose, which may be beyond its floor. Stock items with missing rooms can appear at scene root
+using old room-local coordinates. Equipped stock items can return to hand. Custom assets
+require the mod. Check the log for missing parent and item IDs. The BackgroundObjects warning
+also occurs in stock saves.
+
+A vanilla save drops station snapshots. Reinstall Map Builder and open the untouched modded save
+to recover them, their room references, and loose items.
+
+## World Packs
+
+Global placements write a manifest and prefab snapshot under
+`BepInEx/config/MapBuilder/GlobalStations/`. The current placement shares that pack identity.
+On load, saved stations restore first. Enabled pack entries import into new or existing saves
+when their pack ID and station key are absent from both placements and suppressions. Save to
+persist the resulting poses, names, IDs, and layouts. Editing or removing a pack affects future
+imports. Use [Remove a placed station](#remove-a-placed-station) for existing copies. Manual
+placement is independent unless the global option is selected.
+
+New entries run in pack ID and station key order. Blocked poses search nearby using pack ID,
+station key, seed, and flight-map clearance rules. The BepInEx `[world packs]` log gives the
+final name and coordinates and the original request if relocated.
+
+With the game closed, edit `BepInEx/config/com.bytenull1.mapbuilder.cfg` for folder packs, global
+placements, and API registrations:
+
+```ini
+[Campaign]
+EnableWorldPacks = true
+DisabledPacks = com.example.disabled-pack, another.pack
+```
+
+`EnableWorldPacks` defaults to true. False stops new imports. `DisabledPacks` defaults to empty
+and matches comma-separated pack IDs case-insensitively. Saved stations still restore, and
+Playtest uses the open draft. See [pack authoring](modding-api.md) for fields and installation.

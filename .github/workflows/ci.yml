@@ -1,0 +1,25 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docs-and-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Check documentation links
+        run: python tools/doccheck.py
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build GameCompat
+        run: dotnet build tools/GameCompat/GameCompat.csproj -c Release
+      - name: Check the BepInEx preloader patcher
+        run: dotnet test tools/EntrypointChecks/EntrypointChecks.csproj -c Release

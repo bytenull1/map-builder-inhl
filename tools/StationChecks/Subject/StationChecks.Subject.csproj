@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../GameReferences.props" />
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="StationChecks" />
+    <Reference Include="$(GameManagedDir)/Assembly-CSharp.dll" />
+    <Compile Include="../../../MapBuilder/IsExternalInit.cs" Link="IsExternalInit.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/StationDraft.cs" Link="StationDraft.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/StationFile.cs" Link="StationFile.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/StationLibrary.cs" Link="StationLibrary.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/StationLibrary.ModelUsage.cs" Link="StationLibrary.ModelUsage.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/PrefabPackages.cs" Link="PrefabPackages.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/OnlinePrefabCatalog.cs" Link="OnlinePrefabCatalog.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/PrefabPhoto.cs" Link="PrefabPhoto.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/PrefabSummary.cs" Link="PrefabSummary.cs" />
+    <Compile Include="../../../MapBuilder/Prefabs/StationWiring.cs" Link="StationWiring.cs" />
+    <Compile Include="../../../MapBuilder/Data/*.cs" Link="Data/%(Filename)%(Extension)" />
+    <Compile Include="../../../MapBuilder/Api/*.cs" Link="Api/%(Filename)%(Extension)" />
+    <Compile Include="../../../MapBuilder/Game/Stock/StockCatalog.cs" Link="StockCatalog.cs" />
+    <Compile Include="../../../MapBuilder/Game/Campaign/CampaignEvaExterior.cs" Link="CampaignEvaExterior.cs" />
+    <Compile Include="../../../MapBuilder/Game/Campaign/CampaignStationRecords.cs" Link="CampaignStationRecords.cs" />
+    <Compile Include="../../../MapBuilder/Game/Campaign/CampaignStationRemoval.cs" Link="CampaignStationRemoval.cs" />
+    <EmbeddedResource Include="../../../MapBuilder/Resources/Catalog/StockAssets.json"
+                      LogicalName="MapBuilder.Resources.Catalog.StockAssets.json" />
+    <EmbeddedResource Include="../../../MapBuilder/Resources/Prefabs/Samples/*.station.json"
+                      LogicalName="MapBuilder.Samples.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fixtures/WorkshopAndStores.station.json"
+                      LogicalName="StationChecks.Fixtures.WorkshopAndStores.station.json" />
+  </ItemGroup>
+</Project>

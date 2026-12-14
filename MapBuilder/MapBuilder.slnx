@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../EntrypointPatcher/EntrypointPatcher.csproj" />
+  <Project Path="MapBuilder.csproj" />
+</Solution>

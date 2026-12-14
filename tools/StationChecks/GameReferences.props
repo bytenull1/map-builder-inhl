@@ -1,0 +1,8 @@
+<Project>
+  <Import Project="../../MapBuilder/GameReferencePaths.props" />
+  <ItemGroup>
+    <Reference Include="$(GameManagedDir)/UnityEngine.CoreModule.dll" />
+    <Reference Include="$(GameManagedDir)/Newtonsoft.Json.dll" />
+    <Reference Include="$(BepInExCoreDir)/BepInEx.dll" />
+  </ItemGroup>
+</Project>

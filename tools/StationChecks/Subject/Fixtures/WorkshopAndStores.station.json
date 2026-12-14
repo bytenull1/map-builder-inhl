@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "stationId": "bb13570a-a5c7-4ed9-8631-000000000001",
+  "name": "Workshop and Stores",
+  "sourceBuild": "0.9.0.1",
+  "catalogRevision": 1,
+  "grid": {"mode":"Grid","angleStep":90,"elevation":0,"horizontalStep":1.25,"verticalStep":0.625},
+  "entryPoint": {"position":[0,0.1,-1.25],"rotation":[0,0,0,1]},
+  "rooms": [
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000002","name":"Workshop","bounds":{"center":[0,1.5625,-0.625],"size":[3.75,3.125,2.5]}},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000003","name":"Stores","bounds":{"center":[0,1.5625,1.875],"size":[3.75,3.125,2.5]}}
+  ],
+  "modules": [
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000010","assetId":"shipyard.floor.block","position":[-1.25,0,-1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000011","assetId":"shipyard.floor.block","position":[0,0,-1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000012","assetId":"shipyard.floor.block","position":[1.25,0,-1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000013","assetId":"shipyard.floor.block","position":[-1.25,0,0],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000014","assetId":"shipyard.floor.block","position":[0,0,0],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000015","assetId":"shipyard.floor.block","position":[1.25,0,0],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000016","assetId":"shipyard.floor.block","position":[-1.25,0,1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000017","assetId":"shipyard.floor.block","position":[0,0,1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000018","assetId":"shipyard.floor.block","position":[1.25,0,1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000019","assetId":"shipyard.floor.block","position":[-1.25,0,2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000020","assetId":"shipyard.floor.block","position":[0,0,2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000021","assetId":"shipyard.floor.block","position":[1.25,0,2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000022","assetId":"shipyard.door.frame","position":[0,0,0.625],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":null,"shared":true},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000023","assetId":"shipyard.prop.corner-shelf","position":[0.16,0.03125,-0.93],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000024","assetId":"shipyard.wall.block","position":[-1.25,0,0.625],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":null,"shared":true},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000025","assetId":"shipyard.wall.block","position":[1.25,0,0.625],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":null,"shared":true},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000026","assetId":"shipyard.wall.block","position":[-2.5,0,-2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000027","assetId":"shipyard.wall.block","position":[-1.25,0,-2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000028","assetId":"shipyard.wall.block","position":[0,0,-2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000029","assetId":"shipyard.wall.block","position":[1.25,0,-2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000030","assetId":"shipyard.wall.block","position":[2.5,0,-2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000031","assetId":"shipyard.wall.block","position":[-2.5,0,-1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000032","assetId":"shipyard.wall.block","position":[2.5,0,-1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000033","assetId":"shipyard.wall.block","position":[-2.5,0,0],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000034","assetId":"shipyard.wall.block","position":[2.5,0,0],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000002","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000035","assetId":"shipyard.wall.block","position":[-2.5,0,1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000036","assetId":"shipyard.wall.block","position":[2.5,0,1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000037","assetId":"shipyard.wall.block","position":[-2.5,0,2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000038","assetId":"shipyard.wall.block","position":[2.5,0,2.5],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000039","assetId":"shipyard.wall.block","position":[-2.5,0,3.75],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000040","assetId":"shipyard.wall.block","position":[-1.25,0,3.75],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000041","assetId":"shipyard.wall.block","position":[0,0,3.75],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000042","assetId":"shipyard.wall.block","position":[1.25,0,3.75],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false},
+    {"id":"bb13570a-a5c7-4ed9-8631-000000000043","assetId":"shipyard.wall.block","position":[2.5,0,3.75],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"bb13570a-a5c7-4ed9-8631-000000000003","shared":false}
+  ],
+  "doorwayLinks": [
+    {"doorwayId":"bb13570a-a5c7-4ed9-8631-000000000022","backRoomId":"bb13570a-a5c7-4ed9-8631-000000000002","frontRoomId":"bb13570a-a5c7-4ed9-8631-000000000003"}
+  ]
+}

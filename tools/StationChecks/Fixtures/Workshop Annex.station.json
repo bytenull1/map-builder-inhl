@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "stationId": "ab316524-79e5-43bf-a258-000000000001",
+  "name": "Workshop Annex",
+  "sourceBuild": "0.9.0.5",
+  "catalogRevision": 1,
+  "grid": {"mode":"Grid","angleStep":90,"elevation":0,"horizontalStep":1.25,"verticalStep":0.625},
+  "entryPoint": {"position":[0,0.1,-1.25],"rotation":[0,0,0,1]},
+  "rooms": [
+    {"id":"ab316524-79e5-43bf-a258-000000000002","name":"Workshop","bounds":{"center":[0,1.5625,-0.625],"size":[3.75,3.125,2.5]}},
+    {"id":"ab316524-79e5-43bf-a258-000000000003","name":"Stores","bounds":{"center":[0,1.5625,1.875],"size":[3.75,3.125,2.5]}}
+  ],
+  "modules": [
+    {"id":"ab316524-79e5-43bf-a258-000000000010","assetId":"shipyard.floor.block","position":[0,0,-1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"ab316524-79e5-43bf-a258-000000000002","shared":false},
+    {"id":"ab316524-79e5-43bf-a258-000000000011","assetId":"shipyard.door.frame","position":[0,0,0.625],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":null,"shared":true},
+    {"id":"ab316524-79e5-43bf-a258-000000000012","assetId":"shipyard.prop.corner-shelf","position":[0.16,0.03125,-0.93],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"ab316524-79e5-43bf-a258-000000000002","shared":false}
+  ],
+  "doorwayLinks": [
+    {"doorwayId":"ab316524-79e5-43bf-a258-000000000011","backRoomId":"ab316524-79e5-43bf-a258-000000000002","frontRoomId":"ab316524-79e5-43bf-a258-000000000003"}
+  ]
+}

@@ -1,0 +1,53 @@
+# Testing
+
+## xUnit and Stryker
+
+From the repository root, run the source-linked xUnit suite against the same managed
+assemblies as the plugin. It covers draft edits, ownership, samples, sharing, schema 1
+validation and round trips, recovery, World Packs, and campaign registration and placement.
+
+```powershell
+dotnet test tools/StationChecks/StationChecks.csproj -c Release
+```
+
+See the [verification rules](../AGENTS.md#3-code-conventions) for when to run the full suite or
+Stryker. For a mutation test run:
+
+```powershell
+dotnet tool restore
+Push-Location tools/StationChecks
+try { dotnet stryker } finally { Pop-Location }
+```
+
+See [build setup](../CONTRIBUTING.md#build). For a separate checkout, use `-p:GameRoot` for xUnit
+or set `GameRoot` in the environment for either command.
+
+When you run Stryker, record the release baseline. It mutates
+`StationDraft.cs`, `StationFile.cs`, and `StationLibrary.cs`. Report killed, survived, uncovered,
+and compile-error counts. Review **Safe Mode** messages for methods excluded after
+definite-assignment failures. JSON reports and logs under `tools/StationChecks/StrykerOutput/`
+are local build output. Keep the latest result needed for comparison.
+
+## Preloader patcher checks
+
+Run `dotnet test tools/EntrypointChecks/EntrypointChecks.csproj -c Release` to check BepInEx
+patcher discovery and entrypoint configuration. CI runs this suite without game assemblies.
+The real-config case also runs when `MapBuilder/lib/BepInEx.dll` and its dependencies are available.
+StationChecks uses game references and runs locally.
+
+## Manual in-game verification
+
+Use a disposable save on the target build. Agents require an explicit request to operate the
+game. Check for missing modules in every sample. On an original and a custom layout, exercise
+shading modes and roof visibility, save and reopen a copy, then test entry, linked doors, and
+relevant interactions. On exit verify the original room, equipment, and campaign controls.
+
+For changes to campaign placement or persistence, dock, board, undock, and reload a save
+with a placed station. Verify room ownership and item state. Record the game build, candidate
+DLL, scenarios, and any BepInEx warnings or errors. The game-dependent verification runs locally.
+
+## Compatibility preflight
+
+Run [GameCompat](../tools/GameCompat/README.md) on game updates and changes to reflection or
+Harmony hooks. It checks managed references and patch targets. Verify scene assets, hooks,
+and interactions in-game.

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "stationId": "df7bc926-1446-4ec1-8661-000000000001",
+  "name": "Solar Annex",
+  "sourceBuild": "0.9.0.5",
+  "catalogRevision": 1,
+  "grid": {"mode":"Connector","angleStep":15,"elevation":2.5,"horizontalStep":1.25,"verticalStep":0.625},
+  "entryPoint": {"position":[0,2.6,0],"rotation":[0,0.70710677,0,0.70710677]},
+  "rooms": [
+    {"id":"df7bc926-1446-4ec1-8661-000000000002","name":"Airlock room","bounds":{"center":[0,4.0625,0],"size":[3.75,3.125,5]}}
+  ],
+  "modules": [
+    {"id":"df7bc926-1446-4ec1-8661-000000000010","assetId":"shipyard.dock.airlock","position":[0,2.5,-3.125],"rotation":[0,1,0,0],"scale":[1,1,1],"roomId":null,"shared":true},
+    {"id":"df7bc926-1446-4ec1-8661-000000000011","assetId":"shipyard.floor.block","position":[0,2.5,-1.25],"rotation":[0,0,0,1],"scale":[1.25,1,1.5],"roomId":"df7bc926-1446-4ec1-8661-000000000002","shared":false},
+    {"id":"df7bc926-1446-4ec1-8661-000000000012","assetId":"stock.room.galley","position":[6.25,2.5,0],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":null,"shared":false},
+    {"id":"df7bc926-1446-4ec1-8661-000000000013","assetId":"stock.station.fuel-refiller","position":[0,2.5,1.25],"rotation":[0,0,0,1],"scale":[1,1,1],"roomId":"df7bc926-1446-4ec1-8661-000000000002","shared":false}
+  ],
+  "doorwayLinks": []
+}
