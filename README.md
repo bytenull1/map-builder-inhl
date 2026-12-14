@@ -1,6 +1,8 @@
 # Map Builder
 
-Map Builder - a BepInEx 5 plugin, a hybrid of the Unity Editor and Hammer, built for designing space stations at runtime directly inside Isolated Inhale.
+Map Builder - a BepInEx 5 plugin, a hybrid of the Unity Editor and Hammer, built for designing space stations at runtime directly inside Isolated Inhale 0.9.0 (Mono).
+
+Feel free to create and share your stations publicly, I'll add them to the official catalog. You can also integrate custom stations into your own mods via the API (requires Map Builder as a dependency).
 
 > ⚠️ **Disclaimer**: The mod does not support modifying existing stations, and saving at custom ones is not
 > recommended - things could break if the game updates or you uninstall the mod (which makes sense, considering
