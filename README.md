@@ -4,6 +4,8 @@ Map Builder - a BepInEx 5 plugin, a hybrid of the Unity Editor and Hammer, built
 
 Feel free to create and share your stations publicly, I'll add them to the official catalog. You can also integrate custom stations into your own mods via the API (requires Map Builder as a dependency).
 
+> **Note:** When you open the **Browse Online**, the mod connects to GitHub to fetch the public prefab catalog and download user-requested station archives (`.json`, `.bbmodel`, `.png`, `.md`).
+
 > ⚠️ **Disclaimer**: The mod does not support modifying existing stations, and saving at custom ones is not
 > recommended - things could break if the game updates or you uninstall the mod (which makes sense, considering
 > you're somewhere neither you nor your ship is supposed to be).
