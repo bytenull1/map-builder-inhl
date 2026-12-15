@@ -33,7 +33,7 @@ public sealed class StockAssetPlacementTests
         Assert.All(catalog, asset =>
         {
             bool expectedLock = asset.Native && !StockCatalog.IsOxygenRobot(asset.Id) &&
-                !StationWiring.IsStandaloneControl(asset.Id) ||
+                !StationWiring.IsStandaloneControl(asset.Id) && !StockCatalog.IsResizableFurniture(asset.Id) ||
                 asset.Category is StockCategory.Doorway or StockCategory.Dock or StockCategory.Room;
             Assert.Equal(expectedLock, asset.UsesStockScale);
         });
@@ -63,6 +63,18 @@ public sealed class StockAssetPlacementTests
         StockAsset goldCrate = catalog.Single(a => a.Id == "stock.storage.gold-crate");
         Assert.Equal(StockCollision.BoundsBox, goldCrate.Collision);
         Assert.True(goldCrate.Native);
+    }
+
+    [Theory]
+    [InlineData("fuelstation.prop.dining-table")]
+    [InlineData("stock.storage.metal-case")]
+    [InlineData("stock.storage.metal-case-closed")]
+    public void ResizableFurnitureClonesNativeComponentWithoutLockingScale(string id)
+    {
+        StockAsset asset = Assert.Single(catalog, a => a.Id == id);
+        Assert.True(asset.Native);
+        Assert.False(asset.UsesStockScale);
+        Assert.True(StockCatalog.HasValidScale(asset, new Vector3(0.78f, 1f, 0.78f), Vector3.one));
     }
 
     [Fact]

@@ -42,6 +42,10 @@ internal sealed class NativePlayerState
     private readonly FieldInfo lean = RequiredField(typeof(PlayerController), "currentCameraLean");
     private readonly FieldInfo tilt = RequiredField(typeof(PlayerController), "currentCameraTilt");
     private readonly FieldInfo focused = RequiredField(typeof(PlayerController), "focusedInteractable");
+    private readonly FieldInfo focusedFurniture = RequiredField(typeof(PlayerController), "focusedFurniture");
+    private readonly FieldInfo controlled = RequiredField(typeof(PlayerController), "controlledInteractable");
+    private readonly FieldInfo primaryControlled = RequiredField(typeof(PlayerController), "primaryControlledInteractable");
+    private readonly FieldInfo previewTargetRoom = RequiredField(typeof(PlacePreview), "targetRoom");
     private readonly FieldInfo shipCashField = RequiredField(typeof(SaveData), "shipCash");
 
     internal float FeetOffset => capsuleHeight * 0.5f - capsuleCenter.y;
@@ -120,6 +124,10 @@ internal sealed class NativePlayerState
         {
             TryPlaytestCleanup(log, "leave furniture edit mode", () =>
             {
+                ClearFurnitureFocus(controller);
+                // Guard SwitchBuildMode's C# ?. calls if the focused playtest item was destroyed.
+                if (focused.GetValue(controller) is Interactable stale && stale == null)
+                    focused.SetValue(controller, null);
                 if ((bool)RequiredField(typeof(PlayerController), "buildMode").GetValue(controller))
                     controller.SwitchBuildMode();
             });
@@ -141,8 +149,15 @@ internal sealed class NativePlayerState
                 if (focused.GetValue(controller) is Interactable grab && grab != null &&
                     grab.Grabbable != null && grab.Grabbable.IsGrabbed)
                     grab.Grabbable.Release(silent: true);
-                if (controller.ControlledInteractable is HidingSpot hiding && hiding != null) hiding.SetHidden(false);
-                if (controller.IsControlling) controller.Leave();
+                for (int step = 0; step < 2 && controller.IsControlling; step++)
+                {
+                    Interactable current = controller.ControlledInteractable;
+                    if (current is HidingSpot hiding && hiding != null) hiding.SetHidden(false);
+                    controller.Leave();
+                    if (controller.ControlledInteractable == current) break;
+                }
+                controlled.SetValue(controller, null);
+                primaryControlled.SetValue(controller, null);
             });
             TryPlaytestCleanup(log, "clear interaction focus", ClearFocus);
         }
@@ -206,10 +221,27 @@ internal sealed class NativePlayerState
 
     private void ClearFocus()
     {
-        if (focused.GetValue(player.Controller) is Interactable interactable && interactable != null)
+        PlayerController controller = player.Controller;
+        if (focused.GetValue(controller) is Interactable interactable && interactable != null)
             interactable.ClearHighlight();
-        focused.SetValue(player.Controller, null);
+        focused.SetValue(controller, null);
+        ClearFurnitureFocus(controller);
         if (GameManager.Instance != null && GameManager.Instance.GameCanvas != null)
             GameManager.Instance.GameCanvas.Label.Clear();
+    }
+
+    private void ClearFurnitureFocus(PlayerController controller)
+    {
+        // PlayerController.SwitchBuildMode and ThrowInteractionRaycast use C# ?. on focusedFurniture,
+        // which invokes ClearHighlight on a destroyed playtest Furniture unless the managed reference is nulled.
+        if (focusedFurniture.GetValue(controller) is Furniture furniture && furniture != null)
+            furniture.ClearHighlight();
+        focusedFurniture.SetValue(controller, null);
+        if (controller.PlacePreview is PlacePreview preview && preview != null)
+        {
+            if (preview.currentFurniture == null) preview.currentFurniture = null;
+            preview.Cancel();
+            previewTargetRoom.SetValue(preview, null);
+        }
     }
 }

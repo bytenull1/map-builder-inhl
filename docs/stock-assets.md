@@ -28,7 +28,7 @@ picking defects.
 | **Doorway** (8) | Wide frames have open centers. Split and armored hatches have static solid leaves. Use **Interior door** for a working room gate with synchronized stock red/green indicators. |
 | **Room** (1), **Dock** (2) | **Multi-floor elevator** copies the native car, calls, shaft doors, and floor culling (6.25 m travel). **Docking airlock** includes fuel and O2 terminals, visible in the editor. It and **EVA outer airlock** use native doors and detectors in both runtime modes. |
 | **Furniture** (43) | Seats, beds, tables, desks, benches, consoles, fridge, vending, shop, sales bays, decoding, solar control, ore processing, canister dispensers, refillers, and task chips. Native devices retain mounts, audio, and UI. Blueprint desk and plain benches are geometry. See [equipment](#stock-ship-controllers-and-equipment). |
-| **Storage** (12) | Working suit locker, utility closet (doors, shelves, hiding), and chest (moving lid). Pickups include cardboard carton (`Grabbable` + `LootBox`), marked cargo box (`Grabbable`), utility basket (`Grabbable` + `Crate`), Reinforced cargo crate, and Sealed metal crate. Steel cases and corner shelves are scenery. |
+| **Storage** (12) | Working suit locker, utility closet (doors, shelves, hiding), and chest (moving lid). Pickups include cardboard carton (`Grabbable` + `LootBox`), marked cargo box (`Grabbable`), utility basket (`Grabbable` + `Crate`), Reinforced cargo crate, and Sealed metal crate. Steel cases clone native `Furniture` for interior mode; corner shelves are scenery. |
 | **Lighting** (9) | Lamps, posts, square/strip fixtures, switches, beacons, and string lights. Native fixtures and switches retain lights and audio. Decorative lights use pick bounds. |
 | **Trim** (24) | Resizable static railings, hull trim, fascia, bumpers, piles, plates, feet, braces, columns, Solar mounts/panels, and trusses. **Safety railing gate** uses native `Door`. |
 | **Ships** (45) | Static, resizable stock hulls, floors, walls, ceilings, rooms, engine, airlock, and docker. The two soffits, angled header/corner, and bulkhead retain their `stock.trim.*` IDs and geometry after moving from Structure. See [ship parts](#ship-parts). |
@@ -205,7 +205,8 @@ cards with other trim and props.
 
 - Native interactive rigs (`Native = true`), doorways, docks, and room shells use stock scale
   for aligned motion, collision, and triggers. Saved `[1, 1, 1]` selects non-unit stock rig
-  scale where applicable. Standalone buttons and Flush switch keep saved scale. Other pieces
+  scale where applicable. Standalone buttons, Flush switch, Dining table, and steel cases
+  keep saved scale. Other pieces
   allow positive, finite XYZ scale within collider limits. Use **Uniform** and **Apply
   transform**, or drag **Size** for proportional resizing. Release commits one undo step.
   Esc cancels. LOD shows detail during drag. Scale persists in draft, gameplay, and LOD.

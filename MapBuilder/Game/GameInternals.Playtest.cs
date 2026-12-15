@@ -44,6 +44,8 @@ internal static class PlaytestGameBindings
             (typeof(Airlock), "outsideRoom"), (typeof(Airlock), "outsideEnvironment"), (typeof(Airlock), "hatch"),
             (typeof(Elevator), "pointRooms"), (typeof(Elevator), "gates"),
             (typeof(PlayerController), "buildMode"), (typeof(PlayerController), "placePreview"),
+            (typeof(PlayerController), "focusedFurniture"), (typeof(PlacePreview), "targetRoom"),
+            (typeof(PlayerController), "controlledInteractable"), (typeof(PlayerController), "primaryControlledInteractable"),
             (typeof(PlayerController), "noclip"), (typeof(PlayerController), "ragdollObject"),
             (typeof(PlayerController), "cameraFollowingRoutine"), (typeof(PlayerController), "ragdollPushForce"),
             (typeof(HealthSystem), "currentSpeedModifier"),

@@ -46,7 +46,8 @@
     "Name": "Dining table",
     "Category": "Furniture",
     "Collision": "OpenMesh",
-    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelKitchen/FuelKitchenContent/Table (1)"
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelKitchen/FuelKitchenContent/Table (1)",
+    "Native": true
   },
   {
     "Id": "shipyard.prop.trash-can",
@@ -377,7 +378,8 @@
     "Name": "Steel storage case",
     "Category": "Storage",
     "Collision": "ConvexMesh",
-    "Source": "Resources:Prefabs/Furniture/MetalBox"
+    "Source": "Resources:Prefabs/Furniture/MetalBox",
+    "Native": true
   },
   {
     "Id": "stock.prop.plant",
@@ -2679,6 +2681,7 @@
     "Category": "Storage",
     "Collision": "ConvexMesh",
     "Source": "StaticObjects/ShipyardStationParts/IndoorEnvironment/YardHallway/YardHallwayContent/MetalBox (1)",
+    "Native": true,
     "YawOffset": 90
   },
   {

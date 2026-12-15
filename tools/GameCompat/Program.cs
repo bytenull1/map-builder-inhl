@@ -52,6 +52,8 @@ foreach (var reference in members) RequireResolved(reference.FullName, () => ref
     ("Furniture", "cachedParentRoom"), ("Detector", "onEnabled"),
     ("Switch", "onEnabled"), ("Switch", "onDisabled"), ("Switch", "onStateChanged"),
     ("PlayerController", "controller"), ("PlayerController", "focusedInteractable"),
+    ("PlayerController", "focusedFurniture"), ("PlacePreview", "targetRoom"),
+    ("PlayerController", "controlledInteractable"), ("PlayerController", "primaryControlledInteractable"),
     ("PlayerController", "currentCameraLean"), ("PlayerController", "currentCameraTilt"),
     ("PlayerController", "gravityDirection"), ("PlayerController", "inertiaVector"),
     ("PlayerController", "isCrouched"), ("PlayerController", "isSprinting"),

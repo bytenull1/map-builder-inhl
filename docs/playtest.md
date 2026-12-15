@@ -107,7 +107,8 @@ the open hatch and vestibule. This simulates an already latched ship. Use a
 Press **F1** or cancel while standing. In furniture edit mode, cancel first clears the preview
 or exits the mode. Death, leaving the area, editor failure, and scene transitions also end the test.
 
-Teardown closes menus and modes, releases mounts and elevator parenting, and returns the player
+Teardown closes menus and modes, clears interaction and furniture focus, releases mounts and
+elevator parenting, and returns the player
 to the main scene with gravity, audio, time scales, flags, HUD, pose, camera, room, atmosphere,
 equipment, credits, statistics, and controller state restored. It destroys disposable items
 before notifying cash and inventory listeners. Listener and recovery-write failures log and

@@ -112,9 +112,10 @@ internal static class StationAssembly
                 native.transform.SetLocalPositionAndRotation(
                     record.Pose.position + record.Pose.rotation * offset,
                     record.Pose.rotation * asset.Orientation);
-                // The drill's 90° normalization swaps its horizontal axes. The native rig
-                // stays directly under room content so its ore spawns with the same room owner.
-                native.transform.localScale = playtestDrill ? new Vector3(scale.z, scale.y, scale.x) : scale;
+                // A 90° YawOffset rotates the clone beneath its authored scale, swapping horizontal axes.
+                bool swapHorizontalScale = playtestDrill ||
+                    !asset.UsesStockScale && Mathf.Approximately(Mathf.Abs(asset.YawOffset % 180f), 90f);
+                native.transform.localScale = swapHorizontalScale ? new Vector3(scale.z, scale.y, scale.x) : scale;
             }
             if (asset.Material != null && native.TryGetComponent(out MeshRenderer renderer))
                 renderer.sharedMaterial = Resources.Load<Material>(asset.Material);

@@ -91,7 +91,7 @@ internal sealed class StockAsset
     /// </summary>
     internal bool UsesStockScale => BuildImportedCabinet != null ||
         Native && !OriginalFenceGate && !StockCatalog.IsOxygenRobot(Id) &&
-        !StationWiring.IsStandaloneControl(Id) ||
+        !StationWiring.IsStandaloneControl(Id) && !StockCatalog.IsResizableFurniture(Id) ||
         Category is StockCategory.Doorway or StockCategory.Dock or StockCategory.Room;
 
     internal StockConnector[] Connectors => !TileConnectors ? [] : Category switch
@@ -177,6 +177,9 @@ internal static class StockCatalog
     internal const float SlabHeight = 0.625f;
     internal const float WallHeight = 3.125f;
     internal static bool IsLinkableDoor(string id) => id is DoorFrameId or DoorId or BoardingHatchId;
+
+    internal static bool IsResizableFurniture(string id) =>
+        id is "fuelstation.prop.dining-table" or "stock.storage.metal-case" or "stock.storage.metal-case-closed";
 
     internal static bool HasValidScale(StockAsset asset, Vector3 moduleScale, Vector3 stockScale)
     {
