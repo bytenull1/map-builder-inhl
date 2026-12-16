@@ -29,6 +29,8 @@ Feel free to create and share your stations publicly, I'll add them to the offic
 
 ## Installation
 
+You can install the mod via a mod manager (such as Thunderstore Mod Manager or r2modman), which installs `BepInExPack` and `INHL_EntrypointPatcher` automatically, or manually:
+
 1. Extract the matching [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/) archive into the game folder:
    - **Windows x64:** `BepInEx_win_x64_5.4.23.6.zip` beside `Isolated Inhale.exe`;
    - **Linux/macOS:** `BepInEx_linux_x64_5.4.23.6.zip` or `BepInEx_macos_universal_5.4.23.6.zip`, launch the game through `run_bepinex.sh`, setting `executable_name` to the `.x86_64` file or the `.app` folder.
@@ -42,11 +44,13 @@ Feel free to create and share your stations publicly, I'll add them to the offic
 
 ```text
 <game folder>/
-└── BepInEx/
-    ├── patchers/
-    │   └── INHL.EntrypointPatcher.dll
-    └── plugins/
-        └── MapBuilder.dll
+├── BepInEx/
+│   ├── patchers/
+│   │   └── INHL.EntrypointPatcher.dll  # GitHub archive only
+│   └── plugins/
+│       └── MapBuilder.dll
+├── icon.png
+└── manifest.json
 ```
 
 If you install DLLs manually without the preloader patcher, set `[Preloader.Entrypoint]` in
