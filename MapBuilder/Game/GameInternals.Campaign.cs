@@ -17,7 +17,6 @@ internal static class CampaignGameBindings
     private static readonly ConditionalWeakTable<SpaceObject, StockSpawnArea> StockSpawnAreas = new();
     private static readonly ConditionalWeakTable<Gate, ObstructionWarning> ObstructionWarnings = new();
     private static ManualLogSource? campaignLog;
-    private static FieldInfo? antiCrasherGate;
     private sealed class ObstructionWarning
     {
         internal float Next;
@@ -48,7 +47,7 @@ internal static class CampaignGameBindings
             foreach (string name in names) CampaignField(owner, name);
 
         campaignLog = log;
-        antiCrasherGate = CampaignField(typeof(AntiCrasher), "gate");
+        CampaignField(typeof(AntiCrasher), "gate");
         harmony.Patch(CampaignMethod(typeof(AntiCrasher), "OnTriggerEnter", typeof(Collider)),
             prefix: new HarmonyMethod(typeof(CampaignGameBindings), nameof(LogDockObstruction)));
 
@@ -62,10 +61,10 @@ internal static class CampaignGameBindings
             prefix: new HarmonyMethod(typeof(CampaignGameBindings), hook));
     }
 
-    private static void LogDockObstruction(AntiCrasher __instance, Collider __0)
+    private static void LogDockObstruction(Collider __0, Gate? ___gate)
     {
         if (__0.gameObject.layer == 0 || GameManager.Instance == null ||
-            antiCrasherGate?.GetValue(__instance) is not Gate gate || gate == null || gate.FullyOpened || !gate.Opened)
+            ___gate is not Gate gate || gate == null || gate.FullyOpened || !gate.Opened)
             return;
         SpaceShip ship = GameManager.Instance.PlayerShip;
         if (ship.Autopilot.visibleObject is not CampaignStation station || station == null ||
@@ -94,18 +93,17 @@ internal static class CampaignGameBindings
         return false;
     }
 
-    private static void AddStationMapIcons(PilotDisplay __instance)
+    private static void AddStationMapIcons(List<MapIcon> ___mapIcons, MapIcon ___mapIconPrefab,
+        Transform ___mapIconsParent)
     {
-        var icons = (List<MapIcon>)CampaignField(typeof(PilotDisplay), "mapIcons").GetValue(__instance);
-        if (icons.Count == 0) return;
-        var prefab = (MapIcon)CampaignField(typeof(PilotDisplay), "mapIconPrefab").GetValue(__instance);
-        var parent = (Transform)CampaignField(typeof(PilotDisplay), "mapIconsParent").GetValue(__instance);
+        if (___mapIcons.Count == 0) return;
         foreach (Transform item in GameManager.Instance.WorldObjects)
         {
-            if (!item.TryGetComponent(out CampaignStation station) || icons.Exists(icon => icon.Owner == station)) continue;
-            MapIcon icon = Object.Instantiate(prefab, parent);
+            if (!item.TryGetComponent(out CampaignStation station) || ___mapIcons.Exists(icon => icon.Owner == station))
+                continue;
+            MapIcon icon = Object.Instantiate(___mapIconPrefab, ___mapIconsParent);
             icon.Init(station);
-            icons.Add(icon);
+            ___mapIcons.Add(icon);
         }
     }
 

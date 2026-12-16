@@ -43,7 +43,7 @@ internal static class PlaytestGameBindings
             (typeof(Airlock), "insideRoom"), (typeof(Airlock), "insideEnvironment"),
             (typeof(Airlock), "outsideRoom"), (typeof(Airlock), "outsideEnvironment"), (typeof(Airlock), "hatch"),
             (typeof(Elevator), "pointRooms"), (typeof(Elevator), "gates"),
-            (typeof(PlayerController), "buildMode"), (typeof(PlayerController), "placePreview"),
+            (typeof(PlayerController), "buildMode"),
             (typeof(PlayerController), "focusedFurniture"), (typeof(PlacePreview), "targetRoom"),
             (typeof(PlayerController), "controlledInteractable"), (typeof(PlayerController), "primaryControlledInteractable"),
             (typeof(PlayerController), "noclip"), (typeof(PlayerController), "ragdollObject"),
@@ -119,14 +119,13 @@ internal static class PlaytestGameBindings
         catch (Exception error) { log.LogError($"Playtest could not {action}: {error}"); }
     }
 
-    private static bool PlayerLeave(PlayerController __instance)
+    private static bool PlayerLeave(PlayerController __instance, bool ___buildMode)
     {
         if (ActivePlaytest is not { } test || test.Pilot == null || test.Pilot != __instance.Player ||
             __instance.IsControlling) return true;
-        if ((bool)RequiredField(typeof(PlayerController), "buildMode").GetValue(__instance))
+        if (___buildMode)
         {
-            if (RequiredField(typeof(PlayerController), "placePreview").GetValue(__instance) is PlacePreview preview &&
-                preview != null && preview.Enabled)
+            if (__instance.PlacePreview is PlacePreview preview && preview != null && preview.Enabled)
                 return true;
             __instance.SwitchBuildMode();
             return false;

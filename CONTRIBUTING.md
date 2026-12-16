@@ -18,6 +18,11 @@ dotnet build MapBuilder/MapBuilder.slnx -c Release
 The solution builds Map Builder and the [BepInEx preloader patcher](EntrypointPatcher/EntrypointPatcher.csproj).
 The patcher also builds independently with `dotnet build EntrypointPatcher/EntrypointPatcher.csproj -c Release`.
 
+Builds restore the pinned `BepInEx.AssemblyPublicizer.MSBuild` package and generate a compile-only
+publicized `Assembly-CSharp.dll` under the project `obj` folder. The generated DLL and package are
+build-only: do not install or package them. The game, plugin output, and test runtime use the
+unchanged stock `Assembly-CSharp.dll` from the game installation or `GameManagedDir`.
+
 Set `LogMissingTextSignatures = true` under `[Diagnostics]` in the Map Builder BepInEx config
 to log missing translation keys. By default the game displays its usual fallback text quietly.
 

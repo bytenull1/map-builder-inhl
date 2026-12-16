@@ -10,6 +10,10 @@ validation and round trips, recovery, World Packs, and campaign registration and
 dotnet test tools/StationChecks/StationChecks.csproj -c Release
 ```
 
+The `Subject` project compiles against the build-only publicized `Assembly-CSharp.dll`, while the
+test output keeps the original stock `Assembly-CSharp.dll`. Check that the test output hash still
+matches `GameManagedDir/Assembly-CSharp.dll` when changing build references.
+
 See the [verification rules](../AGENTS.md#3-code-conventions) for when to run the full suite or
 Stryker. For a mutation test run:
 

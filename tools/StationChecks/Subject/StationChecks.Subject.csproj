@@ -8,7 +8,11 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="StationChecks" />
-    <Reference Include="$(GameManagedDir)/Assembly-CSharp.dll" />
+    <Reference Include="$(GameManagedDir)/Assembly-CSharp.dll" Private="false" Publicize="true" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>build; contentFiles</IncludeAssets>
+    </PackageReference>
     <Compile Include="../../../MapBuilder/IsExternalInit.cs" Link="IsExternalInit.cs" />
     <Compile Include="../../../MapBuilder/Prefabs/StationDraft.cs" Link="StationDraft.cs" />
     <Compile Include="../../../MapBuilder/Prefabs/StationFile.cs" Link="StationFile.cs" />
@@ -25,6 +29,7 @@
     <Compile Include="../../../MapBuilder/Game/Campaign/CampaignEvaExterior.cs" Link="CampaignEvaExterior.cs" />
     <Compile Include="../../../MapBuilder/Game/Campaign/CampaignStationRecords.cs" Link="CampaignStationRecords.cs" />
     <Compile Include="../../../MapBuilder/Game/Campaign/CampaignStationRemoval.cs" Link="CampaignStationRemoval.cs" />
+    <Compile Include="../../../MapBuilder/Game/GameInternals.PlaytestData.cs" Link="GameInternals.PlaytestData.cs" />
     <EmbeddedResource Include="../../../MapBuilder/Resources/Catalog/StockAssets.json"
                       LogicalName="MapBuilder.Resources.Catalog.StockAssets.json" />
     <EmbeddedResource Include="../../../MapBuilder/Resources/Prefabs/Samples/*.station.json"

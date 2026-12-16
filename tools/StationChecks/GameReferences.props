@@ -2,6 +2,10 @@
   <Import Project="../../MapBuilder/GameReferencePaths.props" />
   <ItemGroup>
     <Reference Include="$(GameManagedDir)/UnityEngine.CoreModule.dll" />
+    <Reference Include="$(GameManagedDir)/UnityEngine.ScriptingModule.dll"
+               Condition="Exists('$(GameManagedDir)/UnityEngine.ScriptingModule.dll')" />
+    <Reference Include="$(GameRoot)/Isolated Inhale_Data/Managed/UnityEngine.ScriptingModule.dll"
+               Condition="!Exists('$(GameManagedDir)/UnityEngine.ScriptingModule.dll') And Exists('$(GameRoot)/Isolated Inhale_Data/Managed/UnityEngine.ScriptingModule.dll')" />
     <Reference Include="$(GameManagedDir)/Newtonsoft.Json.dll" />
     <Reference Include="$(BepInExCoreDir)/BepInEx.dll" />
   </ItemGroup>

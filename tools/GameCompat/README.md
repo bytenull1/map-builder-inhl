@@ -19,4 +19,7 @@ references to the game, Unity, BepInEx, HarmonyX, and Newtonsoft.Json. It also c
 fields, hook signatures, and calls replaced by the campaign save transpilers. Update those checks with changes
 to `GameInternals*.cs`.
 
+Run it against the stock installed game DLL, not the build-only publicized reference under `obj`.
+Compiled private-field references in `MapBuilder.dll` resolve against that original game assembly.
+
 Verify stock asset locators, room behavior, and the effect of the hooks in a live scene.

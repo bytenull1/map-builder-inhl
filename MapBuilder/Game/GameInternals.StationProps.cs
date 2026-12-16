@@ -23,6 +23,7 @@ internal static class StationPropBindings
 
     internal static void HookStationFurniture(Harmony harmony)
     {
+        RequiredField(typeof(SellStation), "scanningSoundInstance");
         tickPlant = (System.Action<PlantSpot>)RequiredMethod(typeof(PlantSpot), "Tick")
             .CreateDelegate(typeof(System.Action<PlantSpot>));
         harmony.Patch(RequiredMethod(typeof(Furniture), "ApplyData"),
@@ -108,10 +109,10 @@ internal static class StationPropBindings
         return false;
     }
 
-    private static void UpdateSellStationAudio(SellStation __instance)
+    private static void UpdateSellStationAudio(SellStation __instance, EventInstance ___scanningSoundInstance)
     {
-        var sound = (EventInstance)RequiredField(typeof(SellStation), "scanningSoundInstance").GetValue(__instance);
-        if (sound.isValid()) sound.set3DAttributes(__instance.transform.To3DAttributes());
+        if (___scanningSoundInstance.isValid())
+            ___scanningSoundInstance.set3DAttributes(__instance.transform.To3DAttributes());
     }
 
     internal static void PlayLightSwitchSound(LightSource light)

@@ -64,9 +64,11 @@ give the answer and the evidence it rests on.
 - For null-forgiving operators, document the guard the compiler cannot see. Use explicit checks
   for nullable Unity objects so destroyed objects are handled correctly.
 - Keep one-off tools local. Commit tools contributors will run again.
-- Use assemblies from the installed game and Newtonsoft.Json. Keep HarmonyX hooks and reflection
-  into game internals in `Game/GameInternals*.cs`. Name the affected feature and missing member
-  in errors and report missing members once.
+- Use assemblies from the installed game. Prefer direct calls, typed HarmonyX injection, and
+  startup-bound typed accessors. Keep HarmonyX hooks and game-member binding in
+  `Game/GameInternals*.cs`. Log missing members once with the affected feature.
+- Keep in-memory models and copies typed. Keep Newtonsoft.Json and JSON tokens at format
+  boundaries that need them. Preserve existing saves, prefab schemas, and public APIs.
 - Keep nullable analysis and warnings as errors. Keep the plugin surface internal where BepInEx
   permits it. Log failures at Unity boundaries and restore game state on exit, scene change, or error.
 - Keep draft data independent of Unity object lifetimes. Preserve station IDs, room ownership,

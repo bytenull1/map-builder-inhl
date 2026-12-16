@@ -20,7 +20,7 @@
 | `MapBuilder/Playtest/` | `PlaytestStationAssembly` builds the inert station layout. `StationPlaytest` owns activation and teardown. `PlaytestObjects` owns temporary object IDs, `PlaytestOccupancy` owns room transitions, and the native player bindings own the controller, equipment, and campaign snapshots. |
 | `MapBuilder/Resources/Catalog/` | Embedded stock kit with scene and Resources locators. |
 | `MapBuilder/Resources/Prefabs/` | Embedded original and custom stations. |
-| `tools/StationChecks/` | xUnit checks grouped under `Draft`, `Prefabs`, `Campaign`, `Packs`, and `Stock`. `Support` holds shared helpers, `Fixtures` holds JSON fixtures, and `Subject` builds source-linked production code for tests and Stryker. |
+| `tools/StationChecks/` | xUnit checks grouped under `Draft`, `Prefabs`, `Campaign`, `Packs`, `Playtest`, and `Stock`. `Support` holds shared helpers, `Fixtures` holds JSON fixtures, and `Subject` builds source-linked production code for tests and Stryker. |
 | `tools/GameCompat/` | Metadata preflight for game assembly references and hook targets. |
 
 The editor uses Unity application focus on all platforms. On Windows it also checks

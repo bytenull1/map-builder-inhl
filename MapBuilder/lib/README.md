@@ -3,6 +3,9 @@
 Copy these DLLs from the Isolated Inhale Mono installation you are targeting.
 Git ignores the DLLs. They are used for compilation.
 
+Keep `Assembly-CSharp.dll` and the other game DLLs stock here. Builds generate the publicized
+compile-only copy under `obj`; do not replace this reference with a publicized DLL.
+
 From `BepInEx/core/`:
 
 - `BepInEx.dll`

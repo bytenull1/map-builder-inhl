@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using BepInEx.Logging;
-using Newtonsoft.Json;
 using Space;
 using Space.Data;
 using UnityEngine;
@@ -86,8 +85,7 @@ internal sealed class NativePlayerState
 
     internal void Enter(Vector3 position, Quaternion facing)
     {
-        player.Data = JsonConvert.DeserializeObject<PlayerData>(JsonConvert.SerializeObject(data))
-            ?? throw new InvalidOperationException("Could not copy the player record for playtest.");
+        player.Data = PlaytestPlayerDataCopy.Copy(data);
         campaign.ApplyTestEnvironment(player);
         equipment.InstallDisposableRecord();
 
