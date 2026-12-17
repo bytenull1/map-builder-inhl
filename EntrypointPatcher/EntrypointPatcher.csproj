@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../MapBuilder/GameReferencePaths.props" />
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
@@ -11,6 +12,7 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RestoreAdditionalProjectSources>https://nuget.bepinex.dev/v3/index.json</RestoreAdditionalProjectSources>
+    <BepInExDeploymentSubdirectory>patchers</BepInExDeploymentSubdirectory>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,4 +28,5 @@
     </AssemblyAttribute>
   </ItemGroup>
 
+  <Import Project="../MapBuilder/BepInExDeployment.targets" />
 </Project>

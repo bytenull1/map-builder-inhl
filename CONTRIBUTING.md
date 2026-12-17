@@ -6,7 +6,7 @@ See the [documentation index](docs/README.md) and [architecture map](docs/archit
 
 Use the .NET 10 SDK and an installed Mono build of Isolated Inhale with BepInEx 5. The solution
 uses local [reference DLLs](MapBuilder/lib/README.md) when available or the game installation two
-directories above the repository. For a separate checkout, pass `-p:GameRoot="C:\Games\Isolated Inhale"`.
+directories above the repository. Set `GameRoot` to use another installation.
 For a different installation layout, set `-p:GameManagedDir` to the directory with
 `Assembly-CSharp.dll` and `-p:BepInExCoreDir` to the directory with `BepInEx.dll` and `0Harmony.dll`.
 
@@ -26,11 +26,21 @@ unchanged stock `Assembly-CSharp.dll` from the game installation or `GameManaged
 Set `LogMissingTextSignatures = true` under `[Diagnostics]` in the Map Builder BepInEx config
 to log missing translation keys. By default the game displays its usual fallback text quietly.
 
-With the game closed, install a development build by copying
-`MapBuilder/bin/Release/netstandard2.1/MapBuilder.dll` into `BepInEx/plugins/` and
-`EntrypointPatcher/bin/Release/netstandard2.1/INHL.EntrypointPatcher.dll` into `BepInEx/patchers/`.
-Remove any older duplicate plugin DLL from the development installation. See the
-[player installation steps](README.md#installation) for the manual preloader configuration.
+Close the game before building against your development installation. Debug and Release builds
+automatically copy `MapBuilder.dll` into `BepInEx/plugins/` and
+`INHL.EntrypointPatcher.dll` into `BepInEx/patchers/` when the game root contains both the
+game assembly and BepInEx. Each project deploys its own DLL after a successful build.
+For a checkout anywhere on disk, point `GameRoot` at the game installation:
+
+```powershell
+dotnet build MapBuilder/MapBuilder.slnx -c Release "-p:GameRoot=C:\Games\Isolated Inhale"
+```
+
+Set the `GameRoot` environment variable before launching Visual Studio to use the same
+installation for IDE builds. With no valid installation, automatic deployment is skipped.
+Pass `-p:DeployToBepInEx=true` to require deployment or `-p:DeployToBepInEx=false` to build
+without installing either DLL. Remove any older duplicate plugin DLL from the development
+installation. See the [player installation steps](README.md#installation) for preloader configuration.
 
 ## Check and package
 
