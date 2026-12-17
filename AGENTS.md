@@ -1,7 +1,8 @@
 # AGENTS.md - rules for AI agents in this repository
 
-**Map Builder** is a BepInEx 5 editor for assembling and playtesting station prefabs from stock
-Isolated Inhale modules. Build and release instructions live in [CONTRIBUTING.md](CONTRIBUTING.md).
+**Map Builder** is a BepInEx 5 editor for *Isolated Inhale* (Unity v6000.6.5, Mono).
+It assembles and playtests station prefabs made from stock modules. Build and release instructions
+live in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -40,7 +41,7 @@ Isolated Inhale modules. Build and release instructions live in [CONTRIBUTING.md
 4. **Prefer one invariant to many exceptions.** State the broken rule in one sentence. If you add a
    special case, say why the general rule can't cover it.
 5. **Narrow changes.** Identify the affected file or method and explain why it is the narrowest
-   safe place. Check how it interacts with other changes in the batch.
+   safe place. Check how fixes interact, especially when two changes can trigger each other in a loop.
 6. **Verification is separate from implementation.** Confirm a fix with a test or capture.
    When logs are the verification signal, name the expected line and the line that would disprove
    the fix. Report which checks were offline and which ran in the game.
@@ -59,14 +60,16 @@ give the answer and the evidence it rests on.
 - Keep comments short. Link to the owning topic when the reason needs context. Use plain
   capitalization in comments and documentation.
 - Use braces for nested control flow and for all branches when any branch in the chain uses braces.
-  A single simple guard can fit on one line within 120 columns.
+  A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
 - Reuse preallocated buffers and use NonAlloc overloads for repeated physics queries.
-- For null-forgiving operators, document the guard the compiler cannot see. Use explicit checks
-  for nullable Unity objects so destroyed objects are handled correctly.
+- For null-forgiving operators, document the guard the compiler cannot see. Use `== null` for
+  Unity objects so destroyed objects are handled correctly. `?.`, `??`, and `is null` bypass
+  Unity's null check.
 - Keep one-off tools local. Commit tools contributors will run again.
-- Use assemblies from the installed game. Prefer direct calls, typed HarmonyX injection, and
-  startup-bound typed accessors. Keep HarmonyX hooks and game-member binding in
-  `Game/GameInternals*.cs`. Log missing members once with the affected feature.
+- Use assemblies from the installed game. Prefer direct calls against the build-only publicized
+  game assembly and typed HarmonyX injection. Keep the publicized DLL local to the build. Keep
+  HarmonyX hooks and private game-member access in `Game/GameInternals*.cs`. Log missing members
+  once with the affected feature.
 - Keep in-memory models and copies typed. Keep Newtonsoft.Json and JSON tokens at format
   boundaries that need them. Preserve existing saves, prefab schemas, and public APIs.
 - Keep nullable analysis and warnings as errors. Keep the plugin surface internal where BepInEx
@@ -74,7 +77,9 @@ give the answer and the evidence it rests on.
 - Keep draft data independent of Unity object lifetimes. Preserve station IDs, room ownership,
   and doorway sides through edits and file round trips. Keep editor and playtest state isolated
   from the campaign.
-- Use UTF-8 without BOM and LF for tracked text.
+- Preserve UTF-8 without BOM and LF when editing tracked text, and never use `Set-Content` because
+  it can change the encoding.
+- Put long Python code in a script file to avoid shell quoting and heredoc parsing problems.
 
 **Match verification to the change.** Run `python tools/doccheck.py` for documentation changes.
 Build Debug and Release for code or build changes. For a small, isolated change, run the affected
@@ -104,9 +109,10 @@ Follow the [development install steps](CONTRIBUTING.md#build) for an authorized 
 Docs describe current behavior for players and contributors. Explain why a rule exists and what
 breaks if it is violated. Use short sentences and remove stale text when editing a topic.
 
-Keep verification status, dates and session markers, play diaries, capture references, and
-future test plans in the local handoff or task reply. Describe known limitations in the topic
-that owns them.
+Keep verification status, dated work notes, session markers such as “fixed on …” or “round 3,”
+playtest and capture references, and pending test plans in the task reply or local handoff. Keep
+committed docs and code comments focused on current behavior. Document known limitations in the
+topic that owns them.
 
 When you change behavior:
 

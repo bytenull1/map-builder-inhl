@@ -50,7 +50,8 @@ You can install the mod via a mod manager (such as Thunderstore Mod Manager or r
 │   └── plugins/
 │       └── MapBuilder.dll
 ├── icon.png
-└── manifest.json
+├── manifest.json
+└── README.md
 ```
 
 If you install DLLs manually without the preloader patcher, set `[Preloader.Entrypoint]` in
