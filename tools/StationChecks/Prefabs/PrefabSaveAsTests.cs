@@ -13,17 +13,12 @@ public sealed class PrefabSaveAsTests : IDisposable
     private readonly PrefabTestLibrary files = new();
 
     [Fact]
-    public void ReadKeepsAnUnknownAssetId()
+    public void ReadAndSaveAsKeepUnknownAssetId()
     {
         var (library, path, moduleId) = WriteUnknownAsset();
-        Assert.Equal("extension.missing", library.Read(path).Modules[moduleId].AssetId);
-    }
-
-    [Fact]
-    public void SaveAsKeepsAnUnknownAssetId()
-    {
-        var (library, path, moduleId) = WriteUnknownAsset();
-        library.Activate(library.Read(path), path, fromRecovery: false);
+        var draft = library.Read(path);
+        Assert.Equal("extension.missing", draft.Modules[moduleId].AssetId);
+        library.Activate(draft, path, fromRecovery: false);
         string destination = library.PathForName("Unknown asset copy");
         library.Save(destination, "Unknown asset copy", replace: false);
 

@@ -30,7 +30,7 @@ public sealed class DraftEditHistoryTests
     }
 
     [Fact]
-    public void OneUndoRemovesTheStrokeAndRedoRestoresItsModuleRecords()
+    public void StrokeUndoRedoRestoresRecords()
     {
         var draft = new StationDraft("0.9.0.2");
         StationModule first = new(Guid.NewGuid(), "shipyard.floor.block", Pose.identity, Vector3.one, null, false);
@@ -126,7 +126,7 @@ public sealed class DraftEditHistoryTests
     }
 
     [Fact]
-    public void SettingAnIdenticalModulePoseDoesNotChangeHistory()
+    public void UnchangedPoseKeepsHistory()
     {
         var draft = new StationDraft("0.9.0.1");
         var module = draft.Place("shipyard.floor.block", Pose.identity, Vector3.one, null, shared: true);
@@ -138,7 +138,7 @@ public sealed class DraftEditHistoryTests
     }
 
     [Fact]
-    public void ReassigningASharedModuleAsSharedDoesNotChangeHistory()
+    public void UnchangedOwnershipKeepsHistory()
     {
         var draft = new StationDraft("0.9.0.1");
         var module = draft.Place("shipyard.floor.block", Pose.identity, Vector3.one, null, shared: true);

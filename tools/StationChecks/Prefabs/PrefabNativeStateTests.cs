@@ -148,7 +148,7 @@ public sealed class PrefabNativeStateTests : IDisposable
     }
 
     [Fact]
-    public void ShipWallsRoundTripAndCopiesCanChangeIndependently()
+    public void ShipWallsRoundTripAndCopyIndependently()
     {
         const string front = "RoomPart[0]/WallShort[0]";
         const string rear = "RoomPart[0]/WallShort%20%281%29[0]";
@@ -177,14 +177,14 @@ public sealed class PrefabNativeStateTests : IDisposable
     private const string OriginalPlantPath = "StaticObjects[0]/ShipyardStationParts[0]/PlantPot[0]";
 
     [Fact]
-    public void OriginalAssetRequiresThePlantFlagToAcceptSpecies()
+    public void OriginalPlantSpeciesRequiresFlag()
     {
         Assert.True(StockCatalog.HasPlant(StockCatalog.NativeOriginalId(OriginalPlantPath, true, false, false, plant: true)));
         Assert.False(StockCatalog.HasPlant(StockCatalog.NativeOriginalId(OriginalPlantPath, true, false, false)));
     }
 
     [Fact]
-    public void OriginalPlantKeepsExplicitEmptyStateThroughSaveAndRead()
+    public void OriginalPlantKeepsExplicitEmptyState()
     {
         var library = files.Open();
         string plantId = StockCatalog.NativeOriginalId(OriginalPlantPath, true, false, false, plant: true);

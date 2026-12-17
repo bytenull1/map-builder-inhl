@@ -20,7 +20,7 @@ public sealed class PrefabRoundTripTests
     [InlineData("Workshop Annex.station.json", 1)]
     [InlineData("Solar Annex.station.json", 1)]
     [InlineData("Solar Annex.station.json", 10)]
-    public void PrefabRoundTripsAndWritesTheCurrentCatalogRevision(string fixture, int revision)
+    public void RoundTripUpdatesCatalogRevision(string fixture, int revision)
     {
         JObject original = LoadFixture(fixture);
         original["catalogRevision"] = revision;

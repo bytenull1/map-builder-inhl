@@ -39,7 +39,7 @@ public sealed class ModuleWiringTests
     }
 
     [Fact]
-    public void GroupDuplicateRemapsTheTargetAndHistoryPreservesTheCopyIds()
+    public void GroupCopyRemapsTargetAndKeepsIds()
     {
         StationModule button = Place("stock.prop.control-button-small");
         StationModule light = Place("stock.lighting.strip");
@@ -57,7 +57,7 @@ public sealed class ModuleWiringTests
     }
 
     [Fact]
-    public void RemovingTheFixtureRestoresTheSwitchRoomDefaultAndUndoRestoresBoth()
+    public void FixtureRemovalResetsSwitchUntilUndo()
     {
         StationModule toggle = Place(StockCatalog.LightSwitchId);
         StationModule light = Place("stock.lighting.strip");
@@ -78,7 +78,7 @@ public sealed class ModuleWiringTests
     }
 
     [Fact]
-    public void TargetPreviewShowsLightsAndIdentifiesMatedHatchesAsReadOnly()
+    public void PreviewShowsLightsAndReadOnlyHatches()
     {
         Assert.True(StationWiring.ShowsTarget("stock.lighting.strip", WiringAction.ToggleLight));
         Assert.False(StationWiring.ShowsTarget("stock.lighting.strip", WiringAction.OpenDoor));
@@ -88,7 +88,7 @@ public sealed class ModuleWiringTests
     }
 
     [Fact]
-    public void RejectsCommandsToDockingHatchesAndRejectsDanglingFileLinks()
+    public void RejectsDockingCommandsAndDanglingLinks()
     {
         StationModule button = Place("stock.prop.control-button-small");
         StationModule dock = Place(StockCatalog.DockId);

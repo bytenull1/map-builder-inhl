@@ -122,7 +122,7 @@ public sealed class StockAssetCardTests
     }
 
     [Fact]
-    public void ShipWallCardsSelectOneHullVariantWithoutDoorSystems()
+    public void ShipWallsUseOneHullWithoutDoorSystems()
     {
         StockAsset[] walls = catalog.Where(asset => asset.Category == StockCategory.Ships &&
             asset.Source.StartsWith("Resources:prefabs/shipwalls/", StringComparison.OrdinalIgnoreCase)).ToArray();

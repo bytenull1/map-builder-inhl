@@ -27,7 +27,7 @@ public sealed class PackDiscoveryTests
     }
 
     [Fact]
-    public void LibraryListsLocalAndDistributedPrefabsWithDistinctWritePermissions()
+    public void ListsPrefabsWithWritePermissions()
     {
         using var temp = new TestDirectory();
         var (_, local, distributed) = OpenLibrary(temp);
@@ -38,7 +38,7 @@ public sealed class PackDiscoveryTests
     }
 
     [Fact]
-    public void OpeningADistributedPrefabStartsWithACleanSavedDraft()
+    public void DistributedPrefabOpensClean()
     {
         using var temp = new TestDirectory();
         var (library, _, source) = OpenLibrary(temp);
@@ -52,7 +52,7 @@ public sealed class PackDiscoveryTests
     }
 
     [Fact]
-    public void SavingALocalCopyLeavesTheDistributedPrefabUntouched()
+    public void LocalCopyKeepsDistributedOriginal()
     {
         using var temp = new TestDirectory();
         var (library, _, source) = OpenLibrary(temp);

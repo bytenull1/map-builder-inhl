@@ -86,7 +86,7 @@ public sealed class StockCatalogTests
     }
 
     [Fact]
-    public void ShipRoomCardsListHullDetailsAndOneVariantPerWallSlot()
+    public void ShipRoomsListDetailsAndWallVariants()
     {
         // Room prefabs carry doors, PIN pads, lights, and content. Each card lists the
         // structural meshes and one hull variant per wall slot, so no script is copied.
@@ -147,7 +147,7 @@ public sealed class StockCatalogTests
     public void RemovedModelsDoNotResolve(string id) => Assert.Null(StockCatalog.Find(catalog, id));
 
     [Fact]
-    public void OriginalNativeItemRetainsLocatorAndDormantState()
+    public void NativeItemKeepsLocatorAndDormancy()
     {
         const string path = "World[0]/Station[0]/Content[0]/Box%20%2F%20A[2]";
         const string fallback = "Resources:Prefabs/Items/Trophy";

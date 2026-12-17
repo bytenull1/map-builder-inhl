@@ -17,7 +17,7 @@ public sealed class LightSwitchTargetTests
     }
 
     [Fact]
-    public void TargetingTheSwitchOwnRoomClearsTheOverrideUntilUndo()
+    public void OwnRoomClearsOverrideUntilUndo()
     {
         draft.SetControlsRoom(toggle.Id, lab.Id);
         Assert.Equal(lab.Id, draft.Modules[toggle.Id].ControlsRoomId);
@@ -30,7 +30,7 @@ public sealed class LightSwitchTargetTests
     }
 
     [Fact]
-    public void DeletingTheTargetRoomClearsTheOverrideUntilUndo()
+    public void TargetRemovalClearsOverrideUntilUndo()
     {
         draft.SetControlsRoom(toggle.Id, lab.Id);
 

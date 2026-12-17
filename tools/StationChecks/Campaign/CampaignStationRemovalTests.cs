@@ -11,7 +11,7 @@ public sealed class CampaignStationRemovalTests
     [InlineData(true, false, false)]
     [InlineData(false, true, false)]
     [InlineData(false, false, true)]
-    public void KeepsOnlyThePlacementReferencedByTheSavedEvaPlayerOrItem(bool room, bool atmosphere, bool item)
+    public void KeepsReferencedEvaPlacement(bool room, bool atmosphere, bool item)
     {
         JObject occupied = Placement(1000010u, StockCatalog.EvaAirlockId);
         CampaignEvaExterior.WriteIds(occupied, (1000013u, 1000014u));
@@ -33,7 +33,7 @@ public sealed class CampaignStationRemovalTests
     [Theory]
     [InlineData(StockCatalog.EvaAirlockId)]
     [InlineData("original-native:aa0+StaticObjects[0]/FuelStationParts[0]/Airlocks[0]/AirlockMain[0]")]
-    public void MigratesLegacyPlayerAndItemReferencesWhenOnlyOneStationCouldOwnThem(string assetId)
+    public void MigratesLegacyRefsToSoleOwner(string assetId)
     {
         JObject occupied = Placement(1000010u, assetId);
         JObject clear = Placement(1000020u, StockCatalog.DockId);
@@ -58,7 +58,7 @@ public sealed class CampaignStationRemovalTests
     }
 
     [Fact]
-    public void KeepsEveryPossibleLegacyOwnerUntilTheSharedReferencesAreCleared()
+    public void KeepsAmbiguousLegacyOwnersUntilCleared()
     {
         JObject first = Placement(1000010u, StockCatalog.EvaAirlockId);
         JObject second = Placement(1000020u, StockCatalog.EvaAirlockId);

@@ -9,22 +9,7 @@ public sealed class PrefabSaveStateTests : IDisposable
     private readonly PrefabTestLibrary files = new();
 
     [Fact]
-    public void RejectedSaveKeepsTheDraftActiveAndDirty()
-    {
-        var library = files.Open();
-        string path = library.PathForName("Workshop");
-        library.Save(path, "Workshop", replace: false);
-        library.Draft.SetEntryPoint(new Pose(new Vector3(2, 0, 0), Quaternion.identity));
-
-        Assert.ThrowsAny<IOException>(() => library.Save(path, "Collision", replace: false));
-
-        Assert.Equal("Workshop", library.Draft.Name);
-        Assert.Equal(path, library.CurrentPath);
-        Assert.True(library.Dirty);
-    }
-
-    [Fact]
-    public void RejectedSaveLeavesTheFileUntouched()
+    public void RejectedSavePreservesDraftAndFile()
     {
         var library = files.Open();
         string path = library.PathForName("Workshop");
@@ -34,6 +19,9 @@ public sealed class PrefabSaveStateTests : IDisposable
 
         Assert.ThrowsAny<IOException>(() => library.Save(path, "Collision", replace: false));
 
+        Assert.Equal("Workshop", library.Draft.Name);
+        Assert.Equal(path, library.CurrentPath);
+        Assert.True(library.Dirty);
         Assert.Equal(original, File.ReadAllText(path));
         Assert.Empty(Directory.GetFiles(library.PrefabDirectory, "*.tmp"));
     }

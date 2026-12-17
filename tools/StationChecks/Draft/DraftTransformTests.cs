@@ -7,7 +7,7 @@ using Xunit;
 public sealed class DraftTransformTests
 {
     [Fact]
-    public void GroupMoveAndRotationPreserveOffsetsAndUndoAsOneEdit()
+    public void GroupTransformPreservesOffsetsAndUndo()
     {
         var draft = new StationDraft("0.9.0.5");
         var room = draft.AddRoom("Hall", default);

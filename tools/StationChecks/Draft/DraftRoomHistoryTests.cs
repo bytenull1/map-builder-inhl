@@ -59,7 +59,7 @@ public sealed class DraftRoomHistoryTests
     }
 
     [Fact]
-    public void SettingIdenticalRoomBoundsAndNameDoesNotChangeHistory()
+    public void UnchangedRoomKeepsHistory()
     {
         var draft = new StationDraft("0.9.0.1");
         var room = draft.AddRoom("Workshop", new Bounds(Vector3.zero, Vector3.one));

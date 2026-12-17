@@ -69,7 +69,7 @@ public sealed class StockAssetPlacementTests
     [InlineData("fuelstation.prop.dining-table")]
     [InlineData("stock.storage.metal-case")]
     [InlineData("stock.storage.metal-case-closed")]
-    public void ResizableFurnitureClonesNativeComponentWithoutLockingScale(string id)
+    public void NativeFurnitureAllowsResizing(string id)
     {
         StockAsset asset = Assert.Single(catalog, a => a.Id == id);
         Assert.True(asset.Native);

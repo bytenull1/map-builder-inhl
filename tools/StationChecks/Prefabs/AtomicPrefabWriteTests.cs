@@ -5,7 +5,7 @@ using Xunit;
 public sealed class AtomicPrefabWriteTests
 {
     [Fact]
-    public void AtomicWriteRemovesIncompleteFileWhenWriterThrows()
+    public void FailedWriteRemovesIncompleteFile()
     {
         using var temp = new MapBuilder.TestDirectory();
         string directory = temp.PathAt();
@@ -21,7 +21,7 @@ public sealed class AtomicPrefabWriteTests
     }
 
     [Fact]
-    public void AtomicWriteKeepsAnExistingPhotoWhenPublicationFails()
+    public void FailedPublishKeepsExistingPhoto()
     {
         using var temp = new MapBuilder.TestDirectory();
         string directory = temp.PathAt();

@@ -61,7 +61,7 @@ public sealed class CampaignRegistrationTests
     }
 
     [Fact]
-    public void RegistrationKeepsAPrefabAfterItsSourceIsDeleted()
+    public void KeepsPrefabAfterSourceDeletion()
     {
         string id = "test." + Guid.NewGuid().ToString("N");
         string path = FixturePath("Solar Annex.station.json");

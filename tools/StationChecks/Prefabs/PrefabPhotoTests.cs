@@ -70,7 +70,7 @@ public sealed class PrefabPhotoTests
     }
 
     [Fact]
-    public void OversizedPhotoIsRejectedBeforeReadingImageBytes()
+    public void RejectsOversizedPhotoBeforeReading()
     {
         using var temp = new TestDirectory();
         string path = temp.PathAt("oversized.png");

@@ -6,7 +6,7 @@ using Xunit;
 public sealed class DraftEntryTests
 {
     [Fact]
-    public void EntryMustBelongToExactlyOneRoomIncludingItsBoundary()
+    public void EntryRequiresOneRoomIncludingBoundary()
     {
         var draft = new StationDraft("0.9.0.2");
         var west = draft.AddRoom("West", new Bounds(Vector3.left, Vector3.one * 2));

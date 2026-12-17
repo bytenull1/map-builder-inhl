@@ -66,7 +66,7 @@ public sealed class StockAssetFunctionTests
     [InlineData("stock.prop.canister-energy", "Energy_Cell")]
     [InlineData("stock.prop.canister-oxygen", "Oxygen_Cylinder")]
     [InlineData("stock.prop.canister-fuel", "Fuel_Barrel")]
-    public void CanisterCardsArePersistentAndKeepTheirItemSource(string id, string invariantName)
+    public void CanistersKeepPersistenceAndItemSource(string id, string invariantName)
     {
         StockAsset asset = Assert.Single(Catalog, asset => asset.Id == id);
         Assert.True(asset.StockCanister);
@@ -103,7 +103,7 @@ public sealed class StockAssetFunctionTests
     }
 
     [Fact]
-    public void DeskRadioUsesItsNativePlaytestPickupWithoutChangingSavedScale()
+    public void DeskRadioPickupKeepsSavedScale()
     {
         StockAsset radio = Assert.Single(Catalog, asset => asset.Id == StockCatalog.RadioId);
         Assert.Equal(StockPickup.Native, radio.PlaytestPickup);
@@ -119,7 +119,7 @@ public sealed class StockAssetFunctionTests
     [InlineData("granola-open")]
     [InlineData("meatballs-open")]
     [InlineData("juice-open")]
-    public void EmptyPackagingUsesItsModelWithoutNativeContents(string suffix)
+    public void EmptyPackagingOmitsNativeContents(string suffix)
     {
         StockAsset asset = Assert.Single(Catalog, asset => asset.Id == $"stock.prop.{suffix}");
         Assert.Equal(StockPickup.Geometry, asset.PlaytestPickup);
@@ -128,7 +128,7 @@ public sealed class StockAssetFunctionTests
     }
 
     [Fact]
-    public void ShipSkinChangerIsTheVisibleCardAndBothSavedPosesRoundTrip()
+    public void SkinChangerIsVisibleAndPosesRoundTrip()
     {
         StockAsset legacy = Assert.IsType<StockAsset>(StockCatalog.Find(Catalog, StockCatalog.SuitTerminalId));
         StockAsset skinChanger = Assert.IsType<StockAsset>(StockCatalog.Find(Catalog, StockCatalog.ShipSkinChangerId));

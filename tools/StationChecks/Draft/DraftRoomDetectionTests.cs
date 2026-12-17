@@ -24,7 +24,7 @@ public sealed class DraftRoomDetectionTests
     }
 
     [Fact]
-    public void AddingRoomWithoutClaimKeepsExistingModuleUnassigned()
+    public void RoomWithoutClaimLeavesModuleUnassigned()
     {
         var draft = new StationDraft("0.9.0.5");
         var module = draft.Place("shipyard.floor.block", Pose.identity, Vector3.one, null);

@@ -14,7 +14,7 @@ public sealed class PrefabPackageTests
     private string AssetId => $"{PrefabPackages.AssetPrefix}{model:N}";
 
     [Fact]
-    public void TwoPackagesShareAModelAndCampaignReferencesSurviveUninstall()
+    public void SharedModelsSurviveUninstall()
     {
         using var author = new PrefabTestLibrary();
         using var receiver = new PrefabTestLibrary();
@@ -58,7 +58,7 @@ public sealed class PrefabPackageTests
     }
 
     [Fact]
-    public void InstallReusesMatchingPersonalModelWithoutTakingOwnership()
+    public void InstallReusesModelWithoutOwningIt()
     {
         using var author = new PrefabTestLibrary();
         using var receiver = new PrefabTestLibrary();
@@ -93,7 +93,7 @@ public sealed class PrefabPackageTests
     }
 
     [Fact]
-    public void CatalogResolvesRepositoryFilesAndAcceptsReleaseAssets()
+    public void CatalogResolvesFilesAndReleaseAssets()
     {
         var entry = new JObject
         {

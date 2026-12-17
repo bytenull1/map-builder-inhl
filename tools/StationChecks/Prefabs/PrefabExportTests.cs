@@ -13,10 +13,11 @@ public sealed class PrefabExportTests : IDisposable
     private readonly PrefabTestLibrary files = new();
 
     [Fact]
-    public void ExportIncludesUnsavedEdits()
+    public void ExportsEditsWithoutChangingSave()
     {
         var sender = files.Open();
         string savedPath = PrefabTestLibrary.InstallSample(sender);
+        string original = File.ReadAllText(savedPath);
         var draft = sender.Read(savedPath);
         sender.Activate(draft, savedPath, fromRecovery: false);
         var moved = new Pose(draft.EntryPoint.position + Vector3.right, draft.EntryPoint.rotation);
@@ -25,21 +26,7 @@ public sealed class PrefabExportTests : IDisposable
         string exported = sender.ExportDraft(sender.DefaultExportPath());
 
         Assert.Equal(moved, sender.Read(exported).EntryPoint);
-    }
-
-    [Fact]
-    public void ExportLeavesTheActiveSaveUntouched()
-    {
-        var sender = files.Open();
-        string savedPath = PrefabTestLibrary.InstallSample(sender);
-        var draft = sender.Read(savedPath);
-        sender.Activate(draft, savedPath, fromRecovery: false);
-        var moved = new Pose(draft.EntryPoint.position + Vector3.right, draft.EntryPoint.rotation);
-        draft.SetEntryPoint(moved);
-
-        sender.ExportDraft(sender.DefaultExportPath());
-
-        Assert.NotEqual(moved, sender.Read(savedPath).EntryPoint);
+        Assert.Equal(original, File.ReadAllText(savedPath));
         Assert.Equal(savedPath, sender.CurrentPath);
         Assert.True(sender.Dirty);
     }
@@ -87,7 +74,7 @@ public sealed class PrefabExportTests : IDisposable
     }
 
     [Fact]
-    public void PrefabExportKeepsRoomGeometryAndOwnership()
+    public void ExportPreservesRoomGeometryAndMembership()
     {
         Bounds[] boxes = [
             new Bounds(Vector3.left * 2f, Vector3.one),
@@ -112,29 +99,6 @@ public sealed class PrefabExportTests : IDisposable
         Assert.Empty(restored.Rooms[exteriorId].DetectionBoxes!);
         Assert.Equal(overall, room.Bounds);
         Assert.Equal(boxes, room.DetectionBoxes);
-    }
-
-    [Fact]
-    public void ExportedDetectionBoxesStillControlRoomMembership()
-    {
-        Bounds[] boxes = [
-            new Bounds(Vector3.left * 2f, Vector3.one),
-            new Bounds(Vector3.right * 2f, Vector3.one)
-        ];
-        Guid roomId = Guid.NewGuid();
-        Guid exteriorId = Guid.NewGuid();
-        Bounds overall = new(Vector3.zero, new Vector3(5f, 1f, 1f));
-        var draft = new StationDraft(Guid.NewGuid(), "Original rooms", "0.9.0.5", StationGrid.Default,
-            Pose.identity, new()
-            {
-                [roomId] = new StationRoom(roomId, "Hall", overall, boxes),
-                [exteriorId] = new StationRoom(exteriorId, "Backyard", new Bounds(Vector3.zero, Vector3.one), [])
-            }, [], []);
-        var module = draft.Place("shipyard.floor.block", new Pose(boxes[0].center, Quaternion.identity), Vector3.one, roomId);
-        StationLibrary library = files.Open();
-        library.Activate(draft, null, fromRecovery: false);
-        StationDraft restored = library.Read(library.ExportDraft(library.DefaultExportPath()));
-
         Assert.Equal(roomId, restored.UniqueRoomAt(boxes[0].center)?.Id);
         Assert.Null(restored.UniqueRoomAt(Vector3.zero));
     }

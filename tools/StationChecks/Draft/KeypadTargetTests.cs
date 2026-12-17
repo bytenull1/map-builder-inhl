@@ -54,7 +54,7 @@ public sealed class KeypadTargetTests
     }
 
     [Fact]
-    public void GroupDuplicateRetargetsCopiedKeypadAndRestoresIdsOnRedo()
+    public void GroupCopyRetargetsKeypadAndKeepsIds()
     {
         var otherRoom = draft.AddRoom("Stores", default);
         Assert.True(draft.SetLink(door.Id, keypad.RoomId!.Value, otherRoom.Id));
@@ -80,7 +80,7 @@ public sealed class KeypadTargetTests
     }
 
     [Fact]
-    public void GroupDeleteClearsOnlyRemainingKeypadsAndUndoRestoresAllReferences()
+    public void GroupDeleteClearsKeypadsUntilUndo()
     {
         var otherRoom = draft.AddRoom("Stores", default);
         Assert.True(draft.SetLink(door.Id, keypad.RoomId!.Value, otherRoom.Id));

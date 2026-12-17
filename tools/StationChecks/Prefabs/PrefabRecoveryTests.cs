@@ -112,7 +112,7 @@ public sealed class PrefabRecoveryTests : IDisposable
     }
 
     [Fact]
-    public void SavingAnotherDraftDoesNotRemoveTheFirstDraftRecovery()
+    public void SavingAnotherDraftKeepsRecovery()
     {
         var library = files.Open();
         Guid firstId = SnapshotFirstDraft(library);
@@ -125,7 +125,7 @@ public sealed class PrefabRecoveryTests : IDisposable
     }
 
     [Fact]
-    public void SwitchingDraftsWithMatchingHistoryUpdatesRecoveryIdentity()
+    public void RecoveryDistinguishesMatchingHistories()
     {
         var library = files.Open();
         SnapshotFirstDraft(library);
