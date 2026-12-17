@@ -18,8 +18,8 @@ internal static class PlaytestGameBindings
     internal static void ResolvePlaytestInternals() => PlaytestMenuBindings.Resolve();
 
     internal static MethodInfo RequiredMethod(Type type, string name, params Type[] arguments) =>
-        AccessTools.Method(type, name, arguments) ??
-        throw new MissingMethodException($"Isolated Inhale playtest requires {type.Name}.{name}. Check the installed game build.");
+        AccessTools.DeclaredMethod(type, name, arguments) ??
+        throw new MissingMethodException($"Map Builder requires {type.Name}.{name}. Check the installed game build.");
 
     internal static Light? ReadGlobalLight(GameManager game) => game.globalLight;
 
@@ -49,8 +49,9 @@ internal static class PlaytestGameBindings
             harmony.Patch(RequiredMethod(owner, method, parameters), new HarmonyMethod(typeof(PlaytestGameBindings), prefix));
     }
 
-    private static bool FindTestObject(uint __0, ref GameObject __result)
+    private static bool FindTestObject(uint __0, ref GameObject __result, bool __runOriginal)
     {
+        if (!__runOriginal) return true;
         GameObject? found = ActivePlaytest?.FindObject(__0);
         if (found == null) return true;
         __result = found;
@@ -60,12 +61,12 @@ internal static class PlaytestGameBindings
     private static bool AllowCampaignSave() => ActivePlaytest == null && !FailedPlaytestRestoreScene.isLoaded;
     private static bool AllowCampaignEnvironment() => ActivePlaytest == null;
 
-    private static bool SetPlaytestItemRoom(Grabbable __instance, Room __0) =>
-        ActivePlaytest?.AssignItemRoom(__instance, __0) ?? true;
+    private static bool SetPlaytestItemRoom(Grabbable __instance, Room __0, bool __runOriginal) =>
+        !__runOriginal || (ActivePlaytest?.AssignItemRoom(__instance, __0) ?? true);
 
-    private static bool AllocateTestId(ref uint __result)
+    private static bool AllocateTestId(ref uint __result, bool __runOriginal)
     {
-        if (ActivePlaytest is not { } test) return true;
+        if (!__runOriginal || ActivePlaytest is not { } test) return true;
         __result = test.TestId();
         return false;
     }
@@ -76,9 +77,9 @@ internal static class PlaytestGameBindings
         catch (Exception error) { log.LogError($"Playtest could not {action}: {error}"); }
     }
 
-    private static bool PlayerLeave(PlayerController __instance)
+    private static bool PlayerLeave(PlayerController __instance, bool __runOriginal)
     {
-        if (ActivePlaytest is not { } test || test.Pilot == null || test.Pilot != __instance.Player ||
+        if (!__runOriginal || ActivePlaytest is not { } test || test.Pilot == null || test.Pilot != __instance.Player ||
             __instance.IsControlling) return true;
         if (__instance.buildMode)
         {
@@ -91,9 +92,10 @@ internal static class PlaytestGameBindings
         return false;
     }
 
-    private static bool PlayerDeath(HealthSystem __instance)
+    private static bool PlayerDeath(HealthSystem __instance, bool __runOriginal)
     {
-        if (ActivePlaytest is not { } test || test.Pilot == null || test.Pilot.HealthSystem != __instance) return true;
+        if (!__runOriginal || ActivePlaytest is not { } test || test.Pilot == null ||
+            test.Pilot.HealthSystem != __instance) return true;
         test.RequestExit("The player died in playtest.");
         return false;
     }

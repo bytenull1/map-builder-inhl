@@ -26,7 +26,7 @@ internal static class CampaignGameBindings
         StockSpawnAreas.TryGetValue(destination, out StockSpawnArea area) ? (area.Origin, area.Angle) : (default, 0f);
 
     internal static MethodInfo CampaignMethod(Type owner, string name, params Type[] arguments) =>
-        AccessTools.Method(owner, name, arguments) ??
+        AccessTools.DeclaredMethod(owner, name, arguments) ??
         throw new MissingMethodException($"Campaign placement requires {owner.Name}.{name}.");
 
     internal static void HookCampaign(Harmony harmony, ManualLogSource log)
@@ -45,8 +45,9 @@ internal static class CampaignGameBindings
             prefix: new HarmonyMethod(typeof(CampaignGameBindings), hook));
     }
 
-    private static void LogDockObstruction(AntiCrasher __instance, Collider __0)
+    private static void LogDockObstruction(AntiCrasher __instance, Collider __0, bool __runOriginal)
     {
+        if (!__runOriginal) return;
         Gate? gate = __instance.gate;
         if (__0.gameObject.layer == 0 || GameManager.Instance == null ||
             gate == null || gate.FullyOpened || !gate.Opened)
@@ -70,16 +71,17 @@ internal static class CampaignGameBindings
             destination.randomAngle));
     }
 
-    private static bool StationDockingOffset(Docker __instance, ref Vector3 __result)
+    private static bool StationDockingOffset(Docker __instance, ref Vector3 __result, bool __runOriginal)
     {
-        if (__instance.Owner is not CampaignStation station) return true;
+        if (!__runOriginal || __instance.Owner is not CampaignStation station) return true;
         // PerformDock applies station-local yaw to this offset before it translates WorldObjects.
         __result = station.transform.InverseTransformPoint(__instance.DockingPoint.position);
         return false;
     }
 
-    private static void AddStationMapIcons(PilotDisplay __instance)
+    private static void AddStationMapIcons(PilotDisplay __instance, bool __runOriginal)
     {
+        if (!__runOriginal) return;
         List<MapIcon> icons = __instance.mapIcons;
         if (icons.Count == 0) return;
         foreach (Transform item in GameManager.Instance.WorldObjects)

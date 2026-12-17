@@ -50,6 +50,8 @@ even when the pilot is elsewhere. The EVA airlock updates item room and gravity.
 items start settled at their authored poses, and spawned items also stay within the test.
 Opening the editor pauses campaign music through Playtest. Closing it restores playback position
 and the campaign music lock. Space mute follows the environment separately.
+When a test airlock unloads, Map Builder restores the prior space mute even if stock airlock
+teardown throws. The original exception still propagates.
 
 ## Stock device previews
 

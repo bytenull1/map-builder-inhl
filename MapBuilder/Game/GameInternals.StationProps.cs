@@ -58,8 +58,9 @@ internal static class StationPropBindings
     private static bool GuardRefillerOwner(Refiller __instance) =>
         __instance.Owner != null && __instance.Owner.Docker != null;
 
-    private static bool GuardRefillPurchase(Refiller __instance, Player __0)
+    private static bool GuardRefillPurchase(Refiller __instance, Player __0, bool __runOriginal)
     {
+        if (!__runOriginal) return true;
         if (__0 == null || !GuardRefillerOwner(__instance)) return false;
         if (!__instance.TryGetComponent(out CampaignRefillTerminal terminal)) return true;
         if (!terminal.CanPurchase()) return false;
@@ -67,8 +68,9 @@ internal static class StationPropBindings
         return true;
     }
 
-    private static bool GuardRefillSelection(Refiller __instance)
+    private static bool GuardRefillSelection(Refiller __instance, bool __runOriginal)
     {
+        if (!__runOriginal) return true;
         if (!GuardRefillerOwner(__instance)) return false;
         if (__instance.TryGetComponent(out CampaignRefillTerminal terminal)) terminal.Sync();
         return true;
@@ -78,9 +80,9 @@ internal static class StationPropBindings
 
     private static bool ApplyStockFurnitureData(Furniture __instance) => !AuthoredFurniture.TryGetValue(__instance, out _);
 
-    private static bool ApplyStockGrabbableData(Grabbable __instance)
+    private static bool ApplyStockGrabbableData(Grabbable __instance, bool __runOriginal)
     {
-        if (!AuthoredGrabbables.TryGetValue(__instance, out _)) return true;
+        if (!__runOriginal || !AuthoredGrabbables.TryGetValue(__instance, out _)) return true;
         if (__instance.Data != null)
         {
             __instance.UseGravity = __instance.Data.useGravity;
@@ -90,9 +92,9 @@ internal static class StationPropBindings
         return false;
     }
 
-    private static bool SwitchAuthoredState(Switch __instance)
+    private static bool SwitchAuthoredState(Switch __instance, bool __runOriginal)
     {
-        if (!AuthoredSwitches.TryGetValue(__instance, out _)) return true;
+        if (!__runOriginal || !AuthoredSwitches.TryGetValue(__instance, out _)) return true;
         __instance.Enabled = !__instance.Enabled;
         // Stock Switch.SwitchState omits the world position, playing at (0,0,0), which is silent in playtest and distant rooms.
         EventReference sound = __instance.switchEvent;
@@ -100,8 +102,9 @@ internal static class StationPropBindings
         return false;
     }
 
-    private static void UpdateSellStationAudio(SellStation __instance)
+    private static void UpdateSellStationAudio(SellStation __instance, bool __runOriginal)
     {
+        if (!__runOriginal) return;
         EventInstance sound = __instance.scanningSoundInstance;
         if (sound.isValid())
             sound.set3DAttributes(__instance.transform.To3DAttributes());

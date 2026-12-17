@@ -78,7 +78,7 @@ public sealed class MapBuilderPlugin : BaseUnityPlugin
             }
             catch (Exception error)
             {
-                playtestHarmony.UnpatchSelf();
+                Unpatch(ref playtestHarmony);
                 Logger.LogError($"[internals] Playtest unavailable: {error}");
             }
             campaignHarmony = new Harmony(Id + ".campaign");
@@ -93,7 +93,7 @@ public sealed class MapBuilderPlugin : BaseUnityPlugin
             }
             catch (Exception error)
             {
-                campaignHarmony.UnpatchSelf();
+                Unpatch(ref campaignHarmony);
                 Logger.LogError($"[internals] Campaign placement unavailable: {error}");
             }
             SceneManager.sceneLoaded += RestoreCampaignStations;
@@ -103,6 +103,7 @@ public sealed class MapBuilderPlugin : BaseUnityPlugin
         catch (Exception error)
         {
             Logger.LogError(error);
+            RemoveGameHooks();
             enabled = false;
         }
     }
@@ -236,17 +237,37 @@ public sealed class MapBuilderPlugin : BaseUnityPlugin
         }
     }
 
-    private void OnDisable()
+    private void OnDisable() => Close("plugin disabled");
+
+    private void OnDestroy()
     {
-        StockStationDefaults.Clear();
-        SceneManager.sceneLoaded -= RestoreCampaignStations;
-        SceneManager.activeSceneChanged -= SceneChanged;
-        Close("plugin disabled");
-        campaignHarmony?.UnpatchSelf();
-        playtestHarmony?.UnpatchSelf();
-        harmony?.UnpatchSelf();
-        GameInternals.ClearSceneTransitionHook();
+        RemoveGameHooks();
+        try { StockStationDefaults.Clear(); }
+        finally { blockbenchAssets?.Dispose(); }
     }
 
-    private void OnDestroy() => blockbenchAssets?.Dispose();
+    private void RemoveGameHooks()
+    {
+        SceneManager.sceneLoaded -= RestoreCampaignStations;
+        SceneManager.activeSceneChanged -= SceneChanged;
+        GameInternals.ClearSceneTransitionHook();
+        TranslationBindings.ClearHook();
+        Unpatch(ref campaignHarmony);
+        Unpatch(ref playtestHarmony);
+        Unpatch(ref harmony);
+    }
+
+    private void Unpatch(ref Harmony? owner)
+    {
+        if (owner is null) return;
+        try
+        {
+            owner.UnpatchSelf();
+            owner = null;
+        }
+        catch (Exception error)
+        {
+            Logger.LogError($"[internals] Could not remove Harmony patches owned by '{owner?.Id}': {error}");
+        }
+    }
 }

@@ -47,6 +47,7 @@ internal static class CampaignSaveBindings
     {
         MethodInfo read = typeof(JsonConvert).GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Single(method => method.Name == nameof(JsonConvert.DeserializeObject) && method.IsGenericMethodDefinition &&
+                method.GetGenericArguments().Length == 1 &&
                 method.GetParameters().Select(parameter => parameter.ParameterType)
                     .SequenceEqual(new[] { typeof(string), typeof(JsonSerializerSettings) }))
             .MakeGenericMethod(typeof(SaveData));
@@ -113,9 +114,11 @@ internal static class CampaignSaveBindings
         return save;
     }
 
-    private static bool DeferCampaignItemParent(Grabbable __instance)
+    [HarmonyPriority(Priority.Low)]
+    private static bool DeferCampaignItemParent(Grabbable __instance, bool __runOriginal)
     {
         // GameManager.Awake binds saved item IDs before the scene-loaded callback can register authored rooms.
+        if (!__runOriginal) return true;
         SceneLoader loader = SceneLoader.Instance;
         if (loader == null || !loader.initializationStage || __instance.Data is not { Preplaced: false } data ||
             !CampaignItemLoads.TryGetValue(loader.SaveData, out CampaignItemLoad load) ||

@@ -16,7 +16,7 @@ dotnet run --project tools/GameCompat/GameCompat.csproj -c Release -- --paths <m
 
 The tool reads assembly metadata with Mono.Cecil without loading the game. It resolves compiled
 references to the game, Unity, BepInEx, HarmonyX, and Newtonsoft.Json. It also checks the reflected
-fields, hook signatures, and calls replaced by the campaign save transpilers. Update those checks with changes
+fields, BepInEx entrypoint, hook signatures, and calls replaced by the campaign save transpilers. Update those checks with changes
 to `GameInternals*.cs`.
 
 The plugin must carry `IgnoresAccessChecksToAttribute` for every assembly whose non-public types or

@@ -73,9 +73,9 @@ internal static class PlaytestMenuBindings
 
     private static bool AllowMenu(Menu __instance) => ActivePlaytest == null || __instance is InventoryMenu or ConsoleMenu;
 
-    private static bool FilterPlaytestCommand(ConsoleMenu __instance, string __0)
+    private static bool FilterPlaytestCommand(ConsoleMenu __instance, string __0, bool __runOriginal)
     {
-        if (ActivePlaytest == null || string.IsNullOrWhiteSpace(__0)) return true;
+        if (!__runOriginal || ActivePlaytest == null || string.IsNullOrWhiteSpace(__0)) return true;
         string[] parts = __0.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return true;
         string cmd = parts[0];

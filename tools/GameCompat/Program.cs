@@ -35,12 +35,14 @@ foreach (var reference in types) RequireResolved(reference.FullName, () => refer
 foreach (var reference in members) RequireResolved(reference.FullName, () => reference.Resolve());
 int restricted = CheckAccess(plugin, problems);
 
-// Harmony hook targets and transpiler call sites from GameInternals*.cs.
+// BepInEx entrypoint, Harmony hook targets, and transpiler call sites.
+FindMethod("SceneLoader", "Awake");
 FindMethod("SceneLoader", "LoadScene", "System.Int32");
 FindMethod("SceneLoader", "LoadGame", "System.String");
 FindMethod("SceneLoader", "GetTranslatedText", "System.String");
 FindMethod("GameManager", "FindObjectByID", "System.UInt32");
 FindMethod("GameManager", "SaveGame", "System.String");
+FindMethod("GameManager", "Autosave", "System.String");
 FindMethod("GameManager", "FixedUpdate");
 FindMethod("GameManager", "SetGravity", "System.Single");
 FindMethod("GameManager", "SetSpaceMute", "System.Single");
@@ -56,6 +58,7 @@ if (prepareEvent?.ReturnType is not GenericInstanceType calls || calls.GenericAr
         method.Name == "Invoke" && ParametersMatch(method, ["System.Object[]"])))
     problems.Add("UnityEventBase.PrepareInvoke with invokable listeners");
 FindMethod("ConsoleMenu", "Open");
+FindMethod("ConsoleMenu", "InputCommand", "System.String");
 FindMethod("PlayerController", "Leave");
 FindMethod("PlayerController", "SwitchBuildMode");
 FindMethod("PlayerController", "BuildFromInventory");
@@ -65,6 +68,7 @@ FindMethod("SaveData", "SaveObjectData", "Space.Data.SaveObjectData");
 FindMethod("SaveData", "RemoveObjectData", "System.UInt32");
 FindMethod("SaveData", "get_NextFreeID");
 FindMethod("GameEventManager", "NotifyInteraction", "System.String");
+FindMethod("SpaceShip", "SetContentEnabled", "System.Boolean");
 string playerType = FindType("Player")?.FullName ?? "Player";
 FindMethod("Switch", "SwitchState", playerType);
 FindMethod("SellStation", "Scan", playerType);
@@ -89,6 +93,7 @@ FindMethod("SpaceObject", "ApplyData");
 FindMethod("AntiCrasher", "OnTriggerEnter", "UnityEngine.Collider");
 FindMethod("Docker", "get_DockingOffset");
 FindMethod("Refiller", "RefreshRefillAmountInstantly");
+FindMethod("Refiller", "RefreshRefillAmount");
 FindMethod("PilotDisplay", "Scan");
 var saveData = FindType("SaveData");
 if (saveData != null)

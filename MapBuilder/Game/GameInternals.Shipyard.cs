@@ -99,16 +99,16 @@ internal static class ShipyardBindings
         __instance.completedTaskMessage.SetActive(false);
     }
 
-    private static bool SelectPaint(SkinChanger __instance)
+    private static bool SelectPaint(SkinChanger __instance, bool __runOriginal)
     {
-        if (!Paint.TryGetValue(__instance, out PaintTerminal owner)) return true;
+        if (!__runOriginal || !Paint.TryGetValue(__instance, out PaintTerminal owner)) return true;
         owner.Select(__instance.currentSkinID);
         return false;
     }
 
-    private static bool PrintTestChip(ChipDispenser __instance)
+    private static bool PrintTestChip(ChipDispenser __instance, bool __runOriginal)
     {
-        if (ActivePlaytest == null) return true;
+        if (!__runOriginal || ActivePlaytest == null) return true;
         var data = __instance.Data;
         if (data.remainingChips <= 0 || data.selectedSequenceID >= data.availableSequences.Count) return false;
         Chip prefab = __instance.chipPrefab;
@@ -125,15 +125,15 @@ internal static class ShipyardBindings
 
     private static bool LoadChip() => ActivePlaytest == null;
 
-    private static void SuppressCryoSaveMenu(CryoPod __instance)
+    private static void SuppressCryoSaveMenu(CryoPod __instance, bool __runOriginal)
     {
-        if (ActivePlaytest is { } test && __instance.gameObject.scene == test.Scene)
+        if (__runOriginal && ActivePlaytest is { } test && __instance.gameObject.scene == test.Scene)
             __instance.hasOpened = false;
     }
 
-    private static bool PreviewChip(DecryptionTable __instance)
+    private static bool PreviewChip(DecryptionTable __instance, bool __runOriginal)
     {
-        if (ActivePlaytest == null) return true;
+        if (!__runOriginal || ActivePlaytest == null) return true;
         ShowDisabledTerminal();
         ChipPlacer placer = __instance.chipPlacer;
         if (placer.PlacedChip != null)

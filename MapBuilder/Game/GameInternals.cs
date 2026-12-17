@@ -2,6 +2,8 @@ using System;
 using System.Runtime.InteropServices;
 using HarmonyLib;
 
+using static MapBuilder.PlaytestGameBindings;
+
 namespace MapBuilder;
 
 /// <summary>
@@ -45,15 +47,23 @@ internal static class GameInternals
     internal static void HookSceneTransitions(Harmony harmony, Action<int?> callback)
     {
         beforeLoad = callback;
-        harmony.Patch(AccessTools.Method(typeof(SceneLoader), nameof(SceneLoader.LoadScene), [typeof(int)]),
+        harmony.Patch(RequiredMethod(typeof(SceneLoader), nameof(SceneLoader.LoadScene), typeof(int)),
             new HarmonyMethod(typeof(GameInternals), nameof(BeforeLoadScene)));
-        harmony.Patch(AccessTools.Method(typeof(SceneLoader), nameof(SceneLoader.LoadGame), [typeof(string)]),
+        harmony.Patch(RequiredMethod(typeof(SceneLoader), nameof(SceneLoader.LoadGame), typeof(string)),
             new HarmonyMethod(typeof(GameInternals), nameof(BeforeLoadGame)));
     }
 
     internal static void ClearSceneTransitionHook() => beforeLoad = null;
 
-    private static void BeforeLoadScene(int __0) => beforeLoad?.Invoke(__0);
+    [HarmonyPriority(Priority.Last)]
+    private static void BeforeLoadScene(int __0, bool __runOriginal)
+    {
+        if (__runOriginal) beforeLoad?.Invoke(__0);
+    }
 
-    private static void BeforeLoadGame() => beforeLoad?.Invoke(null);
+    [HarmonyPriority(Priority.Last)]
+    private static void BeforeLoadGame(bool __runOriginal)
+    {
+        if (__runOriginal) beforeLoad?.Invoke(null);
+    }
 }

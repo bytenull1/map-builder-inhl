@@ -18,29 +18,32 @@ internal static class PlaytestAudioBindings
     internal static void HookAirlock(Harmony harmony) =>
         harmony.Patch(RequiredMethod(typeof(Airlock), "OnDestroy"),
             prefix: new HarmonyMethod(typeof(PlaytestAudioBindings), nameof(CaptureAirlockMute)),
-            postfix: new HarmonyMethod(typeof(PlaytestAudioBindings), nameof(RestoreAirlockMute)));
+            finalizer: new HarmonyMethod(typeof(PlaytestAudioBindings), nameof(RestoreAirlockMute)));
 
-    private static bool SetPlaytestSpaceMute(float __0)
+    private static bool SetPlaytestSpaceMute(float __0, bool __runOriginal)
     {
-        if (ActivePlaytest == null) return true;
+        if (!__runOriginal || ActivePlaytest == null) return true;
         RuntimeManager.StudioSystem.setParameterByName("spacemut", Mathf.Clamp01(__0));
         return false;
     }
 
     internal static void ProtectAirlockAudio(Airlock airlock) => TestAirlocks.Add(airlock, new object());
 
-    private static void CaptureAirlockMute(Airlock __instance, out float? __state)
+    [HarmonyWrapSafe]
+    private static void CaptureAirlockMute(Airlock __instance, bool __runOriginal, out float? __state)
     {
         __state = null;
-        if (TestAirlocks.TryGetValue(__instance, out _) &&
+        if (__runOriginal && TestAirlocks.TryGetValue(__instance, out _) &&
             RuntimeManager.StudioSystem.getParameterByName("spacemut", out float value, out _) == FMOD.RESULT.OK)
             __state = value;
     }
 
-    private static void RestoreAirlockMute(float? __state)
+    [HarmonyWrapSafe]
+    private static void RestoreAirlockMute(float? __state, bool __runOriginal)
     {
         // Native Airlock.OnDestroy resets the global parameter, including during async scene unload.
-        if (__state is { } value) RuntimeManager.StudioSystem.setParameterByName("spacemut", value, ignoreseekspeed: true);
+        if (__runOriginal && __state is { } value)
+            RuntimeManager.StudioSystem.setParameterByName("spacemut", value, ignoreseekspeed: true);
     }
 
 }

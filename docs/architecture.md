@@ -27,6 +27,13 @@ The editor uses Unity application focus on all platforms. On Windows it also che
 foreground window ownership before accepting editor input. Native Win32 imports are initialized
 only when that check runs on Windows. Scene transitions and game hooks use managed APIs.
 
+The BepInEx plugin owns its HarmonyX hooks from startup through destruction. Disabling the
+component closes the workspace and leaves the hooks active so loaded campaign stations can
+still be saved and the editor can reopen when re-enabled. Failed startup removes the hooks it
+installed. Playtest and campaign placement use separate Harmony IDs so a failed hook can disable
+its feature independently. HarmonyX runs later prefixes after a veto, so prefixes that replace
+results or change gameplay state check whether the original is still scheduled to run.
+
 The workspace applies one queued GUI action first. If a playtest is active, it updates the playtest
 and returns. Otherwise it refreshes the draft projection and viewport before routing input. This lets
 queued actions change the active dialog or tool before the same frame handles mouse and keyboard input.
