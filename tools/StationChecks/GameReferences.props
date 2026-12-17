@@ -1,5 +1,5 @@
 <Project>
-  <Import Project="../../MapBuilder/GameReferencePaths.props" />
+  <Import Project="../../GameReferencePaths.props" />
   <ItemGroup>
     <Reference Include="$(GameManagedDir)/UnityEngine.CoreModule.dll" />
     <Reference Include="$(GameManagedDir)/UnityEngine.ScriptingModule.dll"

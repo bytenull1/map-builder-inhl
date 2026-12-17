@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="GameReferencePaths.props" />
+  <Import Project="../GameReferencePaths.props" />
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>12</LangVersion>
@@ -48,5 +48,5 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
-  <Import Project="BepInExDeployment.targets" />
+  <Import Project="../BepInExDeployment.targets" />
 </Project>

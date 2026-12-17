@@ -1,9 +1,0 @@
-<Project>
-  <PropertyGroup>
-    <GameManagedDir Condition="'$(GameManagedDir)' == '' And '$(GameRoot)' == '' And Exists('$(MSBuildThisFileDirectory)lib/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)lib</GameManagedDir>
-    <BepInExCoreDir Condition="'$(BepInExCoreDir)' == '' And '$(GameRoot)' == '' And Exists('$(MSBuildThisFileDirectory)lib/BepInEx.dll') And Exists('$(MSBuildThisFileDirectory)lib/0Harmony.dll')">$(MSBuildThisFileDirectory)lib</BepInExCoreDir>
-    <GameRoot Condition="'$(GameRoot)' == ''">$(MSBuildThisFileDirectory)../../..</GameRoot>
-    <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(GameRoot)/Isolated Inhale_Data/Managed</GameManagedDir>
-    <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(GameRoot)/BepInEx/core</BepInExCoreDir>
-  </PropertyGroup>
-</Project>
