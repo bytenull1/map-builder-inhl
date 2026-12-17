@@ -23,15 +23,11 @@ internal static class PlaytestMenuBindings
 
     private static MethodInfo? prepareEvent;
     private static MethodInfo? invokeListener;
-    private static MethodInfo? setMenuClosed;
-    private static FieldInfo? inventoryMoving;
 
     internal static void Resolve()
     {
-        inventoryMoving = RequiredField(typeof(EquipmentSystem), "moving");
         prepareEvent = RequiredMethod(typeof(UnityEventBase), "PrepareInvoke");
         invokeListener = RequiredMethod(prepareEvent.ReturnType.GetGenericArguments()[0], "Invoke", typeof(object[]));
-        setMenuClosed = RequiredMethod(typeof(Menu), "set_OnClosed", typeof(UnityEvent<Menu>));
     }
 
     internal static void Hook(Harmony harmony)
@@ -42,8 +38,7 @@ internal static class PlaytestMenuBindings
             new HarmonyMethod(typeof(PlaytestMenuBindings), nameof(FilterPlaytestCommand)));
     }
 
-    internal static bool InventoryMoving(EquipmentSystem equipment) =>
-        (bool)inventoryMoving!.GetValue(equipment); // Verified before Playtest is enabled.
+    internal static bool InventoryMoving(EquipmentSystem equipment) => equipment.moving;
 
     internal static void NotifyRestored(UnityEventBase notification, object[] args, string name, ManualLogSource log)
     {
@@ -71,9 +66,9 @@ internal static class PlaytestMenuBindings
         var safeClosed = new UnityEvent<Menu>();
         safeClosed.AddListener(closed => NotifyRestored(listeners, [closed], "menu close", log));
         // Preserve the point inside native Close at which the game sends OnClosed.
-        setMenuClosed!.Invoke(menu, [safeClosed]); // Verified before Playtest is enabled.
+        menu.OnClosed = safeClosed;
         try { close(); }
-        finally { setMenuClosed.Invoke(menu, [listeners]); }
+        finally { menu.OnClosed = listeners; }
     }
 
     private static bool AllowMenu(Menu __instance) => ActivePlaytest == null || __instance is InventoryMenu or ConsoleMenu;
@@ -86,8 +81,8 @@ internal static class PlaytestMenuBindings
         string cmd = parts[0];
         bool blockSpaceTeleport = cmd.Equals("teleport", StringComparison.OrdinalIgnoreCase) && parts.Length == 2;
         if (!BlockedPlaytestCommands.Contains(cmd) && !blockSpaceTeleport) return true;
-        RequiredMethod(typeof(ConsoleMenu), "Print", typeof(string)).Invoke(__instance,
-            [$"<color=#ffa555>Playtest:</color> '{cmd}' is disabled during playtest to protect campaign state."]);
+        __instance.Print(
+            $"<color=#ffa555>Playtest:</color> '{cmd}' is disabled during playtest to protect campaign state.");
         return false;
     }
 

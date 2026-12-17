@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using BepInEx.Logging;
 using Space;
 using Space.Data;
@@ -37,15 +36,20 @@ internal sealed class NativePlayerState
     private readonly CharacterController capsule;
     private readonly float capsuleHeight;
     private readonly Vector3 capsuleCenter;
-    private readonly Dictionary<FieldInfo, object> movement = [];
-    private readonly FieldInfo lean = RequiredField(typeof(PlayerController), "currentCameraLean");
-    private readonly FieldInfo tilt = RequiredField(typeof(PlayerController), "currentCameraTilt");
-    private readonly FieldInfo focused = RequiredField(typeof(PlayerController), "focusedInteractable");
-    private readonly FieldInfo focusedFurniture = RequiredField(typeof(PlayerController), "focusedFurniture");
-    private readonly FieldInfo controlled = RequiredField(typeof(PlayerController), "controlledInteractable");
-    private readonly FieldInfo primaryControlled = RequiredField(typeof(PlayerController), "primaryControlledInteractable");
-    private readonly FieldInfo previewTargetRoom = RequiredField(typeof(PlacePreview), "targetRoom");
-    private readonly FieldInfo shipCashField = RequiredField(typeof(SaveData), "shipCash");
+    private readonly record struct MovementSnapshot(
+        float CameraLean,
+        float CameraTilt,
+        Vector3 GravityDirection,
+        Vector3 InertiaVector,
+        bool IsCrouched,
+        bool IsSprinting,
+        bool WantsToCrouch,
+        float AirTime,
+        bool WasJumpButtonDown,
+        bool WasCrouchButtonDown,
+        bool LastSprintInputState);
+
+    private readonly MovementSnapshot movement;
 
     internal float FeetOffset => capsuleHeight * 0.5f - capsuleCenter.y;
 
@@ -62,25 +66,30 @@ internal sealed class NativePlayerState
         environment = player.CurrentEnvironment;
         data = player.Data;
         equipment = new PlaytestEquipment(player, eq);
-        campaign = new PlaytestCampaignState(originalScene, shipCashField);
+        campaign = new PlaytestCampaignState(originalScene);
         invincibility = player.HealthSystem.invincibility;
-        speedModifier = (float)RequiredField(typeof(HealthSystem), "currentSpeedModifier").GetValue(player.HealthSystem);
-        ragdollPushForce = (float)RequiredField(typeof(PlayerController), "ragdollPushForce").GetValue(controller);
+        speedModifier = player.HealthSystem.currentSpeedModifier;
+        ragdollPushForce = controller.ragdollPushForce;
         hidden = player.hidden;
         stress = player.HealthSystem.stressSources;
         safeZones = player.HealthSystem.currentSafeZones;
         lockedCursor = controller.LockedCursor;
         footstep = controller.currentFootstepSound;
-        capsule = (CharacterController)RequiredField(typeof(PlayerController), "controller").GetValue(controller);
+        capsule = controller.controller;
         capsuleHeight = capsule.height;
         capsuleCenter = capsule.center;
-        foreach (string name in new[] { "currentCameraLean", "currentCameraTilt", "gravityDirection", "inertiaVector",
-                     "isCrouched", "isSprinting", "wantsToCrouch", "airTime", "wasJumpButtonDown", "wasCrouchButtonDown",
-                     "lastSprintInputState" })
-        {
-            FieldInfo field = RequiredField(typeof(PlayerController), name);
-            movement.Add(field, field.GetValue(controller));
-        }
+        movement = new MovementSnapshot(
+            controller.currentCameraLean,
+            controller.currentCameraTilt,
+            controller.gravityDirection,
+            controller.inertiaVector,
+            controller.isCrouched,
+            controller.isSprinting,
+            controller.wantsToCrouch,
+            controller.airTime,
+            controller.wasJumpButtonDown,
+            controller.wasCrouchButtonDown,
+            controller.lastSprintInputState);
     }
 
     internal void Enter(Vector3 position, Quaternion facing)
@@ -98,17 +107,17 @@ internal sealed class NativePlayerState
         // HealthSystem.currentSpeedModifier defaults to 0 until the first GameManager.OnTick fires;
         // opening Map Builder before that tick and suppressing FixedUpdate during Playtest would
         // otherwise leave MovementSpeed at 0.
-        RequiredField(typeof(HealthSystem), "currentSpeedModifier").SetValue(player.HealthSystem, 1f);
+        player.HealthSystem.currentSpeedModifier = 1f;
         if (player.Data.HealthSystemData.currentHeartbeatRate < 50)
             player.Data.HealthSystemData.currentHeartbeatRate = 60;
         PlayerController controller = player.Controller;
         controller.Teleport(position);
         player.transform.rotation = Quaternion.Euler(0f, facing.eulerAngles.y, 0f);
         controller.CameraAnimator.transform.localRotation = Quaternion.Inverse(player.transform.rotation) * facing;
-        lean.SetValue(controller, Mathf.DeltaAngle(0f, facing.eulerAngles.x));
-        tilt.SetValue(controller, 0f);
+        controller.currentCameraLean = Mathf.DeltaAngle(0f, facing.eulerAngles.x);
+        controller.currentCameraTilt = 0f;
         controller.ResetGravityDirection();
-        RequiredField(typeof(PlayerController), "inertiaVector").SetValue(controller, Vector3.zero);
+        controller.inertiaVector = Vector3.zero;
         ClearFocus();
     }
 
@@ -124,27 +133,26 @@ internal sealed class NativePlayerState
             {
                 ClearFurnitureFocus(controller);
                 // Guard SwitchBuildMode's C# ?. calls if the focused playtest item was destroyed.
-                if (focused.GetValue(controller) is Interactable stale && stale == null)
-                    focused.SetValue(controller, null);
-                if ((bool)RequiredField(typeof(PlayerController), "buildMode").GetValue(controller))
+                if (controller.focusedInteractable == null)
+                    controller.focusedInteractable = null;
+                if (controller.buildMode)
                     controller.SwitchBuildMode();
             });
             TryPlaytestCleanup(log, "leave noclip", () =>
             {
-                if ((bool)RequiredField(typeof(PlayerController), "noclip").GetValue(controller))
+                if (controller.noclip)
                     PlaytestMenuBindings.WithSafeMenuClose(game.GameCanvas.PlayerOverlay.ConsoleMenu, log, controller.SwitchNoclip);
             });
             TryPlaytestCleanup(log, "exit ragdoll and recording camera", () =>
             {
-                if (RequiredField(typeof(PlayerController), "ragdollObject").GetValue(controller) is GameObject ragdoll &&
-                    ragdoll != null && ragdoll.activeSelf)
+                if (controller.ragdollObject != null && controller.ragdollObject.activeSelf)
                     controller.Ragdoll();
-                if (RequiredField(typeof(PlayerController), "cameraFollowingRoutine").GetValue(controller) != null)
+                if (controller.cameraFollowingRoutine != null)
                     controller.SetRecordingCamera();
             });
             TryPlaytestCleanup(log, "release the test interaction", () =>
             {
-                if (focused.GetValue(controller) is Interactable grab && grab != null &&
+                if (controller.focusedInteractable is Interactable grab && grab != null &&
                     grab.Grabbable != null && grab.Grabbable.IsGrabbed)
                     grab.Grabbable.Release(silent: true);
                 for (int step = 0; step < 2 && controller.IsControlling; step++)
@@ -154,8 +162,8 @@ internal sealed class NativePlayerState
                     controller.Leave();
                     if (controller.ControlledInteractable == current) break;
                 }
-                controlled.SetValue(controller, null);
-                primaryControlled.SetValue(controller, null);
+                controller.controlledInteractable = null;
+                controller.primaryControlledInteractable = null;
             });
             TryPlaytestCleanup(log, "clear interaction focus", ClearFocus);
         }
@@ -196,15 +204,24 @@ internal sealed class NativePlayerState
         equipment.RestoreVisuals();
         player.hidden = hidden;
         player.HealthSystem.invincibility = invincibility;
-        RequiredField(typeof(HealthSystem), "currentSpeedModifier")
-            .SetValue(player.HealthSystem, speedModifier > 0f ? speedModifier : 1f);
+        player.HealthSystem.currentSpeedModifier = speedModifier > 0f ? speedModifier : 1f;
         player.HealthSystem.stressSources = stress;
         player.HealthSystem.currentSafeZones = safeZones;
         controller.SetRagdollPushForce(ragdollPushForce);
         controller.currentFootstepSound = footstep;
         controller.lockedMovement = false;
         controller.lockedControls = false;
-        foreach (var (field, value) in movement) field.SetValue(controller, value);
+        controller.currentCameraLean = movement.CameraLean;
+        controller.currentCameraTilt = movement.CameraTilt;
+        controller.gravityDirection = movement.GravityDirection;
+        controller.inertiaVector = movement.InertiaVector;
+        controller.isCrouched = movement.IsCrouched;
+        controller.isSprinting = movement.IsSprinting;
+        controller.wantsToCrouch = movement.WantsToCrouch;
+        controller.airTime = movement.AirTime;
+        controller.wasJumpButtonDown = movement.WasJumpButtonDown;
+        controller.wasCrouchButtonDown = movement.WasCrouchButtonDown;
+        controller.lastSprintInputState = movement.LastSprintInputState;
         capsule.height = capsuleHeight;
         capsule.center = capsuleCenter;
         Physics.SyncTransforms();
@@ -220,9 +237,9 @@ internal sealed class NativePlayerState
     private void ClearFocus()
     {
         PlayerController controller = player.Controller;
-        if (focused.GetValue(controller) is Interactable interactable && interactable != null)
-            interactable.ClearHighlight();
-        focused.SetValue(controller, null);
+        if (controller.focusedInteractable != null)
+            controller.focusedInteractable.ClearHighlight();
+        controller.focusedInteractable = null;
         ClearFurnitureFocus(controller);
         if (GameManager.Instance != null && GameManager.Instance.GameCanvas != null)
             GameManager.Instance.GameCanvas.Label.Clear();
@@ -232,14 +249,14 @@ internal sealed class NativePlayerState
     {
         // PlayerController.SwitchBuildMode and ThrowInteractionRaycast use C# ?. on focusedFurniture,
         // which invokes ClearHighlight on a destroyed playtest Furniture unless the managed reference is nulled.
-        if (focusedFurniture.GetValue(controller) is Furniture furniture && furniture != null)
-            furniture.ClearHighlight();
-        focusedFurniture.SetValue(controller, null);
+        if (controller.focusedFurniture != null)
+            controller.focusedFurniture.ClearHighlight();
+        controller.focusedFurniture = null;
         if (controller.PlacePreview is PlacePreview preview && preview != null)
         {
             if (preview.currentFurniture == null) preview.currentFurniture = null;
             preview.Cancel();
-            previewTargetRoom.SetValue(preview, null);
+            preview.targetRoom = null;
         }
     }
 }

@@ -19,6 +19,9 @@ references to the game, Unity, BepInEx, HarmonyX, and Newtonsoft.Json. It also c
 fields, hook signatures, and calls replaced by the campaign save transpilers. Update those checks with changes
 to `GameInternals*.cs`.
 
+The plugin must carry `IgnoresAccessChecksToAttribute` for every assembly whose non-public types or
+members it references directly so Mono's runtime access checks pass.
+
 Run it against the stock installed game DLL, not the build-only publicized reference under `obj`.
 Compiled private-field references in `MapBuilder.dll` resolve against that original game assembly.
 

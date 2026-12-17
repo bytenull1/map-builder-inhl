@@ -1,6 +1,5 @@
 using System.IO;
 using System.Runtime.CompilerServices;
-using FMODUnity;
 using HarmonyLib;
 using Space.Data;
 using UnityEngine;
@@ -37,8 +36,8 @@ internal static class ImportedItemBindings
         var control = target.AddComponent<Interactable>();
         var outline = StationAssembly.Child(target.transform, "Interaction outline");
         outline.SetActive(false);
-        RequiredField(typeof(Interactable), "outlines").SetValue(control, outline);
-        RequiredField(typeof(Interactable), "labelTarget").SetValue(control, target.transform);
+        control.outlines = outline;
+        control.labelTarget = target.transform;
         StationPropBindings.ClearControlEvents(control);
         control.OnInteracted.AddListener(_ => toggle());
     }
@@ -66,13 +65,11 @@ internal static class ImportedItemBindings
         item.Data = data;
         item.CachedRigidbody.useGravity = data.useGravity;
         item.CachedRigidbody.isKinematic = data.appliedGravity;
-        RequiredField(typeof(Grabbable), "cachedParentRoom").SetValue(item, room);
-        RequiredField(typeof(Grabbable), "impactEvent").SetValue(item,
-            (EventReference)RequiredField(typeof(Grabbable), "impactEvent").GetValue(stock));
+        item.cachedParentRoom = room;
+        item.impactEvent = stock.impactEvent;
 
         var interaction = instance.GetComponent<Interactable>();
-        var outlineField = RequiredField(typeof(Interactable), "outlines");
-        var stockOutline = (GameObject)outlineField.GetValue(stock.GetComponent<Interactable>());
+        GameObject stockOutline = stock.GetComponent<Interactable>().outlines;
         MeshRenderer stockRenderer = stockOutline.GetComponentInChildren<MeshRenderer>(true);
         MeshFilter[] meshes = instance.GetComponentsInChildren<MeshFilter>(true);
         GameObject outline = StationAssembly.Child(instance.transform, "Grab outline", stockRenderer.gameObject.layer);
@@ -88,8 +85,8 @@ internal static class ImportedItemBindings
             part.AddComponent<MeshRenderer>().sharedMaterials = materials;
         }
         outline.SetActive(false);
-        outlineField.SetValue(interaction, outline);
-        RequiredField(typeof(Interactable), "labelTarget").SetValue(interaction, instance.transform);
+        interaction.outlines = outline;
+        interaction.labelTarget = instance.transform;
         StationPropBindings.ClearControlEvents(interaction);
     }
 }

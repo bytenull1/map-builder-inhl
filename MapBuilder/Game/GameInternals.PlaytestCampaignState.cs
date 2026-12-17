@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using BepInEx.Logging;
 using FMODUnity;
 using Space;
@@ -25,12 +24,10 @@ internal sealed class PlaytestCampaignState
     private readonly bool usedCommands;
     private readonly bool usedCommandsBanner;
     private readonly Scene originalScene;
-    private readonly FieldInfo shipCashField;
 
-    internal PlaytestCampaignState(Scene originalScene, FieldInfo shipCashField)
+    internal PlaytestCampaignState(Scene originalScene)
     {
         this.originalScene = originalScene;
-        this.shipCashField = shipCashField;
         save = SceneLoader.Instance.SaveData;
         gameData = SceneLoader.Instance.GameData;
         shipCash = save.ShipCash;
@@ -58,13 +55,13 @@ internal sealed class PlaytestCampaignState
     {
         var disposableCash = new CashSystemData { Cash = shipCash.Cash };
         player.Data.ShareCash(disposableCash);
-        shipCashField.SetValue(SceneLoader.Instance.SaveData, disposableCash);
+        SceneLoader.Instance.SaveData.shipCash = disposableCash;
         player.CashSystem.OnCashChanged.Invoke(disposableCash.Cash);
     }
 
     internal void RestoreSaveState()
     {
-        shipCashField.SetValue(save, shipCash);
+        save.shipCash = shipCash;
         save.usedCommands = usedCommands;
         save.gravity = savedGravity;
         save.spaceMute = spaceMute;

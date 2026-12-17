@@ -7,8 +7,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-using static MapBuilder.PlaytestGameBindings;
-
 namespace MapBuilder;
 
 internal sealed class PlaytestEquipment
@@ -49,10 +47,10 @@ internal sealed class PlaytestEquipment
         rightHand = eq.CachedRightHandItem;
         leftHandActive = leftHand != null && leftHand.gameObject.activeSelf;
         rightHandActive = rightHand != null && rightHand.gameObject.activeSelf;
-        helmetMesh = (MeshRenderer)RequiredField(typeof(EquipmentSystem), "helmetMesh").GetValue(eq);
-        chestplateMesh = (MeshRenderer)RequiredField(typeof(EquipmentSystem), "chestplateMesh").GetValue(eq);
-        beltMesh = (MeshRenderer)RequiredField(typeof(EquipmentSystem), "beltMesh").GetValue(eq);
-        backpackMesh = (MeshRenderer)RequiredField(typeof(EquipmentSystem), "backpackMesh").GetValue(eq);
+        helmetMesh = eq.helmetMesh;
+        chestplateMesh = eq.chestplateMesh;
+        beltMesh = eq.beltMesh;
+        backpackMesh = eq.backpackMesh;
         helmetEnabled = helmetMesh.enabled;
         chestplateEnabled = chestplateMesh.enabled;
         beltEnabled = beltMesh.enabled;
@@ -141,7 +139,7 @@ internal sealed class PlaytestEquipment
             return null;
         }
         uint id = nextId();
-        RequiredField(typeof(SaveObject<GrabbableData>), "id").SetValue(item, 0u);
+        item.id = 0u;
         item.Data = new GrabbableData(id, room.EditorID, clone.name)
         {
             isActive = true,
@@ -151,13 +149,13 @@ internal sealed class PlaytestEquipment
         if (clone.TryGetComponent(out ArrayInventory arrayInv))
         {
             uint invId = nextId();
-            RequiredField(typeof(SaveObject<ArrayInventoryData>), "id").SetValue(arrayInv, 0u);
+            arrayInv.id = 0u;
             arrayInv.Data = new ArrayInventoryData(invId, (byte)arrayInv.SlotsCount);
         }
         else if (clone.TryGetComponent(out ListInventory listInv))
         {
             uint invId = nextId();
-            RequiredField(typeof(SaveObject<ListInventoryData>), "id").SetValue(listInv, 0u);
+            listInv.id = 0u;
             listInv.Data = new ListInventoryData(invId);
         }
         clone.transform.SetParent(room.ContentParent, false);
@@ -222,16 +220,13 @@ internal sealed class PlaytestEquipment
         overlay.transform.localPosition = Vector3.zero;
         HelmetAnimator animator = overlay.Animator;
         animator.StopAllCoroutines();
-        if (RequiredField(typeof(HelmetAnimator), "breathImage").GetValue(animator) is Image breath)
+        if (animator.breathImage is Image breath && breath != null)
             breath.color = Color.clear;
-        if (RequiredField(typeof(HelmetAnimator), "helmet").GetValue(animator) is Transform helmet)
-        {
-            Vector3 initial = (Vector3)RequiredField(typeof(HelmetAnimator), "initialHelmetPosition").GetValue(animator);
-            helmet.localPosition = equipped ? Vector3.zero : initial;
-        }
-        if (RequiredField(typeof(HelmetAnimator), "helmetImage").GetValue(animator) is Image visor)
+        if (animator.helmet is Transform helmet && helmet != null)
+            helmet.localPosition = equipped ? Vector3.zero : animator.initialHelmetPosition;
+        if (animator.helmetImage is Image visor && visor != null)
             visor.color = equipped ? Color.clear : Color.white;
-        if (RequiredField(typeof(HelmetAnimator), "helmetBoundsImage").GetValue(animator) is Image bounds)
+        if (animator.helmetBoundsImage is Image bounds && bounds != null)
             bounds.color = equipped ? Color.white : Color.clear;
         overlay.Enabled = equipped;
     }

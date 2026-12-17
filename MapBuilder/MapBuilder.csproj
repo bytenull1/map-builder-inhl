@@ -22,6 +22,7 @@
     <Reference Include="$(GameManagedDir)/FMODUnity.dll" Private="false" />
     <Reference Include="$(GameManagedDir)/Newtonsoft.Json.dll" Private="false" />
     <Reference Include="$(GameManagedDir)/UnityEngine.dll" Private="false" />
+    <Reference Include="$(GameManagedDir)/UnityEngine.AnimationModule.dll" Private="false" />
     <Reference Include="$(GameManagedDir)/UnityEngine.CoreModule.dll" Private="false" />
     <Reference Include="$(GameManagedDir)/UnityEngine.IMGUIModule.dll" Private="false" />
     <Reference Include="$(GameManagedDir)/UnityEngine.ImageConversionModule.dll" Private="false" />

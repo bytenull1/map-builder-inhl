@@ -21,15 +21,14 @@ internal static class CampaignSaveBindings
         internal HashSet<Grabbable> Items { get; } = [];
     }
     private static readonly ConditionalWeakTable<SaveData, CampaignItemLoad> CampaignItemLoads = new();
-    private static MethodInfo? applyGrabbableData;
 
     private static ManualLogSource? campaignLog;
 
     internal static void Hook(Harmony harmony, ManualLogSource log)
     {
         campaignLog = log;
-        applyGrabbableData = CampaignMethod(typeof(Grabbable), "ApplyData");
-        harmony.Patch(applyGrabbableData, prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(DeferCampaignItemParent)));
+        harmony.Patch(CampaignMethod(typeof(Grabbable), nameof(Grabbable.ApplyData)),
+            prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(DeferCampaignItemParent)));
         Transpile(nameof(SaveParser.WriteSaveFile), typeof(SaveData), nameof(RouteSaveWrite));
         Transpile(nameof(SaveParser.ReadSaveFile), typeof(string), nameof(RouteSaveRead));
 
@@ -128,7 +127,6 @@ internal static class CampaignSaveBindings
 
     internal static void RestoreCampaignItemParents(SaveData save, List<Grabbable> imported)
     {
-        if (applyGrabbableData == null) return;
         if (CampaignItemLoads.TryGetValue(save, out CampaignItemLoad load))
         {
             CampaignItemLoads.Remove(save);
@@ -137,7 +135,7 @@ internal static class CampaignSaveBindings
         foreach (Grabbable item in imported)
         {
             if (item == null) continue;
-            try { applyGrabbableData.Invoke(item, null); }
+            try { item.ApplyData(); }
             catch (Exception error)
             {
                 campaignLog?.LogError($"[campaign] Could not apply saved item '{item.name}' ({item.EditorID}) " +

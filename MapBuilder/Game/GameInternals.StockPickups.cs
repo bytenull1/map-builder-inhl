@@ -1,11 +1,8 @@
 using System;
 using System.IO;
 using System.Reflection;
-using FMODUnity;
 using Space.Data;
-using TMPro;
 using UnityEngine;
-using static MapBuilder.PlaytestGameBindings;
 
 namespace MapBuilder;
 
@@ -15,9 +12,8 @@ internal static class StockPickupBindings
     {
         GameObject clone = stock.gameObject;
         var preview = clone.AddComponent<PlaytestRadio>();
-        preview.Bind(Read<EventReference>("radioInstanceEvent"), Read<float>("volumeDelta"),
-            Read<Space.PointLight>("autoplayLight"), Read<Space.PointLight>("shuffleLight"),
-            Read<Space.PointLight>("replayLight"));
+        preview.Bind(stock.radioInstanceEvent, stock.volumeDelta,
+            stock.autoplayLight, stock.shuffleLight, stock.replayLight);
 
         int controls = 0;
         foreach (Space.Button button in clone.GetComponentsInChildren<Space.Button>(true))
@@ -45,8 +41,6 @@ internal static class StockPickupBindings
         }
         // The original Radio registers with the shared campaign station in Awake.
         UnityEngine.Object.DestroyImmediate(stock);
-
-        T Read<T>(string field) => (T)RequiredField(typeof(Radio), field).GetValue(stock);
     }
 
     internal static void Prepare(GameObject clone)
@@ -61,10 +55,7 @@ internal static class StockPickupBindings
             Seed(chip, new ChipData(1u));
         }
         if (clone.TryGetComponent(out Notepad notepad))
-        {
-            var input = (TMP_InputField)RequiredField(typeof(Notepad), "inputField").GetValue(notepad);
-            Seed(notepad, new StringData(1u) { value = SceneLoader.Instance.GetTranslatedText(input.text) });
-        }
+            Seed(notepad, new StringData(1u) { value = SceneLoader.Instance.GetTranslatedText(notepad.inputField.text) });
         if (clone.TryGetComponent(out ListInventory list)) Seed(list, new ListInventoryData(1u));
         if (clone.TryGetComponent(out ArrayInventory slots)) Seed(slots, new ArrayInventoryData(1u, (byte)slots.SlotsCount));
         if (clone.TryGetComponent(out Container container)) Seed(container, new StateData(1u));
@@ -73,7 +64,7 @@ internal static class StockPickupBindings
 
     private static void Seed<T>(SaveObject<T> item, T data) where T : SaveObjectData
     {
-        RequiredField(typeof(SaveObject<T>), "id").SetValue(item, 0u);
+        item.id = 0u;
         item.Data = data;
     }
 
@@ -97,7 +88,7 @@ internal static class StockPickupBindings
             if (attachment.EditorID != 0 || attachment.Data == null) return attachment.EditorID;
             // These records are freshly seeded on the clone. Give the record and component the same test ID.
             uint id = nextId();
-            RequiredField(typeof(SaveObjectData), "id").SetValue(attachment.Data, id);
+            attachment.Data.id = id;
             StationComponentBindings.RegisterTransient(attachment);
             return id;
         }

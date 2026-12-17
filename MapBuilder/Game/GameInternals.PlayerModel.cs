@@ -1,8 +1,6 @@
 using System;
-using HarmonyLib;
 using Space;
 using UnityEngine;
-using static MapBuilder.PlaytestGameBindings;
 
 namespace MapBuilder;
 
@@ -20,10 +18,10 @@ internal static class PlayerModelBindings
     /// </summary>
     internal static PlayerModel Create(GameManager game, Transform parent, int layer)
     {
-        var prefab = (Player)RequiredField(typeof(GameManager), "playerPrefab").GetValue(game);
+        Player prefab = game.playerPrefab;
         PlayerController controller = prefab.GetComponent<PlayerController>();
-        var animator = (Component)RequiredField(typeof(PlayerController), "animator").GetValue(controller);
-        var capsule = (CharacterController)RequiredField(typeof(PlayerController), "controller").GetValue(controller);
+        Animator animator = controller.animator;
+        CharacterController capsule = controller.controller;
 
         var holder = new GameObject("Spawn marker holder");
         holder.SetActive(false);
@@ -38,7 +36,7 @@ internal static class PlayerModelBindings
             body.transform.localScale = source.lossyScale;
             Strip(body);
             foreach (Transform child in body.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = layer;
-            ConfigureAnimators(body, animator.GetType());
+            ConfigureAnimators(body);
             root.transform.SetParent(parent, false);
             body.transform.SetParent(root.transform, false);
             return new PlayerModel(root, capsule.height * 0.5f - capsule.center.y, capsule.height);
@@ -54,14 +52,12 @@ internal static class PlayerModelBindings
         }
     }
 
-    private static void ConfigureAnimators(GameObject body, Type animatorType)
+    private static void ConfigureAnimators(GameObject body)
     {
-        var applyRootMotion = AccessTools.Property(animatorType, "applyRootMotion");
-        var cullingMode = AccessTools.Property(animatorType, "cullingMode");
-        foreach (Component clone in body.GetComponentsInChildren(animatorType, true))
+        foreach (Animator clone in body.GetComponentsInChildren<Animator>(true))
         {
-            applyRootMotion?.SetValue(clone, false);
-            if (cullingMode != null) cullingMode.SetValue(clone, Enum.ToObject(cullingMode.PropertyType, 0));
+            clone.applyRootMotion = false;
+            clone.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         }
     }
 

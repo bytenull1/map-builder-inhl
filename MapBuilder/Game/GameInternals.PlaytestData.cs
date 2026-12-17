@@ -10,7 +10,6 @@ internal static class PlaytestPlayerDataCopy
         var copy = new PlayerData(source.nickname)
         {
             playerID = source.playerID,
-            nickname = source.nickname,
             currentRoomID = source.currentRoomID,
             currentEnvironmentID = source.currentEnvironmentID,
             lastAirlockObject = source.lastAirlockObject,

@@ -71,8 +71,7 @@ public sealed class MapBuilderPlugin : BaseUnityPlugin
             playtestHarmony = new Harmony(Id + ".playtest");
             try
             {
-                int fields = PlaytestGameBindings.ResolvePlaytestFields();
-                Logger.LogInfo($"[internals] Resolved {fields} fields for isolated rooms and gates.");
+                PlaytestGameBindings.ResolvePlaytestInternals();
                 PlaytestGameBindings.HookPlaytest(playtestHarmony);
                 canPlaytest = true;
                 Logger.LogInfo("[mod] Applied native player playtest hooks for object lookup, campaign isolation, and interrupted tests.");

@@ -1,8 +1,5 @@
 using System;
-using System.Reflection;
 using UnityEngine;
-
-using static MapBuilder.CampaignGameBindings;
 
 namespace MapBuilder;
 
@@ -23,12 +20,11 @@ internal static class CampaignLodBindings
         Material? solarPanel = null;
         Material? barrels = null;
         Material? untextured = null;
-        FieldInfo lodField = CampaignField(typeof(SpaceObject), "LODParent");
 
         void Scan(SpaceStation? station)
         {
             if (station == null || station is CampaignStation) return;
-            if (lodField.GetValue(station) is not GameObject lod || lod == null) return;
+            if (station.LODParent is not GameObject lod || lod == null) return;
             foreach (MeshRenderer renderer in lod.GetComponentsInChildren<MeshRenderer>(true))
             {
                 Material? mat = renderer.sharedMaterial;

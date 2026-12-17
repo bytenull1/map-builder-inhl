@@ -1,8 +1,6 @@
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-using static MapBuilder.PlaytestGameBindings;
-
 namespace MapBuilder;
 
 internal static class StationLockerBindings
@@ -11,7 +9,7 @@ internal static class StationLockerBindings
     {
         if (holder.Item is Suit held && held != null) return held;
         Room room = holder.GetComponentInParent<Room>(true);
-        var detector = (ItemDetector)RequiredField(typeof(EquipmentHolder), "itemDetector").GetValue(holder);
+        ItemDetector detector = holder.itemDetector;
         if (room == null || detector == null) return null;
         // An unloaded holder has never received its trigger and Collider.bounds is empty.
         Collider shape = detector.GetComponent<Collider>();
@@ -48,7 +46,7 @@ internal static class StationLockerBindings
         EquipmentHolder holder = locker.GetComponentInChildren<EquipmentHolder>(true);
         if (prefab == null || !prefab.TryGetComponent<Suit>(out _) || holder == null)
             throw new System.IO.InvalidDataException($"Locker {record.Id} cannot load its equipment holder or '{resource}'.");
-        var detector = (ItemDetector)RequiredField(typeof(EquipmentHolder), "itemDetector").GetValue(holder);
+        ItemDetector detector = holder.itemDetector;
 
         if (campaignContents != null)
         {

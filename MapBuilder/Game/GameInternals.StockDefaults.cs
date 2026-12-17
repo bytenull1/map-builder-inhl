@@ -8,23 +8,18 @@ namespace MapBuilder;
 internal static class StockDefaultsBindings
 {
     private static ManualLogSource? log;
-    private static FieldInfo? initiallyDisabled;
-    private static FieldInfo? maintenanceBotInitiallyEnabled;
 
     internal static void Hook(Harmony harmony, ManualLogSource logger)
     {
         log = logger;
-        initiallyDisabled = AccessTools.Field(typeof(Grabbable), "initiallyDisabled") ??
-            throw new MissingFieldException("Original station sources require Grabbable.initiallyDisabled.");
-        maintenanceBotInitiallyEnabled = PlaytestGameBindings.RequiredField(typeof(MaintenanceBot), "initiallyEnabled");
-        MethodInfo awake = AccessTools.DeclaredMethod(typeof(GameManager), "Awake") ??
+        MethodInfo awake = AccessTools.DeclaredMethod(typeof(GameManager), nameof(GameManager.Awake)) ??
             throw new MissingMethodException("Original station sources require GameManager.Awake.");
         harmony.Patch(awake, prefix: new HarmonyMethod(typeof(StockDefaultsBindings), nameof(Capture)));
     }
 
-    internal static bool StartsDisabled(Grabbable item) => initiallyDisabled?.GetValue(item) is true;
+    internal static bool StartsDisabled(Grabbable item) => item.initiallyDisabled;
 
-    internal static bool StartsDisabled(MaintenanceBot bot) => maintenanceBotInitiallyEnabled?.GetValue(bot) is false;
+    internal static bool StartsDisabled(MaintenanceBot bot) => !bot.initiallyEnabled;
 
     private static void Capture(GameManager __instance)
     {

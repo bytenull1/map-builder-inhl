@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Space;
@@ -16,23 +15,9 @@ internal static class ShipyardBindings
         ["InvestigationTaskSequence", "FuelTaskSequence", "OxygenTaskSequence", "SolarTaskSequence"];
     private static readonly ConditionalWeakTable<SkinChanger, PaintTerminal> Paint = new();
     private static readonly ConditionalWeakTable<ChipDispenserDisplay, HashSet<string>> TestPrints = new();
-    private static FieldInfo shipMaterial = null!;
-    private static FieldInfo previewSkin = null!;
-    private static FieldInfo chipPrefab = null!;
-    private static FieldInfo chipSpawn = null!;
-    private static FieldInfo shipTouchPad = null!;
-    private static FieldInfo chipPlacer = null!;
-    private static FieldInfo openedPod = null!;
 
     internal static void Hook(Harmony harmony)
     {
-        shipMaterial = RequiredField(typeof(SkinChanger), "shipMaterial");
-        previewSkin = RequiredField(typeof(SkinChanger), "currentSkinID");
-        chipPrefab = RequiredField(typeof(ChipDispenser), "chipPrefab");
-        chipSpawn = RequiredField(typeof(ChipDispenser), "spawnPoint");
-        shipTouchPad = RequiredField(typeof(ShipEditor), "touchPad");
-        chipPlacer = RequiredField(typeof(DecryptionTable), "chipPlacer");
-        openedPod = RequiredField(typeof(CryoPod), "hasOpened");
         Patch(typeof(SkinChanger), nameof(SkinChanger.Select), nameof(SelectPaint), typeof(Player));
         Patch(typeof(ChipDispenser), nameof(ChipDispenser.Dispense), nameof(PrintTestChip));
         Patch(typeof(Chip), nameof(Chip.Load), nameof(LoadChip), typeof(Player));
@@ -72,15 +57,15 @@ internal static class ShipyardBindings
             // The editing actions assume ShipyardStation and instantiate stock room save objects.
             // Render the native schematic without installing the stock editing listeners.
             terminal.enabled = false;
-            if (shipTouchPad.GetValue(terminal) is Interactable touchPad && touchPad != null)
-                touchPad.OnInteracted.AddListener(_ => OpenSchematic(terminal, dock, playtest));
+            if (terminal.touchPad != null)
+                terminal.touchPad.OnInteracted.AddListener(_ => OpenSchematic(terminal, dock, playtest));
             if (playtest)
                 terminal.Display.OnSell.AddListener(ShowDisabledTerminal);
         }
 
         foreach (ChipDispenser dispenser in root.GetComponentsInChildren<ChipDispenser>(true))
         {
-            if (playtest) TestPrints.Add(DispenserDisplay(dispenser), new HashSet<string>(StringComparer.Ordinal));
+            if (playtest) TestPrints.Add(dispenser.display, new HashSet<string>(StringComparer.Ordinal));
             ShipyardStation? stock = StockShipyard();
             IEnumerable<string> taskNames = playtest ? PreviewTasks :
                 stock != null ? stock.ChipDispenser.Data?.availableSequences ?? [] : [];
@@ -106,24 +91,18 @@ internal static class ShipyardBindings
 
     internal static void ShowDisabledTerminal(string message) => ActivePlaytest?.ShowDisabledTerminal(message);
 
-    private static ChipDispenserDisplay DispenserDisplay(ChipDispenser dispenser) =>
-        (ChipDispenserDisplay)RequiredField(typeof(ChipDispenser), "display").GetValue(dispenser);
-
     private static void ShowTestChipState(ChipDispenserDisplay __instance, Sequence? __0)
     {
         if (!TestPrints.TryGetValue(__instance, out HashSet<string> printed)) return;
-        SetMessage("printedTaskMessage", __0 != null && printed.Contains(__0.Name));
-        SetMessage("startedTaskMessage", false);
-        SetMessage("completedTaskMessage", false);
-
-        void SetMessage(string field, bool visible) =>
-            ((GameObject)RequiredField(typeof(ChipDispenserDisplay), field).GetValue(__instance)).SetActive(visible);
+        __instance.printedTaskMessage.SetActive(__0 != null && printed.Contains(__0.Name));
+        __instance.startedTaskMessage.SetActive(false);
+        __instance.completedTaskMessage.SetActive(false);
     }
 
     private static bool SelectPaint(SkinChanger __instance)
     {
         if (!Paint.TryGetValue(__instance, out PaintTerminal owner)) return true;
-        owner.Select((byte)previewSkin.GetValue(__instance));
+        owner.Select(__instance.currentSkinID);
         return false;
     }
 
@@ -132,12 +111,12 @@ internal static class ShipyardBindings
         if (ActivePlaytest == null) return true;
         var data = __instance.Data;
         if (data.remainingChips <= 0 || data.selectedSequenceID >= data.availableSequences.Count) return false;
-        var prefab = (Chip)chipPrefab.GetValue(__instance);
-        var point = (Transform)chipSpawn.GetValue(__instance);
+        Chip prefab = __instance.chipPrefab;
+        Transform point = __instance.spawnPoint;
         Chip chip = Spawner.Spawn(prefab, point.position, point.rotation, __instance.transform.parent);
         string task = data.availableSequences[data.selectedSequenceID];
         chip.SetSequence(task);
-        if (TestPrints.TryGetValue(DispenserDisplay(__instance), out HashSet<string> printed)) printed.Add(task);
+        if (TestPrints.TryGetValue(__instance.display, out HashSet<string> printed)) printed.Add(task);
         data.remainingChips--;
         __instance.UpdateView();
         __instance.OnDispensed.Invoke(chip);
@@ -149,14 +128,14 @@ internal static class ShipyardBindings
     private static void SuppressCryoSaveMenu(CryoPod __instance)
     {
         if (ActivePlaytest is { } test && __instance.gameObject.scene == test.Scene)
-            openedPod.SetValue(__instance, false);
+            __instance.hasOpened = false;
     }
 
     private static bool PreviewChip(DecryptionTable __instance)
     {
         if (ActivePlaytest == null) return true;
         ShowDisabledTerminal();
-        var placer = (ChipPlacer)chipPlacer.GetValue(__instance);
+        ChipPlacer placer = __instance.chipPlacer;
         if (placer.PlacedChip != null)
         {
             __instance.Refresh();
@@ -181,9 +160,9 @@ internal static class ShipyardBindings
 
         private void Start()
         {
-            shared = (Material)shipMaterial.GetValue(terminal);
+            shared = terminal.shipMaterial;
             local = new Material(shared);
-            shipMaterial.SetValue(terminal, local);
+            terminal.shipMaterial = local;
             Refresh(GameManager.Instance.PlayerShip);
         }
 

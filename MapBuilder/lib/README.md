@@ -17,10 +17,12 @@ From the game data directory's `Managed/` folder:
 - `FMODUnity.dll`
 - `Newtonsoft.Json.dll`
 - `UnityEngine.dll`
+- `UnityEngine.AnimationModule.dll`
 - `UnityEngine.CoreModule.dll`
 - `UnityEngine.IMGUIModule.dll`
 - `UnityEngine.ImageConversionModule.dll`
 - `UnityEngine.PhysicsModule.dll`
+- `UnityEngine.ScriptingModule.dll`
 - `UnityEngine.TextRenderingModule.dll`
 - `UnityEngine.UIModule.dll`
 - `UnityEngine.UI.dll`

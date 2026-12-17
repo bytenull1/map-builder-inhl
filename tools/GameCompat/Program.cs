@@ -30,77 +30,12 @@ var problems = new SortedSet<string>(StringComparer.Ordinal);
 
 var types = plugin.GetTypeReferences().Where(reference => RuntimeAssembly(reference.Scope.Name)).ToArray();
 var members = plugin.GetMemberReferences()
-    .Where(reference => RuntimeAssembly(reference.DeclaringType.Scope.Name)).ToArray();
+    .Where(reference => RuntimeAssembly(reference.DeclaringType.GetElementType().Scope.Name)).ToArray();
 foreach (var reference in types) RequireResolved(reference.FullName, () => reference.Resolve());
 foreach (var reference in members) RequireResolved(reference.FullName, () => reference.Resolve());
+int restricted = CheckAccess(plugin, problems);
 
-// Reflection and transpiler contracts from GameInternals*.cs have no direct metadata references.
-(string Type, string Field)[] fields =
-[
-    ("Room", "content"), ("Room", "detector"), ("InstantItemDetector", "detectionBoxes"), ("Gate", "gateAnchors"),
-    ("Gate", "startPos"), ("Gate", "openedWidth"), ("Powerable", "id"), ("Powerable", "endlessPowered"),
-    ("AntiCrasher", "onCollision"), ("AntiCrasher", "gate"), ("EntryDetector", "door"),
-    ("EntryDetector", "innerRoom"), ("EntryDetector", "outerRoom"), ("EntryDetector", "optimize"),
-    ("PlayerDetector", "onPlayerEnter"), ("PlayerDetector", "onPlayerExit"), ("PlayerDetector", "helmetRequired"), ("SaveObject`1", "id"),
-    ("SpaceObject", "mapIcon"), ("SpaceObject", "iconColor"), ("SpaceObject", "areaColor"),
-    ("SpaceObject", "richPresenceName"), ("SpaceObject", "richPresenceImage"), ("SpaceObject", "randomAngle"),
-    ("SpaceObject", "teleportPosition"), ("SpaceObject", "contentParent"), ("SpaceObject", "optimizedParent"),
-    ("SpaceObject", "LODParent"), ("SpaceStation", "docker"), ("SpaceStation", "rooms"),
-    ("SpaceStation", "exitAirlock"), ("SpaceStation", "environment"), ("Docker", "dockingPoint"), ("Docker", "door"),
-    ("Docker", "entryRoom"), ("Docker", "fuelRefiller"), ("Docker", "oxygenRefiller"),
-    ("PilotDisplay", "mapIcons"), ("PilotDisplay", "mapIconPrefab"), ("PilotDisplay", "mapIconsParent"),
-    ("Furniture", "cachedParentRoom"), ("Detector", "onEnabled"),
-    ("Switch", "onEnabled"), ("Switch", "onDisabled"), ("Switch", "onStateChanged"),
-    ("PlayerController", "controller"), ("PlayerController", "buildMode"),
-    ("PlayerController", "focusedInteractable"),
-    ("PlayerController", "focusedFurniture"), ("PlacePreview", "targetRoom"),
-    ("PlayerController", "controlledInteractable"), ("PlayerController", "primaryControlledInteractable"),
-    ("PlayerController", "currentCameraLean"), ("PlayerController", "currentCameraTilt"),
-    ("PlayerController", "gravityDirection"), ("PlayerController", "inertiaVector"),
-    ("PlayerController", "isCrouched"), ("PlayerController", "isSprinting"),
-    ("PlayerController", "wantsToCrouch"), ("PlayerController", "airTime"),
-    ("PlayerController", "wasJumpButtonDown"), ("PlayerController", "wasCrouchButtonDown"),
-    ("PlayerController", "lastSprintInputState"),
-    ("PlayerData", "equipmentSystemData"), ("PlayerData", "healthSystemData"),
-    ("PlayerData", "buffSystemData"), ("PlayerData", "cashSystemData"),
-    ("PlayerData", "gameObjectData"), ("EquipmentSystemData", "charge"),
-    ("HealthSystemData", "satiety"), ("HealthSystemData", "sleep"),
-    ("HealthSystemData", "caffeine"), ("BuffSystemData", "buffs"), ("BuffData", "strength"),
-    ("SaveData", "shipCash"), ("EquipmentSystem", "helmetMesh"), ("EquipmentSystem", "chestplateMesh"),
-    ("EquipmentSystem", "beltMesh"), ("EquipmentSystem", "backpackMesh"), ("EquipmentSystem", "moving"),
-    ("Switch", "switchEvent"), ("LightSource", "switchEvent"),
-    ("RoomAmbience", "ambienceSound"), ("RoomAmbience", "reverbType"),
-    ("PlantSpot", "plantMeshRenderer"), ("PlantSpot", "stage2Materials"), ("EquipmentHolder", "itemDetector"), ("SellStation", "scanningSoundInstance"),
-    ("HealthSystem", "currentSpeedModifier"),
-    ("GameManager", "playerPrefab"), ("PlayerController", "animator"),
-    ("Grabbable", "cachedParentRoom"), ("Grabbable", "impactEvent"), ("Grabbable", "initiallyDisabled"),
-    ("ChipStand", "chips"), ("ChipDispenser", "chipPrefab"), ("ChipDispenser", "spawnPoint"),
-    ("SkinChanger", "shipMaterial"), ("SkinChanger", "currentSkinID"), ("ShipEditor", "touchPad"),
-    ("DecryptionTable", "chipPlacer"), ("CryoPod", "hasOpened"),
-    ("ChipDispenser", "display"), ("ChipDispenserDisplay", "printedTaskMessage"),
-    ("ChipDispenserDisplay", "startedTaskMessage"), ("ChipDispenserDisplay", "completedTaskMessage"),
-    ("MaintenanceBot", "initiallyEnabled"), ("Cleanable", "initiallyDirty"), ("Drill", "id"),
-    ("Interactable", "outlines"), ("Interactable", "labelTarget"), ("Interactable", "onInteracted"),
-    ("Interactable", "onConfirmed"), ("Interactable", "onClicked"), ("Interactable", "onLeft"),
-    ("Drill", "progress"), ("LifecareController", "scanningSound"), ("RefillController", "refillSound"),
-    ("FuelGenerator", "workingSound"), ("RefillController", "insertSound"), ("RefillController", "ejectSound"),
-    ("SeedPack", "contents"), ("SkinChanger", "skinPreviews"), ("CryoPodDisplay", "nickname"),
-    ("CryoPodAnimator", "openAnimationCurve"), ("CryoPodAnimator", "animationSpeed"), ("CryoPodAnimator", "slideRange"),
-    ("CryoPodAnimator", "openRange"), ("CryoPodAnimator", "openEvent"), ("CryoPodAnimator", "closeEvent"),
-    ("Interactable", "labelSignature"), ("SaveObjectData", "id"), ("Notepad", "inputField"),
-    ("PilotDisplay", "alerts"), ("Switch", "initiallyEnabled"),
-    ("Radio", "radioInstanceEvent"), ("Radio", "volumeDelta"),
-    ("Radio", "autoplayLight"), ("Radio", "shuffleLight"), ("Radio", "replayLight"),
-    ("PinCodeTemp", "inputField")
-];
-foreach (var (owner, name) in fields)
-{
-    var type = FindType(owner);
-    while (type != null && !type.Fields.Any(field => field.Name == name))
-        type = type.BaseType?.Resolve();
-    if (type == null) problems.Add($"Field {owner}.{name}");
-}
-
+// Harmony hook targets and transpiler call sites from GameInternals*.cs.
 FindMethod("SceneLoader", "LoadScene", "System.Int32");
 FindMethod("SceneLoader", "LoadGame", "System.String");
 FindMethod("SceneLoader", "GetTranslatedText", "System.String");
@@ -167,8 +102,128 @@ CheckCall(FindMethod("SaveParser", "ReadSaveFile", "System.String"), "SaveParser
 
 foreach (string problem in problems) Console.Error.WriteLine($"Missing or changed: {problem}");
 Console.WriteLine($"Checked {types.Length} type references, {members.Length} member references, " +
-                  $"and the GameInternals hook contracts. {problems.Count} issues.");
+                  $"{restricted} restricted references, and the GameInternals hook contracts. {problems.Count} issues.");
 return problems.Count == 0 ? 0 : 1;
+
+static int CheckAccess(ModuleDefinition module, ISet<string> misses)
+{
+    HashSet<string> allowed = new(StringComparer.Ordinal);
+    foreach (CustomAttribute attribute in module.Assembly.CustomAttributes)
+    {
+        if (attribute.AttributeType.FullName == "System.Runtime.CompilerServices.IgnoresAccessChecksToAttribute" &&
+            attribute.ConstructorArguments.Count == 1 &&
+            attribute.ConstructorArguments[0].Value is string target)
+            allowed.Add(target);
+    }
+
+    string caller = module.Assembly.Name.Name;
+    HashSet<string> bases = BaseTypeNames(module);
+    Dictionary<string, int> denied = new(StringComparer.Ordinal);
+    int count = 0;
+
+    void Require(string assembly)
+    {
+        count++;
+        if (!allowed.Contains(assembly))
+            denied[assembly] = denied.TryGetValue(assembly, out int present) ? present + 1 : 1;
+    }
+
+    foreach (TypeReference reference in module.GetTypeReferences())
+    {
+        if (!RuntimeAssembly(reference.Scope.Name) ||
+            reference.FullName == "System.Runtime.CompilerServices.IsExternalInit") continue;
+        TypeDefinition? type = TryResolve(reference.Resolve);
+        if (type != null && !TypeAccessible(type, bases, caller))
+            Require(type.Module.Assembly.Name.Name);
+    }
+    foreach (MemberReference member in module.GetMemberReferences())
+    {
+        if (member.DeclaringType is ArrayType) continue;
+        if (!RuntimeAssembly(member.DeclaringType.GetElementType().Scope.Name)) continue;
+        TypeDefinition? declaring;
+        int visibility;
+        if (member is MethodReference methodReference && TryResolve(methodReference.Resolve) is { } method)
+        {
+            declaring = method.DeclaringType;
+            visibility = (int)(method.Attributes & MethodAttributes.MemberAccessMask);
+        }
+        else if (member is FieldReference fieldReference && TryResolve(fieldReference.Resolve) is { } field)
+        {
+            declaring = field.DeclaringType;
+            visibility = (int)(field.Attributes & FieldAttributes.FieldAccessMask);
+        }
+        else continue;
+
+        bool friend = InternalsVisible(declaring.Module.Assembly, caller);
+        if (!TypeAccessible(declaring, bases, caller) ||
+            !MemberAccessible(visibility, bases.Contains(declaring.FullName), friend))
+            Require(declaring.Module.Assembly.Name.Name);
+    }
+    foreach (KeyValuePair<string, int> entry in denied)
+        misses.Add($"access checks {entry.Key}: {entry.Value} restricted references without IgnoresAccessChecksToAttribute");
+    return count;
+}
+
+static T? TryResolve<T>(Func<T?> resolve) where T : class
+{
+    try { return resolve(); }
+    catch (AssemblyResolutionException) { return null; }
+}
+
+static HashSet<string> BaseTypeNames(ModuleDefinition module)
+{
+    HashSet<string> names = new(StringComparer.Ordinal);
+    foreach (TypeDefinition type in module.GetTypes())
+    {
+        for (TypeReference? current = type.BaseType; current != null; current = TryResolve(current.Resolve)?.BaseType)
+            names.Add(current.GetElementType().FullName);
+    }
+    return names;
+}
+
+static bool InternalsVisible(AssemblyDefinition target, string caller)
+{
+    foreach (CustomAttribute attribute in target.CustomAttributes)
+    {
+        if (attribute.AttributeType.FullName != "System.Runtime.CompilerServices.InternalsVisibleToAttribute" ||
+            attribute.ConstructorArguments.Count != 1 ||
+            attribute.ConstructorArguments[0].Value is not string granted) continue;
+        int comma = granted.IndexOf(',');
+        string name = (comma < 0 ? granted : granted[..comma]).Trim();
+        if (string.Equals(name, caller, StringComparison.Ordinal)) return true;
+    }
+    return false;
+}
+
+static bool TypeAccessible(TypeDefinition type, HashSet<string> bases, string caller)
+{
+    bool friend = InternalsVisible(type.Module.Assembly, caller);
+    if (type.IsNested)
+    {
+        if (!TypeAccessible(type.DeclaringType, bases, caller)) return false;
+        bool derived = bases.Contains(type.DeclaringType.FullName);
+        return (type.Attributes & TypeAttributes.VisibilityMask) switch
+        {
+            TypeAttributes.NestedPublic => true,
+            TypeAttributes.NestedFamily => derived,
+            TypeAttributes.NestedAssembly => friend,
+            TypeAttributes.NestedFamORAssem => derived || friend,
+            TypeAttributes.NestedFamANDAssem => derived && friend,
+            _ => false,
+        };
+    }
+    return (type.Attributes & TypeAttributes.VisibilityMask) == TypeAttributes.Public || friend;
+}
+
+static bool MemberAccessible(int visibility, bool derived, bool friend) => visibility switch
+{
+    6 => true,
+    4 => derived,
+    3 => friend,
+    5 => derived || friend,
+    2 => derived && friend,
+    _ => false,
+};
 
 void RequireResolved(string name, Func<IMemberDefinition?> resolve)
 {
