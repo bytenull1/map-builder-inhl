@@ -65,7 +65,7 @@ internal static class CampaignStationAssembly
             }
 
             SaveData save = SceneLoader.Instance.SaveData;
-            HashSet<uint> usedIds = [stationId, atmosphereId, ..roomIds.Values];
+            HashSet<uint> usedIds = [stationId, atmosphereId, .. roomIds.Values];
             var evaIds = CampaignEvaExterior.ReadIds(placement);
             if (evaIds is { } storedEva) ReserveEvaIds(storedEva);
             var items = new CampaignImportedItems(game, save, placement, geometryRoot.transform, usedIds);

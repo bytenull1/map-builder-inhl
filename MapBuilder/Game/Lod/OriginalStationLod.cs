@@ -90,11 +90,11 @@ internal sealed class OriginalStationLod(StationLodMeshBatches output, StationLo
         CoalesceAxisAlignedBoxes(axisAlignedSupports);
         foreach (Bounds support in axisAlignedSupports) output.AddBox(pilesMat, support.center, support.size);
         foreach (List<BoxRun> runs in boxRuns.Values)
-        foreach (BoxRun run in runs)
-        {
-            foreach (Bounds bounds in ConnectedVolumes(run.Parts, run.Gap))
-                output.AddBox(run.Material, run.Rotation * bounds.center, bounds.size, run.Rotation);
-        }
+            foreach (BoxRun run in runs)
+            {
+                foreach (Bounds bounds in ConnectedVolumes(run.Parts, run.Gap))
+                    output.AddBox(run.Material, run.Rotation * bounds.center, bounds.size, run.Rotation);
+            }
     }
 
     private void AddToRun(string key, Material? material, Vector3 center, Vector3 size, Quaternion rotation, Vector3 gap)

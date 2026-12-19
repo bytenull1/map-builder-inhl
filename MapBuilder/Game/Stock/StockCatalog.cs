@@ -290,14 +290,22 @@ internal static class StockCatalog
             if (bracket <= slash + 1 || !locator.EndsWith("]", StringComparison.Ordinal)) return null;
             return new StockAsset
             {
-                Id = id, Source = locator, Name = id == OxygenRobotId ? "Oxygen station robot" :
+                Id = id,
+                Source = locator,
+                Name = id == OxygenRobotId ? "Oxygen station robot" :
                     Uri.UnescapeDataString(locator[(slash + 1)..bracket]),
-                Collision = StockCollision.Source, Native = true, NativeOriginal = true,
-                OriginalParentLevels = parents, MirrorX = id[sign] == '-',
-                OriginalActive = id[start] == 'a', OriginalItem = id[start + 1] == 'g', OriginalLocker = id[start + 1] == 'l',
+                Collision = StockCollision.Source,
+                Native = true,
+                NativeOriginal = true,
+                OriginalParentLevels = parents,
+                MirrorX = id[sign] == '-',
+                OriginalActive = id[start] == 'a',
+                OriginalItem = id[start + 1] == 'g',
+                OriginalLocker = id[start + 1] == 'l',
                 OriginalPlant = id[start + 1] == 'f',
                 OriginalItemFallback = fallbackIndex < 0 ? null : id[(fallbackIndex + 1)..],
-                Category = id[start + 1] == 'a' ? StockCategory.Dock : StockCategory.Prop, TileConnectors = false
+                Category = id[start + 1] == 'a' ? StockCategory.Dock : StockCategory.Prop,
+                TileConnectors = false
             };
         }
         if (!id.StartsWith(OriginalPrefix, StringComparison.Ordinal)) return null;

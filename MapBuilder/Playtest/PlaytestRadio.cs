@@ -61,9 +61,12 @@ internal sealed class PlaytestRadio : MonoBehaviour
         nameof(Radio.Prev) => () => SelectTrack(-1),
         nameof(Radio.VolumeUp) => () => SetVolume(volume + volumeStep),
         nameof(Radio.VolumeDown) => () => SetVolume(volume - volumeStep),
-        nameof(Radio.ToggleAutoplay) => () => { autoplay = !autoplay; RefreshLights(); },
-        nameof(Radio.ToggleShuffle) => () => { shuffle = !shuffle; RefreshLights(); },
-        nameof(Radio.ToggleReplay) => () => { replay = !replay; RefreshLights(); },
+        nameof(Radio.ToggleAutoplay) => () => { autoplay = !autoplay; RefreshLights(); }
+        ,
+        nameof(Radio.ToggleShuffle) => () => { shuffle = !shuffle; RefreshLights(); }
+        ,
+        nameof(Radio.ToggleReplay) => () => { replay = !replay; RefreshLights(); }
+        ,
         _ => null
     };
 

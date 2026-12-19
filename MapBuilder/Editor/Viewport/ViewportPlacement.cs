@@ -215,12 +215,12 @@ internal sealed class ViewportPlacement(DraftSceneProjection projection, Physics
         int radius = largeReach ? 2 : 1;
         nearbyCandidates.Clear();
         for (int dx = -radius; dx <= radius; dx++)
-        for (int dz = -radius; dz <= radius; dz++)
-        {
-            if (!spatialBuckets.TryGetValue((cx + dx, cz + dz), out var bucket)) continue;
-            foreach (StationModule module in bucket)
-                if (inPlacementView(draft, module)) nearbyCandidates.Add(module);
-        }
+            for (int dz = -radius; dz <= radius; dz++)
+            {
+                if (!spatialBuckets.TryGetValue((cx + dx, cz + dz), out var bucket)) continue;
+                foreach (StationModule module in bucket)
+                    if (inPlacementView(draft, module)) nearbyCandidates.Add(module);
+            }
         return nearbyCandidates;
     }
 }

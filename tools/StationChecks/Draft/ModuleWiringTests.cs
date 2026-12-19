@@ -100,7 +100,8 @@ public sealed class ModuleWiringTests
         JObject file = StationFile.Record(draft, "Wiring");
         file["modules"]![0]!["wiring"] = new JObject
         {
-            ["action"] = "ToggleLight", ["targetId"] = Guid.NewGuid().ToString()
+            ["action"] = "ToggleLight",
+            ["targetId"] = Guid.NewGuid().ToString()
         };
         Assert.Throws<InvalidDataException>(() => StationFile.Read(file, StockCatalog.Read()));
     }

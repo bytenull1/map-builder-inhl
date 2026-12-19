@@ -21,8 +21,11 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
     private static readonly Color WellColor = new Color32(21, 21, 21, 255);
     private static readonly Color BorderColor = new Color32(58, 58, 58, 255);
 
-    internal enum Dialog { None, Open, SaveAs, Import, Export, Confirm, EntryPoint, Samples, Campaign, CampaignStations, Compare,
-        BlockbenchImport, Help, Package, InstallZip, Models, Online }
+    internal enum Dialog
+    {
+        None, Open, SaveAs, Import, Export, Confirm, EntryPoint, Samples, Campaign, CampaignStations, Compare,
+        BlockbenchImport, Help, Package, InstallZip, Models, Online
+    }
     internal Dialog Current { get; private set; }
     private StationLibrary.PrefabEntry[] prefabEntries = [];
     private StationLibrary.PrefabEntry? selectedEntry;

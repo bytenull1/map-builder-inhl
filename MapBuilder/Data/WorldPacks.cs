@@ -27,7 +27,9 @@ internal sealed class WorldPacks(string pluginsDirectory, string configDirectory
     internal static string[] ModDirectories(string pluginsDirectory) => Directory.Exists(pluginsDirectory)
         ? Directory.GetDirectories(pluginsDirectory, "MapBuilder", new EnumerationOptions
         {
-            RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint
         }).OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ThenBy(path => path, StringComparer.Ordinal).ToArray()
         : [];
 

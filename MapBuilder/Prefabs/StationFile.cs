@@ -193,14 +193,20 @@ internal static class StationFile
     {
         JObject grid = new()
         {
-            ["mode"] = draft.Grid.Mode.ToString(), ["angleStep"] = draft.Grid.AngleStep,
-            ["elevation"] = draft.Grid.Elevation, ["horizontalStep"] = StockCatalog.HorizontalStep,
+            ["mode"] = draft.Grid.Mode.ToString(),
+            ["angleStep"] = draft.Grid.AngleStep,
+            ["elevation"] = draft.Grid.Elevation,
+            ["horizontalStep"] = StockCatalog.HorizontalStep,
             ["verticalStep"] = StockCatalog.SlabHeight
         };
         var file = new JObject
         {
-            ["schemaVersion"] = SchemaVersion, ["stationId"] = draft.Id.ToString(), ["name"] = name,
-            ["sourceBuild"] = draft.SourceBuild, ["catalogRevision"] = StockCatalog.Revision, ["grid"] = grid,
+            ["schemaVersion"] = SchemaVersion,
+            ["stationId"] = draft.Id.ToString(),
+            ["name"] = name,
+            ["sourceBuild"] = draft.SourceBuild,
+            ["catalogRevision"] = StockCatalog.Revision,
+            ["grid"] = grid,
             ["entryPoint"] = WritePose(draft.EntryPoint),
             ["rooms"] = new JArray(draft.Rooms.Values.Select(room =>
             {
@@ -222,7 +228,8 @@ internal static class StationFile
                 if (module.Wire is { } wire)
                     record["wiring"] = new JObject
                     {
-                        ["action"] = wire.Action.ToString(), ["targetId"] = wire.TargetId.ToString()
+                        ["action"] = wire.Action.ToString(),
+                        ["targetId"] = wire.TargetId.ToString()
                     };
                 if (!string.IsNullOrWhiteSpace(module.PinCode)) record["pinCode"] = module.PinCode;
                 if (StockCatalog.HasPlant(module.AssetId) && module.Plant != StationPlant.Pink)
@@ -243,7 +250,8 @@ internal static class StationFile
             })),
             ["doorwayLinks"] = new JArray(draft.Links.Values.Select(link => new JObject
             {
-                ["doorwayId"] = link.DoorwayId.ToString(), ["backRoomId"] = link.BackRoomId.ToString(),
+                ["doorwayId"] = link.DoorwayId.ToString(),
+                ["backRoomId"] = link.BackRoomId.ToString(),
                 ["frontRoomId"] = link.FrontRoomId.ToString()
             }))
         };

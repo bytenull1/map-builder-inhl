@@ -74,7 +74,7 @@ internal sealed class WorkspaceStyles : IDisposable
         PlayButtonStyle.fontStyle = FontStyle.Bold;
         PlayButtonStyle.padding = new RectOffset(14, 14, 0, 0);
         HeadingStyle = new GUIStyle(GUI.skin.label)
-            { fontStyle = FontStyle.Bold, fontSize = 13, fixedHeight = 24f, clipping = TextClipping.Clip };
+        { fontStyle = FontStyle.Bold, fontSize = 13, fixedHeight = 24f, clipping = TextClipping.Clip };
         WrappedLabelStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
         RichWrappedLabelStyle = new GUIStyle(WrappedLabelStyle)
         {

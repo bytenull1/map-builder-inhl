@@ -74,7 +74,7 @@ internal static class CampaignStationRecords
         uint atmosphere = placement.Value<uint>("atmosphereId");
         var rooms = ((JObject)placement["rooms"]!).Properties()
             .ToDictionary(room => Guid.Parse(room.Name), room => (uint)room.Value);
-        uint[] ids = [id, atmosphere, ..rooms.Values];
+        uint[] ids = [id, atmosphere, .. rooms.Values];
         if (rooms.Count != draft.Rooms.Count || draft.Rooms.Keys.Any(room => !rooms.ContainsKey(room)) ||
             ids.Distinct().Count() != ids.Length || ids.Any(value => value < 1000000 ||
                 game.FindObjectByID(value) != null || save.GetObjectData(value) != null))

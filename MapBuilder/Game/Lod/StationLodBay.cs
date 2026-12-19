@@ -61,41 +61,41 @@ internal static class StationLodBay
         }
 
         foreach (AngledBayCluster cluster in angledClusters)
-        foreach (List<int> run in ContinuousRuns(cluster.Indices, cluster.RunAxis))
-        {
-            if (run.Count < 2) continue;
-            float minR = float.PositiveInfinity, maxR = float.NegativeInfinity;
-            float minD = float.PositiveInfinity, maxD = float.NegativeInfinity;
-            float minT = float.PositiveInfinity, maxT = float.NegativeInfinity;
-            foreach (int idx in run)
+            foreach (List<int> run in ContinuousRuns(cluster.Indices, cluster.RunAxis))
             {
-                consumed[idx] = true;
-                var piece = pieces[idx];
-                for (int corner = 0; corner < 8; corner++)
+                if (run.Count < 2) continue;
+                float minR = float.PositiveInfinity, maxR = float.NegativeInfinity;
+                float minD = float.PositiveInfinity, maxD = float.NegativeInfinity;
+                float minT = float.PositiveInfinity, maxT = float.NegativeInfinity;
+                foreach (int idx in run)
                 {
-                    Vector3 local = new(
-                        (corner & 1) == 0 ? piece.Geometry.Bounds.min.x : piece.Geometry.Bounds.max.x,
-                        (corner & 2) == 0 ? piece.Geometry.Bounds.min.y : piece.Geometry.Bounds.max.y,
-                        (corner & 4) == 0 ? piece.Geometry.Bounds.min.z : piece.Geometry.Bounds.max.z);
-                    Vector3 pt = piece.Record.Pose.position + piece.Record.Pose.rotation * Vector3.Scale(local, piece.Record.Scale);
-                    float r = Vector3.Dot(pt, cluster.RunAxis);
-                    float d = Vector3.Dot(pt, cluster.DiagAxis);
-                    float t = Vector3.Dot(pt, cluster.ThickAxis);
-                    if (r < minR) minR = r;
-                    if (r > maxR) maxR = r;
-                    if (d < minD) minD = d;
-                    if (d > maxD) maxD = d;
-                    if (t < minT) minT = t;
-                    if (t > maxT) maxT = t;
+                    consumed[idx] = true;
+                    var piece = pieces[idx];
+                    for (int corner = 0; corner < 8; corner++)
+                    {
+                        Vector3 local = new(
+                            (corner & 1) == 0 ? piece.Geometry.Bounds.min.x : piece.Geometry.Bounds.max.x,
+                            (corner & 2) == 0 ? piece.Geometry.Bounds.min.y : piece.Geometry.Bounds.max.y,
+                            (corner & 4) == 0 ? piece.Geometry.Bounds.min.z : piece.Geometry.Bounds.max.z);
+                        Vector3 pt = piece.Record.Pose.position + piece.Record.Pose.rotation * Vector3.Scale(local, piece.Record.Scale);
+                        float r = Vector3.Dot(pt, cluster.RunAxis);
+                        float d = Vector3.Dot(pt, cluster.DiagAxis);
+                        float t = Vector3.Dot(pt, cluster.ThickAxis);
+                        if (r < minR) minR = r;
+                        if (r > maxR) maxR = r;
+                        if (d < minD) minD = d;
+                        if (d > maxD) maxD = d;
+                        if (t < minT) minT = t;
+                        if (t > maxT) maxT = t;
+                    }
                 }
+                Vector3 center = cluster.RunAxis * ((minR + maxR) * 0.5f) +
+                                 cluster.DiagAxis * ((minD + maxD) * 0.5f) +
+                                 cluster.ThickAxis * ((minT + maxT) * 0.5f);
+                Vector3 size = new(maxR - minR, maxD - minD, slabThickness);
+                Quaternion rotation = Quaternion.LookRotation(cluster.ThickAxis, cluster.DiagAxis);
+                addBox(pilesMat, center, size, rotation);
             }
-            Vector3 center = cluster.RunAxis * ((minR + maxR) * 0.5f) +
-                             cluster.DiagAxis * ((minD + maxD) * 0.5f) +
-                             cluster.ThickAxis * ((minT + maxT) * 0.5f);
-            Vector3 size = new(maxR - minR, maxD - minD, slabThickness);
-            Quaternion rotation = Quaternion.LookRotation(cluster.ThickAxis, cluster.DiagAxis);
-            addBox(pilesMat, center, size, rotation);
-        }
 
         // 2. Coalesce vertical bay walls (side walls on X = const, rear wall on Z = const).
         var xPlaneRails = new Dictionary<int, List<int>>();
@@ -128,60 +128,60 @@ internal static class StationLodBay
         }
 
         foreach (List<int> bucket in xPlaneRails.Values)
-        foreach (List<int> railIndices in ContinuousRuns(bucket, Vector3.forward))
-        {
-            if (railIndices.Count < 2) continue;
-            Bounds wall = pieces[railIndices[0]].WorldBounds;
-            float sumX = 0f;
-            foreach (int idx in railIndices)
+            foreach (List<int> railIndices in ContinuousRuns(bucket, Vector3.forward))
             {
-                wall.Encapsulate(pieces[idx].WorldBounds);
-                sumX += pieces[idx].Center.x;
-            }
-            if (wall.size.z < 2.5f) continue;
-            float planeX = sumX / railIndices.Count;
-            foreach (int idx in railIndices) consumed[idx] = true;
-            for (int i = 0; i < pieces.Count; i++)
-            {
-                if (consumed[i] || pieces[i].Role != "stock.support.bay") continue;
-                Vector3 c = pieces[i].Center;
-                if (Mathf.Abs(c.x - planeX) <= 0.75f && c.z >= wall.min.z - 1.25f && c.z <= wall.max.z + 1.25f)
+                if (railIndices.Count < 2) continue;
+                Bounds wall = pieces[railIndices[0]].WorldBounds;
+                float sumX = 0f;
+                foreach (int idx in railIndices)
                 {
-                    wall.Encapsulate(pieces[i].WorldBounds);
-                    consumed[i] = true;
+                    wall.Encapsulate(pieces[idx].WorldBounds);
+                    sumX += pieces[idx].Center.x;
                 }
+                if (wall.size.z < 2.5f) continue;
+                float planeX = sumX / railIndices.Count;
+                foreach (int idx in railIndices) consumed[idx] = true;
+                for (int i = 0; i < pieces.Count; i++)
+                {
+                    if (consumed[i] || pieces[i].Role != "stock.support.bay") continue;
+                    Vector3 c = pieces[i].Center;
+                    if (Mathf.Abs(c.x - planeX) <= 0.75f && c.z >= wall.min.z - 1.25f && c.z <= wall.max.z + 1.25f)
+                    {
+                        wall.Encapsulate(pieces[i].WorldBounds);
+                        consumed[i] = true;
+                    }
+                }
+                addBox(pilesMat, new Vector3(planeX, wall.center.y, wall.center.z),
+                    new Vector3(slabThickness, wall.size.y, wall.size.z), null);
             }
-            addBox(pilesMat, new Vector3(planeX, wall.center.y, wall.center.z),
-                new Vector3(slabThickness, wall.size.y, wall.size.z), null);
-        }
 
         foreach (List<int> bucket in zPlaneRails.Values)
-        foreach (List<int> railIndices in ContinuousRuns(bucket, Vector3.right))
-        {
-            if (railIndices.Count < 2) continue;
-            Bounds wall = pieces[railIndices[0]].WorldBounds;
-            float sumZ = 0f;
-            foreach (int idx in railIndices)
+            foreach (List<int> railIndices in ContinuousRuns(bucket, Vector3.right))
             {
-                wall.Encapsulate(pieces[idx].WorldBounds);
-                sumZ += pieces[idx].Center.z;
-            }
-            if (wall.size.x < 2.5f) continue;
-            float planeZ = sumZ / railIndices.Count;
-            foreach (int idx in railIndices) consumed[idx] = true;
-            for (int i = 0; i < pieces.Count; i++)
-            {
-                if (consumed[i] || pieces[i].Role != "stock.support.bay") continue;
-                Vector3 c = pieces[i].Center;
-                if (Mathf.Abs(c.z - planeZ) <= 0.75f && c.x >= wall.min.x - 1.25f && c.x <= wall.max.x + 1.25f)
+                if (railIndices.Count < 2) continue;
+                Bounds wall = pieces[railIndices[0]].WorldBounds;
+                float sumZ = 0f;
+                foreach (int idx in railIndices)
                 {
-                    wall.Encapsulate(pieces[i].WorldBounds);
-                    consumed[i] = true;
+                    wall.Encapsulate(pieces[idx].WorldBounds);
+                    sumZ += pieces[idx].Center.z;
                 }
+                if (wall.size.x < 2.5f) continue;
+                float planeZ = sumZ / railIndices.Count;
+                foreach (int idx in railIndices) consumed[idx] = true;
+                for (int i = 0; i < pieces.Count; i++)
+                {
+                    if (consumed[i] || pieces[i].Role != "stock.support.bay") continue;
+                    Vector3 c = pieces[i].Center;
+                    if (Mathf.Abs(c.z - planeZ) <= 0.75f && c.x >= wall.min.x - 1.25f && c.x <= wall.max.x + 1.25f)
+                    {
+                        wall.Encapsulate(pieces[i].WorldBounds);
+                        consumed[i] = true;
+                    }
+                }
+                addBox(pilesMat, new Vector3(wall.center.x, wall.center.y, planeZ),
+                    new Vector3(wall.size.x, wall.size.y, slabThickness), null);
             }
-            addBox(pilesMat, new Vector3(wall.center.x, wall.center.y, planeZ),
-                new Vector3(wall.size.x, wall.size.y, slabThickness), null);
-        }
 
         // 3. Emit any standalone bay pieces that did not belong to a slab.
         for (int i = 0; i < pieces.Count; i++)
