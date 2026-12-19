@@ -19,9 +19,9 @@ internal static class OnlinePrefabCatalog
     internal sealed record Entry(Guid StationId, string Name, string Author, Version Version, string GameBuild,
         Version MinimumMapBuilder, string Description, Uri Download, Uri? Screenshot, string Sha256);
 
-    internal static async Task<Entry[]> Fetch(CancellationToken cancellation)
+    internal static async Task<Entry[]> FetchAsync(CancellationToken cancellation)
     {
-        byte[] bytes = await Download(Catalog, 512 * 1024, cancellation).ConfigureAwait(false);
+        byte[] bytes = await DownloadAsync(Catalog, 512 * 1024, cancellation).ConfigureAwait(false);
         using var reader = new StreamReader(new MemoryStream(bytes));
         return Parse(reader);
     }
@@ -56,9 +56,9 @@ internal static class OnlinePrefabCatalog
 
     private static Uri Link(string value) => new(Catalog, value);
 
-    internal static async Task<byte[]> FetchPackage(Entry entry, CancellationToken cancellation)
+    internal static async Task<byte[]> FetchPackageAsync(Entry entry, CancellationToken cancellation)
     {
-        byte[] bytes = await Download(entry.Download, PrefabPackages.MaxArchiveBytes, cancellation).ConfigureAwait(false);
+        byte[] bytes = await DownloadAsync(entry.Download, PrefabPackages.MaxArchiveBytes, cancellation).ConfigureAwait(false);
         using var sha = SHA256.Create();
         string hash = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
         if (!hash.Equals(entry.Sha256, StringComparison.OrdinalIgnoreCase))
@@ -66,14 +66,14 @@ internal static class OnlinePrefabCatalog
         return bytes;
     }
 
-    internal static async Task<byte[]> FetchScreenshot(Uri uri, CancellationToken cancellation)
+    internal static async Task<byte[]> FetchScreenshotAsync(Uri uri, CancellationToken cancellation)
     {
-        byte[] bytes = await Download(uri, PrefabPhoto.MaxFileBytes, cancellation).ConfigureAwait(false);
+        byte[] bytes = await DownloadAsync(uri, PrefabPhoto.MaxFileBytes, cancellation).ConfigureAwait(false);
         PrefabPhoto.Validate(bytes);
         return bytes;
     }
 
-    private static async Task<byte[]> Download(Uri uri, int limit, CancellationToken cancellation)
+    private static async Task<byte[]> DownloadAsync(Uri uri, int limit, CancellationToken cancellation)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 using static MapBuilder.EditorFields;
@@ -34,16 +35,19 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
         ("Normal", ViewportViewMode.Normal), ("LOD", ViewportViewMode.Lod),
         ("Wireframe", ViewportViewMode.Wireframe), ("Clay", ViewportViewMode.Clay)
     ];
-    private static readonly string[] ModeNames = ["Free", "Grid", "Surface", "Connector"];
-    internal static int PlacementModeCount => ModeNames.Length;
+    private enum Icon { Select, Move, Rotate, Place, Room, Entry, Free, Grid, Surface, Connector }
 
-    internal static readonly string[] ModeHelp =
+    private static readonly (PlacementMode Mode, Icon Icon, string Label, string Help)[] SnapModes =
     [
-        "Free follows the pointer on the construction plane.",
-        "Grid aligns pieces to the 1.25 m tile centers.",
-        "Surface touches the hit face. Furniture and props face away from walls. Roof pieces align to wall tops and roof tiles. M cycles modes.",
-        "Connector joins compatible edges and thresholds. It uses the grid when no match is near."
+        (PlacementMode.Free, Icon.Free, "Free", "Free follows the pointer on the construction plane."),
+        (PlacementMode.Grid, Icon.Grid, "Grid", "Grid aligns pieces to the 1.25 m tile centers."),
+        (PlacementMode.Surface, Icon.Surface, "Surface",
+            "Surface touches the hit face. Furniture and props face away from walls. Roof pieces align to wall tops and roof tiles. M cycles modes."),
+        (PlacementMode.Connector, Icon.Connector, "Connector",
+            "Connector joins compatible edges and thresholds. It uses the grid when no match is near.")
     ];
+    internal static int PlacementModeCount => SnapModes.Length;
+    internal static readonly string[] ModeHelp = SnapModes.Select(mode => mode.Help).ToArray();
     private float shownElevation = float.NaN;
     private string elevationText = "0";
 
@@ -91,13 +95,13 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
     private void DrawEditingRow(State state, ViewState view)
     {
         GUILayout.BeginHorizontal();
-        ToolButton(state.Tool, WorkspaceTool.Select, "Select", "1");
-        ToolButton(state.Tool, WorkspaceTool.Move, "Move", "2");
-        ToolButton(state.Tool, WorkspaceTool.Rotate, "Rotate", "3");
+        ToolButton(state.Tool, WorkspaceTool.Select, Icon.Select, "Select", "1");
+        ToolButton(state.Tool, WorkspaceTool.Move, Icon.Move, "Move", "2");
+        ToolButton(state.Tool, WorkspaceTool.Rotate, Icon.Rotate, "Rotate", "3");
         GUILayout.Space(10f);
-        ToolButton(state.Tool, WorkspaceTool.Place, "Place", "4");
-        ToolButton(state.Tool, WorkspaceTool.Room, "Room", "B");
-        ToolButton(state.Tool, WorkspaceTool.Entry, "Entry", "P");
+        ToolButton(state.Tool, WorkspaceTool.Place, Icon.Place, "Place", "4");
+        ToolButton(state.Tool, WorkspaceTool.Room, Icon.Room, "Room", "B");
+        ToolButton(state.Tool, WorkspaceTool.Entry, Icon.Entry, "Entry", "P");
         GUILayout.Space(8f);
         gui.StyledButton(new GUIContent("Undo", "Ctrl+Z"), editActions.Undo, styles.ButtonStyle, state.Draft.CanUndo,
             GUILayout.ExpandWidth(false));
@@ -122,12 +126,8 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
     {
         GUILayout.BeginHorizontal();
         GUILayout.Label("Snap", styles.ButtonLabelStyle, GUILayout.ExpandWidth(false));
-        for (int index = 0; index < ModeNames.Length; index++)
-        {
-            int mode = index;
-            IconButton((int)WorkspaceTool.Entry + 1 + mode, ModeNames[mode], ModeHelp[mode], (int)grid.Mode == mode,
-                () => editActions.SetSnap((PlacementMode)mode));
-        }
+        foreach (var (mode, icon, label, help) in SnapModes)
+            IconButton(icon, label, help, grid.Mode == mode, () => editActions.SetSnap(mode));
         GUILayout.Space(8f);
         GUILayout.Label("Angle", styles.ButtonLabelStyle, GUILayout.ExpandWidth(false));
         gui.StyledButton(new GUIContent("15°", "G · Toggle 15° and 90°"), () => editActions.SetAngle(15f),
@@ -197,10 +197,10 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
             () => editActions.ChangeElevation(StockCatalog.SlabHeight), styles.ButtonStyle, true, GUILayout.Width(24f));
     }
 
-    private void ToolButton(WorkspaceTool current, WorkspaceTool option, string label, string key) =>
-        IconButton((int)option, label, $"{label} tool · {key}", current == option, () => editActions.SelectTool(option));
+    private void ToolButton(WorkspaceTool current, WorkspaceTool option, Icon icon, string label, string key) =>
+        IconButton(icon, label, $"{label} tool · {key}", current == option, () => editActions.SelectTool(option));
 
-    private void IconButton(int icon, string label, string tooltip, bool active, Action edit)
+    private void IconButton(Icon icon, string label, string tooltip, bool active, Action edit)
     {
         var style = active ? styles.ActiveButtonStyle : styles.ButtonStyle;
         Rect rect = GUILayoutUtility.GetRect(style.CalcSize(new GUIContent(label)).x + 20f, style.fixedHeight, style,
@@ -214,7 +214,7 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
         GUI.Label(new Rect(rect.x + 25f, rect.y, rect.width - 25f, rect.height), label, styles.ButtonLabelStyle);
     }
 
-    private static void DrawToolIcon(int icon, Vector2 center, Color color)
+    private static void DrawToolIcon(Icon icon, Vector2 center, Color color)
     {
         void Stroke(float x, float y, float a, float b) =>
             ViewportGuides.Line(center + new Vector2(x, y), center + new Vector2(a, b), color, 1.5f);
@@ -227,42 +227,42 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
 
         switch (icon)
         {
-            case (int)WorkspaceTool.Select:
+            case Icon.Select:
                 Stroke(-5, 5, -5, -6); Stroke(-5, -6, 5, 0); Stroke(5, 0, -1, 1); Stroke(-1, 1, -5, 5);
                 break;
-            case (int)WorkspaceTool.Move:
+            case Icon.Move:
                 Stroke(-7, 0, 7, 0); Stroke(0, -7, 0, 7);
                 Stroke(4, -3, 7, 0); Stroke(4, 3, 7, 0);
                 Stroke(-3, -4, 0, -7); Stroke(3, -4, 0, -7);
                 break;
-            case (int)WorkspaceTool.Rotate:
+            case Icon.Rotate:
                 Stroke(-6, -2, -2, -6); Stroke(-2, -6, 3, -6); Stroke(3, -6, 6, -2);
                 Stroke(6, -2, 6, 3); Stroke(6, 3, 2, 6); Stroke(2, 6, -3, 6);
                 Stroke(2, -1, 6, 3); Stroke(6, 3, 8, -1);
                 break;
-            case (int)WorkspaceTool.Place:
+            case Icon.Place:
                 Stroke(0, -7, 7, -3); Stroke(7, -3, 7, 4); Stroke(7, 4, 0, 7);
                 Stroke(0, 7, -7, 4); Stroke(-7, 4, -7, -3); Stroke(-7, -3, 0, -7);
                 Stroke(-7, -3, 0, 1); Stroke(0, 1, 7, -3); Stroke(0, 1, 0, 7);
                 break;
-            case (int)WorkspaceTool.Room:
+            case Icon.Room:
                 Square(); Stroke(-3, -3, 3, -3); Stroke(3, -3, 3, 3);
                 break;
-            case (int)WorkspaceTool.Entry:
+            case Icon.Entry:
                 Stroke(-2, -7, 6, -7); Stroke(6, -7, 6, 7); Stroke(6, 7, -2, 7);
                 Stroke(-7, 0, 3, 0); Stroke(0, -3, 3, 0); Stroke(0, 3, 3, 0);
                 break;
-            case 6:
+            case Icon.Free:
                 Stroke(-7, 5, 0, 1); Stroke(0, 1, 7, 5); Stroke(-7, 5, 7, 5); Stroke(0, 1, 0, -6);
                 break;
-            case 7:
+            case Icon.Grid:
                 Square(); Stroke(-6, 0, 6, 0); Stroke(0, -6, 0, 6);
                 break;
-            case 8:
+            case Icon.Surface:
                 Stroke(-7, 5, 0, 1); Stroke(0, 1, 7, 5); Stroke(0, -7, 0, -1);
                 Stroke(-3, -4, 0, -1); Stroke(3, -4, 0, -1);
                 break;
-            case 9:
+            case Icon.Connector:
                 Stroke(-7, 1, -2, -4); Stroke(-2, -4, 2, 0); Stroke(2, 0, 7, -5);
                 Stroke(-7, 5, -2, 0); Stroke(-2, 0, 2, 4); Stroke(2, 4, 7, -1);
                 break;

@@ -166,7 +166,7 @@ internal sealed partial class PrefabLibraryPanel
         packageScroll = Vector2.zero;
         Show(Dialog.Online);
         onlineCancellation = new CancellationTokenSource();
-        catalogRequest = OnlinePrefabCatalog.Fetch(onlineCancellation.Token);
+        catalogRequest = OnlinePrefabCatalog.FetchAsync(onlineCancellation.Token);
     }
 
     private void DrawOnline(View view)
@@ -206,7 +206,8 @@ internal sealed partial class PrefabLibraryPanel
             string label = installed ? "Installed" : !compatible ? "Incompatible version" : packageRequest != null ? "Downloading…" : "Install";
             view.Controls.Button(label, () =>
             {
-                if (onlineCancellation != null) packageRequest = OnlinePrefabCatalog.FetchPackage(selected, onlineCancellation.Token);
+                if (onlineCancellation != null)
+                    packageRequest = OnlinePrefabCatalog.FetchPackageAsync(selected, onlineCancellation.Token);
             }, compatible && !installed && packageRequest == null);
             GUILayout.EndVertical();
         }
@@ -224,7 +225,7 @@ internal sealed partial class PrefabLibraryPanel
         if (entry.Screenshot is { } image && onlineCancellation != null)
         {
             screenshotCancellation = CancellationTokenSource.CreateLinkedTokenSource(onlineCancellation.Token);
-            screenshotRequest = OnlinePrefabCatalog.FetchScreenshot(image, screenshotCancellation.Token);
+            screenshotRequest = OnlinePrefabCatalog.FetchScreenshotAsync(image, screenshotCancellation.Token);
         }
     }
 

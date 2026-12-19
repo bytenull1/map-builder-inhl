@@ -164,8 +164,8 @@ static int CheckAccess(ModuleDefinition module, ISet<string> misses)
             !MemberAccessible(visibility, bases.Contains(declaring.FullName), friend))
             Require(declaring.Module.Assembly.Name.Name);
     }
-    foreach (KeyValuePair<string, int> entry in denied)
-        misses.Add($"access checks {entry.Key}: {entry.Value} restricted references without IgnoresAccessChecksToAttribute");
+    foreach (var (assemblyName, countDenied) in denied)
+        misses.Add($"access checks {assemblyName}: {countDenied} restricted references without IgnoresAccessChecksToAttribute");
     return count;
 }
 

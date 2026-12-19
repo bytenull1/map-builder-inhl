@@ -92,12 +92,13 @@ internal static class StationFile
             Vector3 scale = Vector(module, "scale");
             Require(Positive(scale), $"Module {id} needs a positive scale.");
             Guid? roomId = module["roomId"]?.Type == JTokenType.Null ? null : Id(module, "roomId");
-            Require(!roomId.HasValue || rooms.ContainsKey(roomId.Value), $"Module {id} refers to an unknown room.");
+            Require(roomId is not { } owner || rooms.ContainsKey(owner), $"Module {id} refers to an unknown room.");
             Require(module["shared"]?.Type == JTokenType.Boolean, $"Module {id} needs a shared flag.");
             bool shared = (bool)module["shared"]!;
             Require(!shared || !roomId.HasValue, $"Shared module {id} cannot belong to a room.");
             Guid? controlsRoomId = module["controlsRoomId"] is null or { Type: JTokenType.Null } ? null : Id(module, "controlsRoomId");
-            Require(!controlsRoomId.HasValue || rooms.ContainsKey(controlsRoomId.Value), $"Module {id} controls an unknown room.");
+            Require(controlsRoomId is not { } controlledRoom || rooms.ContainsKey(controlledRoom),
+                $"Module {id} controls an unknown room.");
             Guid? controlsDoorId = module["controlsDoorId"] is null or { Type: JTokenType.Null } ? null : Id(module, "controlsDoorId");
             string? pinCode = module["pinCode"] is null or { Type: JTokenType.Null } ? null : Name(module, "pinCode");
             StationPlant plant = ReadChoice(module, "plant", StationPlant.Pink);
@@ -129,8 +130,7 @@ internal static class StationFile
                 Require(modules.TryGetValue(wire.TargetId, out StationModule? endpoint) &&
                     StationWiring.IsCompatible(module, wire.Action, endpoint),
                     $"Module {module.Id} has incompatible wiring to module {wire.TargetId}.");
-            if (!module.ControlsDoorId.HasValue) continue;
-            Guid targetDoor = module.ControlsDoorId.GetValueOrDefault();
+            if (module.ControlsDoorId is not { } targetDoor) continue;
             Require(modules.TryGetValue(targetDoor, out StationModule? target) && StockCatalog.IsLinkableDoor(target.AssetId),
                 $"Module {module.Id} controls an unknown or non-doorway module {targetDoor}.");
         }

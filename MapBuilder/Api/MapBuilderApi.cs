@@ -46,8 +46,11 @@ public static class MapBuilderApi
         {
             if (!Prefabs.ContainsKey(spec.PrefabId))
                 throw new KeyNotFoundException($"Register prefab '{spec.PrefabId}' before adding a campaign station.");
-            if (!Packs.TryGetValue(spec.PackId, out var stations))
-                Packs.Add(spec.PackId, stations = new Dictionary<string, CampaignStationSpec>(StringComparer.OrdinalIgnoreCase));
+            if (!Packs.TryGetValue(spec.PackId, out Dictionary<string, CampaignStationSpec>? stations))
+            {
+                stations = new(StringComparer.OrdinalIgnoreCase);
+                Packs.Add(spec.PackId, stations);
+            }
             if (!stations.TryAdd(spec.StationKey, spec))
                 throw new InvalidOperationException($"Station '{spec.PackId}/{spec.StationKey}' is already registered.");
         }
@@ -68,13 +71,19 @@ public static class MapBuilderApi
 
     internal static RegisteredPrefab[] RegisteredPrefabs()
     {
-        lock (Sync) return Prefabs.Values.OrderBy(prefab => prefab.Id, StringComparer.OrdinalIgnoreCase).ToArray();
+        lock (Sync)
+        {
+            return Prefabs.Values.OrderBy(prefab => prefab.Id, StringComparer.OrdinalIgnoreCase).ToArray();
+        }
     }
 
     internal static (CampaignStationSpec Spec, RegisteredPrefab Prefab)[] RegisteredStations()
     {
-        lock (Sync) return Packs.Values.SelectMany(stations => stations.Values)
-            .Select(spec => (spec, Prefabs[spec.PrefabId])).ToArray();
+        lock (Sync)
+        {
+            return Packs.Values.SelectMany(stations => stations.Values)
+                .Select(spec => (spec, Prefabs[spec.PrefabId])).ToArray();
+        }
     }
 
     internal static void NotifyRestored(ManualLogSource log)

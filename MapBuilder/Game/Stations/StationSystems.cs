@@ -29,12 +29,18 @@ internal static class StationSystems
         foreach (ResourceManufacturer manufacturer in manufacturers)
         {
             string label = manufacturer.gameObject.name;
-            if (label.IndexOf("Fuel", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (label.Contains("Fuel", StringComparison.OrdinalIgnoreCase))
             {
                 if (fuelManufacturer == null) fuelManufacturer = manufacturer;
             }
-            else if (label.IndexOf("Oxygen", StringComparison.OrdinalIgnoreCase) >= 0) oxygenManufacturers.Add(manufacturer);
-            else energyManufacturers.Add(manufacturer);
+            else if (label.Contains("Oxygen", StringComparison.OrdinalIgnoreCase))
+            {
+                oxygenManufacturers.Add(manufacturer);
+            }
+            else
+            {
+                energyManufacturers.Add(manufacturer);
+            }
         }
 
         if (fuelManufacturer != null)
@@ -45,7 +51,7 @@ internal static class StationSystems
 
         // Pair opposite-facing double safety railing gates so both leaves swing symmetrically to the same side.
         Door[] fenceGates = root.GetComponentsInChildren<Door>(true)
-            .Where(d => d.gameObject.name.IndexOf("Safety railing gate", StringComparison.OrdinalIgnoreCase) >= 0)
+            .Where(door => door.gameObject.name.Contains("Safety railing gate", StringComparison.OrdinalIgnoreCase))
             .ToArray();
         var paired = new HashSet<Door>();
         for (int i = 0; i < fenceGates.Length; i++)

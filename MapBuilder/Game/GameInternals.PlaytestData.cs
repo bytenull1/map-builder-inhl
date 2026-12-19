@@ -5,55 +5,43 @@ namespace MapBuilder;
 
 internal static class PlaytestPlayerDataCopy
 {
-    internal static PlayerData Copy(PlayerData source)
+    internal static PlayerData Copy(PlayerData source) => new(source.nickname)
     {
-        var copy = new PlayerData(source.nickname)
-        {
-            playerID = source.playerID,
-            currentRoomID = source.currentRoomID,
-            currentEnvironmentID = source.currentEnvironmentID,
-            lastAirlockObject = source.lastAirlockObject,
-            native = source.native,
-            footstepsID = source.footstepsID,
-            gravity = source.gravity
-        };
-        copy.equipmentSystemData = source.equipmentSystemData is { } equipment ? CopyEquipment(equipment) : null;
-        copy.healthSystemData = source.healthSystemData is { } health ? CopyHealth(health) : null;
-        copy.buffSystemData = source.buffSystemData is { } system ? CopyBuffs(system) : null;
-        copy.cashSystemData = source.cashSystemData is { } cash ? CopyCash(cash) : null;
-        copy.gameObjectData = source.gameObjectData is { } gameObject ? CopyGameObject(gameObject) : null;
-        return copy;
-    }
+        playerID = source.playerID,
+        currentRoomID = source.currentRoomID,
+        currentEnvironmentID = source.currentEnvironmentID,
+        lastAirlockObject = source.lastAirlockObject,
+        native = source.native,
+        footstepsID = source.footstepsID,
+        gravity = source.gravity,
+        equipmentSystemData = source.equipmentSystemData is { } equipment ? CopyEquipment(equipment) : null,
+        healthSystemData = source.healthSystemData is { } health ? CopyHealth(health) : null,
+        buffSystemData = source.buffSystemData is { } system ? CopyBuffs(system) : null,
+        cashSystemData = source.cashSystemData is { } cash ? CopyCash(cash) : null,
+        gameObjectData = source.gameObjectData is { } gameObject ? CopyGameObject(gameObject) : null
+    };
 
-    private static EquipmentSystemData CopyEquipment(EquipmentSystemData source)
+    private static EquipmentSystemData CopyEquipment(EquipmentSystemData source) => new()
     {
-        var copy = new EquipmentSystemData
-        {
-            suitID = source.suitID,
-            beltID = source.beltID,
-            backpackID = source.backpackID,
-            rightHandItemID = source.rightHandItemID,
-            leftHandItemID = source.leftHandItemID
-        };
-        copy.charge = source.charge;
-        return copy;
-    }
+        suitID = source.suitID,
+        beltID = source.beltID,
+        backpackID = source.backpackID,
+        rightHandItemID = source.rightHandItemID,
+        leftHandItemID = source.leftHandItemID,
+        charge = source.charge
+    };
 
-    private static HealthSystemData CopyHealth(HealthSystemData source)
+    private static HealthSystemData CopyHealth(HealthSystemData source) => new()
     {
-        var copy = new HealthSystemData
-        {
-            currentHeartbeatRate = source.currentHeartbeatRate,
-            calmSpeedModifier = source.calmSpeedModifier,
-            insanity = source.insanity,
-            injured = source.injured,
-            mentalDisorder = source.mentalDisorder
-        };
-        copy.satiety = source.satiety;
-        copy.sleep = source.sleep;
-        copy.caffeine = source.caffeine;
-        return copy;
-    }
+        currentHeartbeatRate = source.currentHeartbeatRate,
+        calmSpeedModifier = source.calmSpeedModifier,
+        insanity = source.insanity,
+        injured = source.injured,
+        mentalDisorder = source.mentalDisorder,
+        satiety = source.satiety,
+        sleep = source.sleep,
+        caffeine = source.caffeine
+    };
 
     private static BuffSystemData CopyBuffs(BuffSystemData source)
     {
@@ -70,16 +58,12 @@ internal static class PlaytestPlayerDataCopy
         return copy;
     }
 
-    private static BuffData CopyBuff(BuffData source)
+    private static BuffData CopyBuff(BuffData source) => new()
     {
-        var copy = new BuffData
-        {
-            id = source.id,
-            time = source.time
-        };
-        copy.strength = source.strength;
-        return copy;
-    }
+        id = source.id,
+        time = source.time,
+        strength = source.strength
+    };
 
     private static CashSystemData CopyCash(CashSystemData source) => new() { Cash = source.Cash };
 

@@ -57,7 +57,7 @@ internal sealed class ViewportClay : IDisposable
             Material[] original = renderer.sharedMaterials;
             savedMaterials.Add(renderer, original);
             Material[] replacement = new Material[Math.Max(1, original.Length)];
-            for (int i = 0; i < replacement.Length; i++) replacement[i] = clay;
+            Array.Fill(replacement, clay);
             renderer.sharedMaterials = replacement;
         }
     }

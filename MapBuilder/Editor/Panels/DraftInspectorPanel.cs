@@ -258,11 +258,12 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
         context.Gui.Heading("Ship walls (local sides)");
         foreach (var group in slots.GroupBy(slot => slot.Side))
         {
+            bool numberSlots = group.Count() > 1;
             int number = 0;
             foreach (ShipWallSlot slot in group)
             {
                 number++;
-                string label = group.Count() > 1 ? $"{slot.Side} ({number})" : slot.Side;
+                string label = numberSlots ? $"{slot.Side} ({number})" : slot.Side;
                 int index = Array.IndexOf(slot.Styles, module.ShipWall(slot.Id)) + 1;
                 string text = index == 0 ? $"Stock · {slot.StockStyle}" : slot.Styles[index - 1].ToString();
                 Choice(context.Gui, label, text, direction =>

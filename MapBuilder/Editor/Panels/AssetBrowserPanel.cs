@@ -9,27 +9,32 @@ namespace MapBuilder;
 internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, AssetThumbnails thumbnails,
     Func<string, bool> isUnavailable, AssetLibraryHistory history)
 {
-    private static readonly (string Label, StockCategory[] Categories)[] AssetGroups =
+    private enum Filter
+    {
+        All, Structure, Ships, Openings, Rooms, Furniture, Storage, Lighting, Props, Custom, Personal, Packaged, Favorites, Recent
+    }
+
+    private static readonly (Filter Filter, string Label, StockCategory[]? Categories)[] Filters =
     [
-        ("Structure", [StockCategory.Floor, StockCategory.Wall, StockCategory.Ceiling, StockCategory.Trim]),
-        ("Ships", [StockCategory.Ships]),
-        ("Openings", [StockCategory.Window, StockCategory.Doorway, StockCategory.Dock]),
-        ("Rooms", [StockCategory.Room]),
-        ("Furniture", [StockCategory.Furniture]),
-        ("Storage", [StockCategory.Storage]),
-        ("Lighting", [StockCategory.Lighting]),
-        ("Props", [StockCategory.Prop])
+        (Filter.All, "All", null),
+        (Filter.Structure, "Structure", [StockCategory.Floor, StockCategory.Wall, StockCategory.Ceiling, StockCategory.Trim]),
+        (Filter.Ships, "Ships", [StockCategory.Ships]),
+        (Filter.Openings, "Openings", [StockCategory.Window, StockCategory.Doorway, StockCategory.Dock]),
+        (Filter.Rooms, "Rooms", [StockCategory.Room]),
+        (Filter.Furniture, "Furniture", [StockCategory.Furniture]),
+        (Filter.Storage, "Storage", [StockCategory.Storage]),
+        (Filter.Lighting, "Lighting", [StockCategory.Lighting]),
+        (Filter.Props, "Props", [StockCategory.Prop]),
+        (Filter.Custom, "Custom", null),
+        (Filter.Personal, "My Models", null),
+        (Filter.Packaged, "Prefab Models", null),
+        (Filter.Favorites, "Favorites", null),
+        (Filter.Recent, "Recent", null)
     ];
 
     private const float CardEdge = 92f;
     private const float CardFunctionHeight = 13f;
-    private const int AllFilter = -1;
-    private static readonly int CustomFilter = AssetGroups.Length;
-    private static readonly int PersonalFilter = CustomFilter + 1;
-    private static readonly int PackagedFilter = PersonalFilter + 1;
-    private static readonly int FavoritesFilter = PackagedFilter + 1;
-    private static readonly int RecentFilter = FavoritesFilter + 1;
-    private int catalogFilter = AllFilter;
+    private Filter catalogFilter = Filter.All;
     private int[] matchingAssets = [];
     private GUIContent[]? cardTooltips;
     private bool catalogMatchesDirty = true;
@@ -75,7 +80,7 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
             () =>
             {
                 history.ToggleFavorite(selected.Id);
-                if (catalogFilter == FavoritesFilter) ResetCatalogMatches();
+                if (catalogFilter == Filter.Favorites) ResetCatalogMatches();
             }, favorite ? styles.ActiveButton : styles.Button, true);
         if (gui.Import is { } import)
             gui.StyledButton(new GUIContent(gridWidth < 480f ? "Import" : "Import Blockbench", "Import a Blockbench model"),
@@ -84,14 +89,10 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
 
         GUILayout.BeginHorizontal();
         float available = gridWidth;
-        for (int index = AllFilter; index <= RecentFilter; index++)
+        foreach (var (filter, title, _) in Filters)
         {
-            int group = index;
-            string title = index < 0 ? "All" : index == CustomFilter ? "Custom" :
-                index == PersonalFilter ? "My Models" : index == PackagedFilter ? "Prefab Models" :
-                index == FavoritesFilter ? "Favorites" : index == RecentFilter ? "Recent" : AssetGroups[index].Label;
             var content = new GUIContent(title);
-            GUIStyle style = catalogFilter == index ? styles.ActiveButton : styles.Button;
+            GUIStyle style = catalogFilter == filter ? styles.ActiveButton : styles.Button;
             float buttonWidth = style.CalcSize(content).x + style.margin.horizontal;
             if (buttonWidth > available && available < gridWidth)
             {
@@ -103,7 +104,7 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
             available -= buttonWidth;
             gui.StyledButton(content, () =>
             {
-                catalogFilter = group;
+                catalogFilter = filter;
                 ResetCatalogMatches();
             }, style, true);
         }
@@ -142,14 +143,14 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
 
     internal void ShowCustomAssets()
     {
-        catalogFilter = CustomFilter;
+        catalogFilter = Filter.Custom;
         search = "";
         ResetCatalogMatches();
     }
 
     internal void RecordRecent(string id)
     {
-        if (history.RecordRecent(id) && catalogFilter == RecentFilter) ResetCatalogMatches();
+        if (history.RecordRecent(id) && catalogFilter == Filter.Recent) ResetCatalogMatches();
     }
 
     private void RebuildCatalogMatches()
@@ -161,7 +162,7 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
             (asset.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
              asset.Id.Contains(query, StringComparison.OrdinalIgnoreCase) ||
              asset.Source.Contains(rawQuery, StringComparison.OrdinalIgnoreCase));
-        if (catalogFilter == RecentFilter)
+        if (catalogFilter == Filter.Recent)
         {
             foreach (string id in history.Recent)
             {
@@ -176,10 +177,11 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
         }
         else
         {
-            for (int group = 0; group < AssetGroups.Length; group++)
+            bool filterByCategory = Array.Find(Filters, option => option.Filter == catalogFilter).Categories != null;
+            foreach (var (filter, _, categories) in Filters)
             {
-                if (catalogFilter >= 0 && catalogFilter < AssetGroups.Length && catalogFilter != group) continue;
-                foreach (StockCategory category in AssetGroups[group].Categories)
+                if (categories == null || (filterByCategory && catalogFilter != filter)) continue;
+                foreach (StockCategory category in categories)
                 {
                     var section = new List<int>();
                     for (int index = 0; index < catalog.Count; index++)
@@ -197,14 +199,14 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
         catalogMatchesDirty = false;
     }
 
-    private bool VisibleInFilter(StockAsset asset)
+    private bool VisibleInFilter(StockAsset asset) => catalogFilter switch
     {
-        if (catalogFilter == FavoritesFilter) return history.IsFavorite(asset.Id);
-        if (catalogFilter == CustomFilter) return asset.ImportedSource != null;
-        if (catalogFilter == PersonalFilter) return asset.ImportedSource != null && !asset.FromPrefabPackage;
-        if (catalogFilter == PackagedFilter) return asset.FromPrefabPackage;
-        return true;
-    }
+        Filter.Favorites => history.IsFavorite(asset.Id),
+        Filter.Custom => asset.ImportedSource != null,
+        Filter.Personal => asset.ImportedSource != null && !asset.FromPrefabPackage,
+        Filter.Packaged => asset.FromPrefabPackage,
+        _ => true
+    };
 
     private void DrawAssetGrid(float width, float height, int selectedIndex, Controls gui, Styles styles)
     {
@@ -219,9 +221,12 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
         catalogScroll = GUILayout.BeginScrollView(catalogScroll);
         if (matchingAssets.Length == 0)
         {
-            string empty = search.Length > 0 ? "No matching assets." : catalogFilter == FavoritesFilter
-                ? "Select an asset and click ☆ to add it." : catalogFilter == RecentFilter
-                ? "Select an asset to add it to Recent." : "No matching assets.";
+            string empty = catalogFilter switch
+            {
+                Filter.Favorites when search.Length == 0 => "Select an asset and click ☆ to add it.",
+                Filter.Recent when search.Length == 0 => "Select an asset to add it to Recent.",
+                _ => "No matching assets."
+            };
             GUILayout.Label(empty, styles.Footer);
         }
         (StockCategory, PropSection)? groupCategory = null;
@@ -231,7 +236,7 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
         {
             StockAsset asset = catalog[index];
             var category = (asset.Category, asset.PropSection);
-            if (catalogFilter != RecentFilter && category != groupCategory)
+            if (catalogFilter != Filter.Recent && category != groupCategory)
             {
                 groupCategory = category;
                 gui.Heading(CategoryName(asset));

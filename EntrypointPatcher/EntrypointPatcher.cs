@@ -133,10 +133,7 @@ public static class EntrypointPatcher
         return defaultAssembly && defaultType && defaultMethod;
     }
 
-    private static ConfigFile? ReadCoreConfig()
-    {
-        return CoreConfigProperty?.GetValue(null) as ConfigFile;
-    }
+    private static ConfigFile? ReadCoreConfig() => CoreConfigProperty?.GetValue(null) as ConfigFile;
 
     private static void LogInfo(string message)
     {
