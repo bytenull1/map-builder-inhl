@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -28,7 +29,7 @@ internal static class CampaignDocking
     {
         if (!draft.Modules.TryGetValue(airlock, out StationModule? dock) || dock.AssetId != StockCatalog.DockId)
             throw new InvalidDataException("Select a Docking airlock in the saved prefab.");
-        string label = $"Docking airlock at {dock.Pose.position.ToString("F2")}";
+        string label = $"Docking airlock at {dock.Pose.position.ToString("F2", CultureInfo.InvariantCulture)}";
         if (Vector3.Dot(dock.Pose.up, Vector3.up) < 0.99999f)
             throw new InvalidDataException($"{label} is tilted. Set its X and Z rotation to 0° in the Inspector.");
         Vector3 inside = DockInteriorPoint(dock.Pose);
@@ -37,7 +38,7 @@ internal static class CampaignDocking
         {
             string fix = matches.Length == 0 ? "Snap the station-side threshold to a floor edge and extend that room to the threshold." :
                 $"Adjust the bounds of {string.Join(", ", matches.Select(room => room.Name))} so only one room contains this point.";
-            throw new InvalidDataException($"{label} has {matches.Length} rooms at its station-side entry {inside.ToString("F2")}. {fix}");
+            throw new InvalidDataException($"{label} has {matches.Length} rooms at its station-side entry {inside.ToString("F2", CultureInfo.InvariantCulture)}. {fix}");
         }
         StationRoom room = matches[0];
         return (dock, room);

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -99,6 +100,6 @@ internal sealed partial class Workspace
     {
         Vector3 entry = CampaignDocking.DockInteriorPoint(dock.Pose);
         if (!HasWalkableFloor(entry))
-            throw new InvalidDataException($"Docking airlock at {dock.Pose.position.ToString("F2")} has no aligned floor at {entry.ToString("F2")}. Snap its station-side threshold to a floor edge at the same height.");
+            throw new InvalidDataException($"Docking airlock at {dock.Pose.position.ToString("F2", CultureInfo.InvariantCulture)} has no aligned floor at {entry.ToString("F2", CultureInfo.InvariantCulture)}. Snap its station-side threshold to a floor edge at the same height.");
     }
 }

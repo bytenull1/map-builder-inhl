@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using BepInEx.Logging;
@@ -61,7 +62,7 @@ internal static class CampaignGameBindings
         string side = gate == station.Docker.Door ? "station hatch" : gate == ship.Airlock.OuterDoor ? "ship outer hatch" : "ship inner hatch";
         campaignLog?.LogWarning($"[campaign] Dock '{station.name}': {side} sweep contacted '{__0.name}' " +
             $"(root '{__0.transform.root.name}', layer {__0.gameObject.layer}, " +
-            $"hatch-local center {gate.transform.InverseTransformPoint(__0.bounds.center).ToString("F3")}).");
+            $"hatch-local center {gate.transform.InverseTransformPoint(__0.bounds.center).ToString("F3", CultureInfo.InvariantCulture)}).");
     }
 
     private static void CaptureStockSpawn(SpaceObject __instance)

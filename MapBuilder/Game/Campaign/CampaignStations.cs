@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using BepInEx.Logging;
@@ -50,7 +51,7 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
             CampaignStationRecords.Prepare(save, draft, airlock, name, position, yaw, pack);
         CampaignStationAssembly.Build(log, game, draft, sources, airlock, name, position, yaw, stationId, atmosphereId, roomIds, alignFlightPlane: true, placement);
         stations.Add(placement);
-        log.LogInfo($"[campaign] Placed '{name}' ({stationId}, prefab {draft.Id}) at {position.ToString("F3")}, yaw {yaw}.");
+        log.LogInfo($"[campaign] Placed '{name}' ({stationId}, prefab {draft.Id}) at {position.ToString("F3", CultureInfo.InvariantCulture)}, yaw {yaw.ToString(CultureInfo.InvariantCulture)}.");
         MapBuilderApi.NotifyPlaced(new CampaignStationPlacement(name, draft.Id, stationId, airlock,
             position.x, position.y, position.z, yaw, pack?.PackId, pack?.StationKey), log);
     }
@@ -97,7 +98,7 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
             CampaignStationAssembly.Build(log, game, draft, sources, airlock, name, position, yaw, id, atmosphere, rooms,
                 alignFlightPlane: placement.Value<bool?>("alignFlightPlane") ?? false, placement, restoredItems);
             ReportMissingModules(draft, sources, name);
-            log.LogInfo($"[campaign] Restored '{name}' ({id}, prefab {draft.Id}) at {position.ToString("F3")}, yaw {yaw}.");
+            log.LogInfo($"[campaign] Restored '{name}' ({id}, prefab {draft.Id}) at {position.ToString("F3", CultureInfo.InvariantCulture)}, yaw {yaw.ToString(CultureInfo.InvariantCulture)}.");
         }
         catch (Exception error)
         {
@@ -129,8 +130,8 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
                 present.Add(station.Identity.ComparisonKey);
                 ReportMissingModules(draft, sources, name);
                 string moved = station.Position is { } requested && (requested.x != position.x || requested.z != position.z)
-                    ? $" (relocated from {requested.ToString("F3")})" : "";
-                log.LogInfo($"[world packs] '{station.Identity}' resolved to '{name}' at {position.ToString("F3")}{moved}, yaw {station.Yaw}.");
+                    ? $" (relocated from {requested.ToString("F3", CultureInfo.InvariantCulture)})" : "";
+                log.LogInfo($"[world packs] '{station.Identity}' resolved to '{name}' at {position.ToString("F3", CultureInfo.InvariantCulture)}{moved}, yaw {station.Yaw.ToString(CultureInfo.InvariantCulture)}.");
             }
             catch (Exception error)
             {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -99,7 +100,8 @@ internal static class CampaignStationRemoval
         CampaignStationRecords.SavedPlacements(save)?["stations"] is JArray stations
             ? stations.OfType<JObject>().Where(record =>
                 record["name"] is JValue { Type: JTokenType.String, Value: string } &&
-                record["objectId"] is JValue { Type: JTokenType.Integer } id && uint.TryParse(id.ToString(), out _))
+                record["objectId"] is JValue { Type: JTokenType.Integer } id &&
+                uint.TryParse(id.ToString(CultureInfo.InvariantCulture), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
             : [];
 
     private static bool IsPending(JObject record) =>
