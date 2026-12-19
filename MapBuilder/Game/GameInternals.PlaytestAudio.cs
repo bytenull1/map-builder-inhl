@@ -30,7 +30,7 @@ internal static class PlaytestAudioBindings
     internal static void ProtectAirlockAudio(Airlock airlock) => TestAirlocks.Add(airlock, new object());
 
     [HarmonyWrapSafe]
-    private static void CaptureAirlockMute(Airlock __instance, bool __runOriginal, out float? __state)
+    private static void CaptureAirlockMute(Airlock __instance, bool __runOriginal, out object? __state)
     {
         __state = null;
         if (__runOriginal && TestAirlocks.TryGetValue(__instance, out _) &&
@@ -39,10 +39,10 @@ internal static class PlaytestAudioBindings
     }
 
     [HarmonyWrapSafe]
-    private static void RestoreAirlockMute(float? __state, bool __runOriginal)
+    private static void RestoreAirlockMute(object? __state)
     {
         // Native Airlock.OnDestroy resets the global parameter, including during async scene unload.
-        if (__runOriginal && __state is { } value)
+        if (__state is float value)
             RuntimeManager.StudioSystem.setParameterByName("spacemut", value, ignoreseekspeed: true);
     }
 
