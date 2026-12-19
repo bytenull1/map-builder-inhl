@@ -216,7 +216,7 @@ internal sealed class ViewportSelectionOutline(ManualLogSource log) : IDisposabl
         outline = CreateTarget("Map Builder selection outline", width, height, stencil: true);
         // The materials are created together and retained until the outline is disposed.
         stencilMaterial!.mainTexture = mask;
-        outlineMaterial!.mainTexture = mask;
+        outlineMaterial!.mainTexture = mask; // Created alongside stencilMaterial above.
     }
 
     private static Material CreateMaterial(string shaderName, string name)

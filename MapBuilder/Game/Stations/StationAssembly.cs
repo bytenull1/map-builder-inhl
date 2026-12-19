@@ -20,13 +20,12 @@ internal static class StationAssembly
         {
             StockAsset? asset = StockCatalog.Find(catalog, id);
             Transform? source = asset == null ? null : StockCatalog.Resolve(gameScene, asset, StockStationDefaults.Find);
-            // A live source here implies the asset lookup succeeded.
-            if (source == null || StockGeometry.Read(source, asset!) is not { } geometry)
+            if (asset == null || source == null || StockGeometry.Read(source, asset) is not { } geometry)
             {
                 if (allowMissing) continue;
                 throw new InvalidDataException($"Asset '{id}' is unavailable. Resolve missing modules before using the station.");
             }
-            sources.Add(id, (asset!, source, geometry));
+            sources.Add(id, (asset, source, geometry));
         }
         return sources;
     }

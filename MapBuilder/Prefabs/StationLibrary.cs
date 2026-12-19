@@ -103,6 +103,7 @@ internal sealed partial class StationLibrary(string directory, string sourceBuil
         {
             foreach (string directory in WorldPacks.ModDirectories(pluginsDirectory))
             {
+                // ModDirectories yields child directories under the plugin root.
                 string source = Path.GetRelativePath(pluginsDirectory, Path.GetDirectoryName(directory)!);
                 if (source == ".") source = "MapBuilder";
                 foreach (string path in WorldPacks.PrefabFiles(Path.Combine(directory, "Prefabs")))

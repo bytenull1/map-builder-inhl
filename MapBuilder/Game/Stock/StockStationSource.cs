@@ -32,8 +32,8 @@ internal sealed class StockStationSource
             _ => null
         };
         if (rockId != null && findAsset(rockId) is { } rock &&
-            StockCatalog.Resolve(station.gameObject.scene, rock) is { } liveRock && liveRock != null &&
-            StockStationDefaults.CopyOf(liveRock) is { } attached && attached != null &&
+            StockCatalog.Resolve(station.gameObject.scene, rock) is Transform liveRock && liveRock != null &&
+            StockStationDefaults.CopyOf(liveRock) is Transform attached && attached != null &&
             attached.parent != null && attached.parent.parent == Content)
             planetoid = attached;
     }
@@ -46,7 +46,7 @@ internal sealed class StockStationSource
         !OriginalStationVisibility.IsVariant(child);
 
     internal static MeshFilter? VisibleMesh(Transform node) =>
-        StockCatalog.SourceMesh(node) is { } mesh && mesh != null && node.GetComponent<MeshRenderer>().enabled ? mesh : null;
+        StockCatalog.SourceMesh(node) is MeshFilter mesh && mesh != null && node.GetComponent<MeshRenderer>().enabled ? mesh : null;
 
     private static bool IsPinFrame(Transform node)
     {

@@ -85,7 +85,8 @@ internal sealed class CabinetDoors : MonoBehaviour
             for (int i = 0; i < count; i++)
             {
                 Collider collider = hits[i];
-                if (collider is not CharacterController && collider.attachedRigidbody is not { isKinematic: false })
+                var body = collider.attachedRigidbody;
+                if (collider is not CharacterController && (body == null || body.isKinematic))
                     continue;
                 if (!reportedObstruction)
                 {

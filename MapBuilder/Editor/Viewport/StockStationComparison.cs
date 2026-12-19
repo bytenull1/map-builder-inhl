@@ -66,7 +66,8 @@ internal sealed class StockStationComparison(Camera camera, Vector3 origin,
         layout.SetLocalPositionAndRotation(stock.Layout.position, stock.Layout.rotation);
         Bounds? bounds = null;
         Copy(stock.Content, layout, isRoot: true);
-        if (stock.Planetoid is { } attached && attached != null && attached.gameObject.activeSelf)
+        var attached = stock.Planetoid;
+        if (attached != null && attached.gameObject.activeSelf)
         {
             Transform group = CopyTransform(attached.parent, layout);
             Copy(attached, group, includeInFrame: false);
@@ -78,7 +79,8 @@ internal sealed class StockStationComparison(Camera camera, Vector3 origin,
             if (!isRoot) target = CopyTransform(node, target);
             if (node.TryGetComponent(out LineRenderer line) && line.enabled)
                 Include(StockGeometry.CopyLine(line, target.gameObject).bounds);
-            if (StockStationSource.VisibleMesh(node) is { } mesh && mesh != null)
+            var mesh = StockStationSource.VisibleMesh(node);
+            if (mesh != null)
             {
                 target.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh.sharedMesh;
                 var copy = target.gameObject.AddComponent<MeshRenderer>();

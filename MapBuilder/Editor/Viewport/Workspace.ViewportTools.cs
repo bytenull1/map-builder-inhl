@@ -95,7 +95,9 @@ internal sealed partial class Workspace
     {
         StockAsset asset = catalog[assetIndex];
         bool dock = asset.Category == StockCategory.Dock;
-        StationModule module = Draft.Place(asset.Id, placement.Pose, projection.KnownGeometry(asset.Id)!.Scale, activeRoom, shared: dock);
+        var geometry = projection.KnownGeometry(asset.Id)
+            ?? throw new InvalidOperationException("Missing placement geometry.");
+        StationModule module = Draft.Place(asset.Id, placement.Pose, geometry.Scale, activeRoom, shared: dock);
         SelectModule(module.Id);
         SynchronizeProjection();
         if (asset.Id == StockCatalog.DoorId)

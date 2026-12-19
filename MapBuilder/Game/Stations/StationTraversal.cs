@@ -94,6 +94,7 @@ internal static class StationTraversal
                 nearest = room;
             }
         }
-        return nearest!;
+        if (nearest == null) throw new InvalidOperationException("No room found for station traversal.");
+        return nearest;
     }
 }

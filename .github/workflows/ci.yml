@@ -21,6 +21,10 @@ jobs:
           global-json-file: global.json
       - name: Verify C# formatting
         run: dotnet format whitespace . --folder --verify-no-changes --exclude decompiled assetripper
+      - name: Test and pack plugin analyzers
+        run: |
+          dotnet test tools/AnalyzerChecks -c Release
+          dotnet pack tools/Custom.Analyzers -c Release
       - name: Build GameCompat
         run: dotnet build tools/GameCompat/GameCompat.csproj -c Release
       - name: Check the BepInEx preloader patcher

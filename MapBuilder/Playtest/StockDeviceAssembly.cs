@@ -76,7 +76,8 @@ internal static class StockDeviceAssembly
 
     internal static void DisableRefiller(GameObject terminal)
     {
-        if (terminal.transform.Find(ScreenPath) is { } screen && screen != null)
+        var screen = terminal.transform.Find(ScreenPath);
+        if (screen != null)
             screen.gameObject.SetActive(false);
         foreach (Interactable control in terminal.GetComponentsInChildren<Interactable>(true))
         {

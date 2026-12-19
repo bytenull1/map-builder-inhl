@@ -38,8 +38,8 @@ internal static class CampaignSaveBindings
     private static IEnumerable<CodeInstruction> RouteSaveWrite(IEnumerable<CodeInstruction> instructions)
     {
         MethodInfo write = SymbolExtensions.GetMethodInfo(() =>
-            JsonConvert.SerializeObject((object)null!, Formatting.None, (JsonSerializerSettings?)null));
-        MethodInfo replacement = SymbolExtensions.GetMethodInfo(() => SerializeStations(null!, Formatting.None, null!));
+            JsonConvert.SerializeObject(new object(), Formatting.None, (JsonSerializerSettings?)null));
+        MethodInfo replacement = ((Delegate)SerializeStations).Method;
         return ReplaceSaveCall(instructions, write, replacement);
     }
 
@@ -47,7 +47,7 @@ internal static class CampaignSaveBindings
     {
         MethodInfo read = SymbolExtensions.GetMethodInfo(() =>
             JsonConvert.DeserializeObject<SaveData>(string.Empty, (JsonSerializerSettings?)null));
-        MethodInfo replacement = SymbolExtensions.GetMethodInfo(() => DeserializeStations(string.Empty, null!));
+        MethodInfo replacement = ((Delegate)DeserializeStations).Method;
         return ReplaceSaveCall(instructions, read, replacement);
     }
 

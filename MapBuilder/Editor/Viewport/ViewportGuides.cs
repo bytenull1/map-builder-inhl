@@ -132,7 +132,7 @@ internal sealed class ViewportGuides(Camera camera, Vector3 origin, DraftScenePr
             Bounds bounds = geometry.Bounds;
             foreach (Collider collider in instance.Colliders)
             {
-                if (collider is not BoxCollider { isTrigger: true } aperture) continue;
+                if (collider is not BoxCollider aperture || aperture == null || !aperture.isTrigger) continue;
                 bounds = new Bounds(aperture.center, aperture.size);
                 break;
             }

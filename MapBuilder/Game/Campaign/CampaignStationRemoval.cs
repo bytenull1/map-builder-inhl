@@ -11,6 +11,7 @@ internal static class CampaignStationRemoval
 {
     internal readonly record struct Entry(uint Id, string Name, bool Pending);
 
+    // Placements filters out records without an object ID or name.
     internal static Entry[] Entries(SaveData save) => Placements(save)
         .Select(record => new Entry(record.ObjectId!.Value, record.Name!, record.PendingRemoval))
         .OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToArray();
@@ -25,7 +26,7 @@ internal static class CampaignStationRemoval
             return;
         }
 
-        string name = record.Name!;
+        string name = record.Name!; // Placements excludes unnamed records.
         var autopilot = game.PlayerShip.Autopilot;
         if (autopilot.Busy || string.Equals(autopilot.DockedStation, name, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Finish flight or docking and undock from this station first.");
@@ -45,7 +46,7 @@ internal static class CampaignStationRemoval
         if (CampaignStationRecords.SavedPlacements(save) is not { } records) return;
         foreach (CampaignPlacementRecord record in Placements(save).Where(candidate => candidate.PendingRemoval).ToArray())
         {
-            string name = record.Name!;
+            string name = record.Name!; // Placements excludes unnamed records.
             record.PendingRemoval = false;
             string? problem;
             try { problem = RemovalProblem(save, record, name); }

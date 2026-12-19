@@ -15,7 +15,7 @@ internal static class StationControlWiring
                 continue;
 
             if (wire.Action == WiringAction.ToggleLight && modules.TryGetValue(wire.TargetId, out GameObject? fixture) &&
-                fixture != null && fixture.GetComponentInChildren<LightSource>(true) is { } light && light != null)
+                fixture != null && fixture.GetComponentInChildren<LightSource>(true) is LightSource light && light != null)
             {
                 Interactable control = source.GetComponent<Interactable>();
                 control.OnInteracted.AddListener(_ =>
@@ -36,7 +36,7 @@ internal static class StationControlWiring
                     }
                 }
                 else if (wire.Action == WiringAction.OpenDoor && modules.TryGetValue(wire.TargetId, out GameObject? door) &&
-                    door != null && door.GetComponentInChildren<PlayerDetector>(true) is { } proximity && proximity != null)
+                    door != null && door.GetComponentInChildren<PlayerDetector>(true) is PlayerDetector proximity && proximity != null)
                 {
                     if (!gate.TryGetComponent(out DoorOpenRequest request))
                     {

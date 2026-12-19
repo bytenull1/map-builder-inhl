@@ -142,7 +142,7 @@ internal sealed partial class StockGeometry
                 node.name == "Light" && node.parent != null && node.parent.name == "EyeAnchor";
             plantMaterials.TryGetValue(node, out Material[]? mature);
             bool insideSource = node == source || subtree || !original && !asset.NativeOriginal;
-            if (insideSource && StockCatalog.SourceMesh(node) is { } filter && filter != null)
+            if (insideSource && StockCatalog.SourceMesh(node) is MeshFilter filter && filter != null)
             {
                 MeshRenderer renderer = node.GetComponent<MeshRenderer>();
                 if (original || renderer.enabled || mature != null)
@@ -294,7 +294,7 @@ internal sealed partial class StockGeometry
                 {
                     // Reuse the open triangle collision so an interior ray can reach the panel.
                     // An unreadable convex mesh can still need a new hull cook for editor scaling.
-                    if (pickable && collider is MeshCollider { convex: true } shape && !shape.sharedMesh.isReadable)
+                    if (pickable && collider is MeshCollider shape && shape != null && shape.convex && !shape.sharedMesh.isReadable)
                     {
                         Bounds bounds = shape.sharedMesh.bounds;
                         BoxCollider picking = target.AddComponent<BoxCollider>();
@@ -406,7 +406,7 @@ internal sealed partial class StockGeometry
             copy.transform.SetParent(parent, false);
             copy.transform.SetLocalPositionAndRotation(position, source.localRotation);
             copy.transform.localScale = source.localScale;
-            if (StockCatalog.SourceMesh(source) is { } filter && filter != null)
+            if (StockCatalog.SourceMesh(source) is MeshFilter filter && filter != null)
             {
                 copy.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
                 copy.AddComponent<MeshRenderer>().sharedMaterials = source.GetComponent<MeshRenderer>().sharedMaterials;

@@ -97,7 +97,7 @@ internal static class StationFile
             Guid? roomId = module["roomId"]?.Type == JTokenType.Null ? null : Id(module, "roomId");
             Require(roomId is not { } owner || rooms.ContainsKey(owner), $"Module {id} refers to an unknown room.");
             Require(module["shared"]?.Type == JTokenType.Boolean, $"Module {id} needs a shared flag.");
-            bool shared = (bool)module["shared"]!;
+            bool shared = (bool)module["shared"]!; // Require checked the token type above.
             Require(!shared || !roomId.HasValue, $"Shared module {id} cannot belong to a room.");
             Guid? controlsRoomId = module["controlsRoomId"] is null or { Type: JTokenType.Null } ? null : Id(module, "controlsRoomId");
             Require(controlsRoomId is not { } controlledRoom || rooms.ContainsKey(controlledRoom),
@@ -270,7 +270,7 @@ internal static class StationFile
     /// </summary>
     internal static void WriteAtomic(string path, bool replace, Action<FileStream> write)
     {
-        string directory = Path.GetDirectoryName(path)!;
+        string directory = Path.GetDirectoryName(path) ?? throw new ArgumentException("Expected a file path.", nameof(path));
         Directory.CreateDirectory(directory);
         string temporary = Path.Combine(directory, $".{Guid.NewGuid():N}.tmp");
         bool created = false;

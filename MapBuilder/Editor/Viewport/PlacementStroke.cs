@@ -30,7 +30,8 @@ internal sealed class PlacementStroke(DraftSceneProjection projection)
     internal void Stamp(PlacementPose placement, StockAsset asset, Guid? activeRoom)
     {
         if (!strokeCells.Add(BrushCell(placement.Pose.position))) return;
-        StockGeometry stock = projection.KnownGeometry(asset.Id)!;
+        StockGeometry stock = projection.KnownGeometry(asset.Id)
+            ?? throw new InvalidOperationException("Missing placement geometry.");
         var module = new StationModule(Guid.NewGuid(), asset.Id, placement.Pose, stock.Scale, activeRoom, false);
         GameObject visual = projection.CreateVisual(asset.Name, stock, stock.Scale);
         Workspace.ApplyPose(visual.transform, module.Pose);

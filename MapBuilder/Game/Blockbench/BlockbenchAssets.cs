@@ -214,7 +214,7 @@ internal sealed class BlockbenchAssets(string configDirectory, List<StockAsset> 
                     prefix.StartsWith(prior, StringComparison.Ordinal)) ||
                 record["openYaw"]?.Type is not (JTokenType.Float or JTokenType.Integer))
                 throw new InvalidDataException("Cabinet leaves need distinct element-name prefixes and a signed opening angle.");
-            float angle = (float)record["openYaw"]!;
+            float angle = (float)record["openYaw"]!; // The preceding check requires a numeric token.
             if (!(Mathf.Abs(angle) > 0f && Mathf.Abs(angle) <= 180f))
                 throw new InvalidDataException("Cabinet leaves must open by up to 180 degrees.");
             prefixes.Add(prefix);

@@ -14,7 +14,8 @@ internal sealed class DockedHatch : MonoBehaviour
 
     private void Start()
     {
-        if (Leaves is { } gate && gate != null)
+        Gate? gate = Leaves;
+        if (gate != null)
         {
             gate.Data.enabled = false;
             gate.OpenInstantly();
@@ -37,8 +38,8 @@ internal static class StationDoors
             return boardingZone;
         }
 
-        if (source.GetComponentInChildren<EntryDetector>(true) is not { } stockDetector ||
-            stockDetector == null || stockDetector.Door == null || stockDetector.Door.transform.parent != source ||
+        var stockDetector = source.GetComponentInChildren<EntryDetector>(true);
+        if (stockDetector == null || stockDetector.Door == null || stockDetector.Door.transform.parent != source ||
             stockDetector.transform.parent != source || stockDetector.GetComponent<Collider>() is not MeshCollider trigger)
             throw new InvalidDataException("The Shipyard doorway gate and entry detector could not be found.");
 
@@ -88,8 +89,8 @@ internal static class StationDoors
         if (source.TryGetComponent(out Docker docker))
             return CreateBoardingZone<PlayerDetector>(source, frame, docker.Door.transform.localPosition);
 
-        if (source.GetComponentInChildren<EntryDetector>(true) is not { } stock || stock == null ||
-            stock.GetComponent<Collider>() is not MeshCollider trigger)
+        var stock = source.GetComponentInChildren<EntryDetector>(true);
+        if (stock == null || stock.GetComponent<Collider>() is not MeshCollider trigger)
             throw new InvalidDataException("The Shipyard doorway player detector could not be found.");
         return CopyPlayerZone<PlayerDetector>(frame, stock, trigger);
     }
@@ -137,7 +138,8 @@ internal static class StationDoors
         // before activating the copy, so the copy does not register stock navigation nodes.
         foreach (NavNode node in gate.GetComponentsInChildren<NavNode>(true)) Object.DestroyImmediate(node);
         gate.gameObject.SetActive(true);
-        if (gate.transform.Find("PlaceRestrictionArea") is { } restriction && restriction != null)
+        var restriction = gate.transform.Find("PlaceRestrictionArea");
+        if (restriction != null)
             restriction.gameObject.SetActive(false);
         StationComponentBindings.PrepareGate(stock, gate, id);
 
@@ -177,7 +179,8 @@ internal static class StationDoors
         {
             if (module.AssetId != StockCatalog.KeypadId ||
                 !modules.TryGetValue(module.Id, out GameObject? instance) || instance == null) continue;
-            if (instance.GetComponentInChildren<PinCodeTemp>(true) is not { } keypad || keypad == null) continue;
+            var keypad = instance.GetComponentInChildren<PinCodeTemp>(true);
+            if (keypad == null) continue;
 
             string expected = string.IsNullOrWhiteSpace(module.PinCode) ? StockCatalog.DefaultPinCode : module.PinCode;
             Gate? gate = module.ControlsDoorId is { } doorId && gates.TryGetValue(doorId, out var target)

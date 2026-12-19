@@ -309,7 +309,7 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
         {
             Vector3 middle = module.Pose.position + module.Pose.up * 0.3f;
             if (module.AssetId == StockCatalog.BoardingHatchId &&
-                projection.KnownGeometry(module.AssetId)?.GateSource is { } hatch && hatch != null)
+                projection.KnownGeometry(module.AssetId)?.GateSource is Gate hatch && hatch != null)
                 middle += module.Pose.rotation * hatch.transform.localPosition;
             Guid? back = context.RoomAt(middle - module.Pose.forward * 0.4f);
             Guid? front = context.RoomAt(middle + module.Pose.forward * 0.4f);

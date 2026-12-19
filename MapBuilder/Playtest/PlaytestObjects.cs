@@ -31,7 +31,8 @@ internal sealed class PlaytestObjects
         foreach (Room room in layout.Rooms.Values) RegisterRoom(room);
         if (layout.SpaceRoom != null) RegisterRoom(layout.SpaceRoom);
         if (layout.ApproachRoom != null) RegisterRoom(layout.ApproachRoom);
-        if (layout.ExteriorItems is { } exterior && exterior != null)
+        var exterior = layout.ExteriorItems;
+        if (exterior != null)
         {
             StationComponentBindings.RegisterTransient(exterior);
             registered.Add(exterior.EditorID, exterior.gameObject);

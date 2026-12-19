@@ -146,8 +146,9 @@ internal static class ShipyardBindings
 
     private sealed class PaintTerminal : MonoBehaviour
     {
-        private SkinChanger terminal = null!;
+        private SkinChanger terminal = null!; // Initialize binds the terminal before Start.
         private Docker? dock;
+        // Start creates the local material and saves the original for teardown.
         private Material shared = null!;
         private Material local = null!;
         private bool playtest;

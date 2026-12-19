@@ -13,6 +13,7 @@ internal sealed class WorkspaceStyles : IDisposable
     private static readonly GUIContent CollapseGroup = new("", "Collapse group");
     private Texture2D? closedArrow;
     private Texture2D? openArrow;
+    // Prepare creates the entire style set before the first draw.
     internal GUISkin EditorSkin { get; private set; } = null!;
     internal GUIStyle ButtonStyle { get; private set; } = null!;
     internal GUIStyle ActiveButtonStyle { get; private set; } = null!;

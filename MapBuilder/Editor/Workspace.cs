@@ -47,7 +47,7 @@ internal sealed partial class Workspace : IDisposable
     private readonly WorkspaceGrid workspaceGrid = new();
     private readonly ViewportBackgroundRenderer viewportBackground;
     private readonly ViewportNavigation navigation = new();
-    private readonly SpawnMarker spawnMarker = null!;
+    private readonly SpawnMarker spawnMarker;
 
     internal Scene GameScene { get; }
     internal Camera Camera { get; }
