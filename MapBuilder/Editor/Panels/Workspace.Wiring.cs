@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MapBuilder;
@@ -10,20 +11,44 @@ internal sealed partial class Workspace
     private (Guid Source, WiringAction Action)? wiringPick;
     private bool showWiring;
 
+    private readonly List<(GUIContent Content, Action Edit, WiringAction? Choices)> wiringButtons = new();
+    private (Guid Module, int Version, (Guid, WiringAction)? Pick)? wiringState;
+
     private void DrawWiringInspector(StationModule module)
+    {
+        var state = (module.Id, Draft.Version, wiringPick);
+        if (wiringState != state)
+        {
+            wiringButtons.Clear();
+            BuildWiringButtons(module);
+            wiringState = state;
+        }
+        if (wiringButtons.Count == 0) return;
+        gui.Heading("Wiring");
+        foreach (var (content, edit, choices) in wiringButtons)
+        {
+            if (choices.HasValue)
+                GUILayout.Label("Click an outlined target in the viewport or choose it below.", styles.WrappedLabelStyle);
+            gui.StyledButton(content, edit, styles.ButtonStyle, true);
+            if (choices.HasValue) DrawWiringChoices(choices.Value);
+        }
+    }
+
+    private void AddWiringButton(string label, Action edit, WiringAction? choices = null) =>
+        wiringButtons.Add((new GUIContent(label), edit, choices));
+
+    private void BuildWiringButtons(StationModule module)
     {
         bool source = false;
         foreach (WiringAction action in AvailableWiringActions)
             source |= StationWiring.CanUse(module.AssetId, action);
 
-        bool heading = source;
         if (source)
         {
-            gui.Heading("Wiring");
             if (module.Wire is { } wire && Draft.Modules.TryGetValue(wire.TargetId, out StationModule? target))
             {
-                DrawWiringEndpoint(StationWiring.Label(wire.Action), target);
-                gui.Button("Clear connection", () =>
+                AddWiringEndpoint(StationWiring.Label(wire.Action), target);
+                AddWiringButton("Clear connection", () =>
                 {
                     CancelWiring();
                     Draft.SetWire(module.Id, null);
@@ -32,16 +57,14 @@ internal sealed partial class Workspace
 
             if (wiringPick is { } pick && pick.Source == module.Id)
             {
-                GUILayout.Label("Click an outlined target in the viewport or choose it below.", styles.WrappedLabelStyle);
-                gui.Button("Cancel target picking", () => CancelWiring());
-                DrawWiringChoices(pick.Action);
+                AddWiringButton("Cancel target picking", () => CancelWiring(), pick.Action);
             }
             else
             {
                 foreach (WiringAction action in AvailableWiringActions)
                 {
                     if (!StationWiring.CanUse(module.AssetId, action)) continue;
-                    gui.Button($"{StationWiring.Label(action)} · Pick target", () =>
+                    AddWiringButton($"{StationWiring.Label(action)} · Pick target", () =>
                     {
                         SetTool(WorkspaceTool.Select);
                         wiringPick = (module.Id, action);
@@ -56,21 +79,16 @@ internal sealed partial class Workspace
             string? name = other.Wire is { } link && link.TargetId == module.Id ? StationWiring.Label(link.Action) :
                 other.ControlsDoorId == module.Id ? "Keypad unlock" : null;
             if (name == null) continue;
-            if (!heading)
-            {
-                gui.Heading("Wiring");
-                heading = true;
-            }
-            DrawWiringEndpoint(name, other);
+            AddWiringEndpoint(name, other);
         }
     }
 
-    private void DrawWiringEndpoint(string action, StationModule endpoint)
+    private void AddWiringEndpoint(string action, StationModule endpoint)
     {
         string name = projection.ModuleName(endpoint);
         if (endpoint.RoomId is { } room && Draft.Rooms.TryGetValue(room, out StationRoom? owner))
             name += $" ({owner.Name})";
-        gui.Button($"{action} · {name}", () =>
+        AddWiringButton($"{action} · {name}", () =>
         {
             SetTool(WorkspaceTool.Select);
             if (!InRoomView(Draft, endpoint)) SetIsolatedRoom(null);

@@ -162,14 +162,7 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
             beforeScale[0] = scaleVector[0];
             beforeScale[1] = scaleVector[1];
             beforeScale[2] = scaleVector[2];
-            GUILayout.BeginHorizontal();
-            const string axes = "XYZ";
-            for (int axis = 0; axis < 3; axis++)
-            {
-                GUILayout.Label(axes[axis].ToString(), GUILayout.Width(11f));
-                scaleVector[axis] = context.Gui.TextField("Scale" + axes[axis], scaleVector[axis], GUILayout.MinWidth(28f));
-            }
-            GUILayout.EndHorizontal();
+            DrawAxes(context.Gui.TextField, "Scale", scaleVector);
             if (uniformScale)
             {
                 int changedAxis = -1;
@@ -386,14 +379,16 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
     private static string RoomName(StationDraft draft, Guid? id, string fallback) => id is { } value && draft.Rooms.TryGetValue(value, out StationRoom? room)
         ? room.Name : fallback;
 
+    private static readonly GUILayoutOption[] ChoiceWidth = [GUILayout.Width(23f)];
+
     private static void Choice(WorkspacePanelControls gui, string label, string text, Action<int> step)
     {
         GUILayout.Label(label);
         GUILayout.BeginHorizontal();
-        gui.Button("<", () => step(-1), true, GUILayout.Width(23f));
+        gui.Button("<", () => step(-1), true, ChoiceWidth);
         GUILayout.Label(text);
         GUILayout.FlexibleSpace();
-        gui.Button(">", () => step(1), true, GUILayout.Width(23f));
+        gui.Button(">", () => step(1), true, ChoiceWidth);
         GUILayout.EndHorizontal();
     }
 

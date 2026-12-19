@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -10,6 +11,22 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
     WorkspaceToolbar.LibraryActions libraryActions, WorkspaceToolbar.EditActions editActions,
     WorkspaceToolbar.ViewActions viewActions)
 {
+    private static readonly GUILayoutOption[] NaturalWidth = [GUILayout.ExpandWidth(false)];
+    private static readonly GUILayoutOption[] StepWidth = [GUILayout.Width(24f)];
+    private readonly Dictionary<(string Label, string Tooltip), GUIContent> buttonContents = new();
+
+    // Only fixed toolbar choices belong here. Draft names change as the user types.
+    private GUIContent ButtonContent(string label, string tooltip = "")
+    {
+        var key = (label, tooltip);
+        if (!buttonContents.TryGetValue(key, out var content))
+        {
+            content = new GUIContent(label, tooltip);
+            buttonContents.Add(key, content);
+        }
+        return content;
+    }
+
     internal readonly record struct LibraryActions(Action Compare, Action Save, Action CapturePhoto,
         Action? PlaceInCampaign, Action? ManageCampaign, Action Playtest);
 
@@ -66,18 +83,18 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
         gui.Button("New", prefabPanel.NewDraft);
         gui.Button("Open", prefabPanel.OpenLibrary);
         gui.Button("Samples", prefabPanel.OpenSamples);
-        gui.StyledButton(new GUIContent("Compare", "Place a stock station or library prefab beside the draft."),
+        gui.StyledButton(ButtonContent("Compare", "Place a stock station or library prefab beside the draft."),
             libraryActions.Compare, styles.ButtonStyle, true);
-        gui.StyledButton(new GUIContent("Save", "Overwrite the current library file, or open Save As if unsaved."), libraryActions.Save, styles.ButtonStyle, true);
-        gui.StyledButton(new GUIContent("Save As", "Save a new copy under another name in the library."),
+        gui.StyledButton(ButtonContent("Save", "Overwrite the current library file, or open Save As if unsaved."), libraryActions.Save, styles.ButtonStyle, true);
+        gui.StyledButton(ButtonContent("Save As", "Save a new copy under another name in the library."),
             prefabPanel.ShowSaveAs, styles.ButtonStyle, true);
         bool compact = Screen.width < 1000;
-        gui.StyledButton(new GUIContent(compact ? "Import" : "Import Prefab", "Add a standalone .station.json to your library."),
+        gui.StyledButton(ButtonContent(compact ? "Import" : "Import Prefab", "Add a standalone .station.json to your library."),
             prefabPanel.ShowImportPrefab, styles.ButtonStyle, true);
-        gui.StyledButton(new GUIContent(compact ? "Export" : "Export Prefab", "Share the current draft as a standalone .station.json."),
+        gui.StyledButton(ButtonContent(compact ? "Export" : "Export Prefab", "Share the current draft as a standalone .station.json."),
             prefabPanel.ShowExportPrefab, styles.ButtonStyle, true);
         gui.Button(compact ? "ZIP" : "Package Prefab", prefabPanel.ShowPackage);
-        gui.StyledButton(new GUIContent("Photo", "Capture a clean 1280×720 photo of the current view into the station's Photos folder."),
+        gui.StyledButton(ButtonContent("Photo", "Capture a clean 1280×720 photo of the current view into the station's Photos folder."),
             libraryActions.CapturePhoto, styles.ButtonStyle, true);
         GUILayout.Space(6f);
         string draftLabel = state.Draft.Name + (state.IsDirty ? "  *" : "");
@@ -87,7 +104,7 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
         if (libraryActions.PlaceInCampaign is { } place) gui.Button("Place in campaign", place);
         if (libraryActions.ManageCampaign is { } manage) gui.Button("Campaign stations", manage);
         gui.Button("Help", () => prefabPanel.Show(PrefabLibraryPanel.Dialog.Help));
-        gui.StyledButton(new GUIContent("Playtest", "Walk the draft from the entry marker."), libraryActions.Playtest,
+        gui.StyledButton(ButtonContent("Playtest", "Walk the draft from the entry marker."), libraryActions.Playtest,
             styles.PlayButtonStyle, state.CanPlaytest);
         GUILayout.EndHorizontal();
     }
@@ -103,17 +120,17 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
         ToolButton(state.Tool, WorkspaceTool.Room, Icon.Room, "Room", "B");
         ToolButton(state.Tool, WorkspaceTool.Entry, Icon.Entry, "Entry", "P");
         GUILayout.Space(8f);
-        gui.StyledButton(new GUIContent("Undo", "Ctrl+Z"), editActions.Undo, styles.ButtonStyle, state.Draft.CanUndo,
-            GUILayout.ExpandWidth(false));
-        gui.StyledButton(new GUIContent("Redo", "Ctrl+Y or Ctrl+Shift+Z"), editActions.Redo,
-            styles.ButtonStyle, state.Draft.CanRedo, GUILayout.ExpandWidth(false));
-        gui.Button("Duplicate", editActions.Duplicate, state.HasModule, GUILayout.ExpandWidth(false));
-        gui.Button("Delete", editActions.Delete, state.HasSelection, GUILayout.ExpandWidth(false));
-        gui.StyledButton(new GUIContent("Focus", "F · Frame the selection or the whole station."), editActions.Focus,
-            styles.ButtonStyle, true, GUILayout.ExpandWidth(false));
+        gui.StyledButton(ButtonContent("Undo", "Ctrl+Z"), editActions.Undo, styles.ButtonStyle, state.Draft.CanUndo,
+            NaturalWidth);
+        gui.StyledButton(ButtonContent("Redo", "Ctrl+Y or Ctrl+Shift+Z"), editActions.Redo,
+            styles.ButtonStyle, state.Draft.CanRedo, NaturalWidth);
+        gui.Button("Duplicate", editActions.Duplicate, state.HasModule, NaturalWidth);
+        gui.Button("Delete", editActions.Delete, state.HasSelection, NaturalWidth);
+        gui.StyledButton(ButtonContent("Focus", "F · Frame the selection or the whole station."), editActions.Focus,
+            styles.ButtonStyle, true, NaturalWidth);
 
         AlignViewControls(WrapShading);
-        GUILayout.Label("Shading", styles.ButtonLabelStyle, GUILayout.ExpandWidth(false));
+        GUILayout.Label("Shading", styles.ButtonLabelStyle, NaturalWidth);
         foreach ((string label, ViewportViewMode mode) in ViewModes)
             ViewButton(label, "Station shading", view.Mode == mode, () => viewActions.SetMode(mode));
         GUILayout.Space(16f);
@@ -125,23 +142,23 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
     private void DrawSettingsRow(StationGrid grid, WorkspaceTool tool, ViewState view)
     {
         GUILayout.BeginHorizontal();
-        GUILayout.Label("Snap", styles.ButtonLabelStyle, GUILayout.ExpandWidth(false));
+        GUILayout.Label("Snap", styles.ButtonLabelStyle, NaturalWidth);
         foreach (var (mode, icon, label, help) in SnapModes)
             IconButton(icon, label, help, grid.Mode == mode, () => editActions.SetSnap(mode));
         GUILayout.Space(8f);
-        GUILayout.Label("Angle", styles.ButtonLabelStyle, GUILayout.ExpandWidth(false));
-        gui.StyledButton(new GUIContent("15°", "G · Toggle 15° and 90°"), () => editActions.SetAngle(15f),
-            grid.AngleStep == 15f ? styles.ActiveButtonStyle : styles.ButtonStyle, true, GUILayout.ExpandWidth(false));
-        gui.StyledButton(new GUIContent("90°", "G · Toggle 15° and 90°"), () => editActions.SetAngle(90f),
-            grid.AngleStep == 90f ? styles.ActiveButtonStyle : styles.ButtonStyle, true, GUILayout.ExpandWidth(false));
-        gui.StyledButton(new GUIContent("−", "Rotate preview counterclockwise · Shift+R"),
-            () => editActions.RotatePlacement(-1), styles.ButtonStyle, tool == WorkspaceTool.Place, GUILayout.Width(24f));
-        gui.StyledButton(new GUIContent("+", "Rotate preview clockwise · R"),
-            () => editActions.RotatePlacement(1), styles.ButtonStyle, tool == WorkspaceTool.Place, GUILayout.Width(24f));
+        GUILayout.Label("Angle", styles.ButtonLabelStyle, NaturalWidth);
+        gui.StyledButton(ButtonContent("15°", "G · Toggle 15° and 90°"), () => editActions.SetAngle(15f),
+            grid.AngleStep == 15f ? styles.ActiveButtonStyle : styles.ButtonStyle, true, NaturalWidth);
+        gui.StyledButton(ButtonContent("90°", "G · Toggle 15° and 90°"), () => editActions.SetAngle(90f),
+            grid.AngleStep == 90f ? styles.ActiveButtonStyle : styles.ButtonStyle, true, NaturalWidth);
+        gui.StyledButton(ButtonContent("−", "Rotate preview counterclockwise · Shift+R"),
+            () => editActions.RotatePlacement(-1), styles.ButtonStyle, tool == WorkspaceTool.Place, StepWidth);
+        gui.StyledButton(ButtonContent("+", "Rotate preview clockwise · R"),
+            () => editActions.RotatePlacement(1), styles.ButtonStyle, tool == WorkspaceTool.Place, StepWidth);
         GUILayout.Space(8f);
         DrawElevation(grid.Elevation);
         AlignViewControls(WrapBackground);
-        GUILayout.Label("Background", styles.ButtonLabelStyle, GUILayout.ExpandWidth(false));
+        GUILayout.Label("Background", styles.ButtonLabelStyle, NaturalWidth);
         for (int index = 0; index < ViewportBackgroundRenderer.Names.Length; index++)
         {
             var background = (ViewportBackground)index;
@@ -150,7 +167,7 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
         }
 
         GUILayout.Space(16f);
-        GUILayout.Label("Show", styles.ButtonLabelStyle, GUILayout.ExpandWidth(false));
+        GUILayout.Label("Show", styles.ButtonLabelStyle, NaturalWidth);
         ViewButton("Guides", "Show room bounds, doorway links, and the spawn marker.", view.ShowGuides, viewActions.ToggleGuides);
         ViewButton("Show wiring", "Trace all named module connections in the viewport.", view.ShowWiring, viewActions.ToggleWiring);
         ViewButton("Roofs", "Show roofs and attached fixtures.", view.ShowRoofs, viewActions.ToggleRoofs);
@@ -174,12 +191,12 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
     }
 
     private void ViewButton(string label, string tooltip, bool active, Action action, bool enabled = true) =>
-        gui.StyledButton(new GUIContent(label, tooltip), action, active ? styles.ActiveButtonStyle : styles.ButtonStyle,
-            enabled, GUILayout.ExpandWidth(false));
+        gui.StyledButton(ButtonContent(label, tooltip), action, active ? styles.ActiveButtonStyle : styles.ButtonStyle,
+            enabled, NaturalWidth);
 
     private void DrawElevation(float elevation)
     {
-        GUILayout.Label("Floor Y", styles.ButtonLabelStyle, GUILayout.ExpandWidth(false));
+        GUILayout.Label("Floor Y", styles.ButtonLabelStyle, NaturalWidth);
         if (shownElevation != elevation)
         {
             shownElevation = elevation;
@@ -190,11 +207,11 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
         {
             if (TryNumber(elevationText, out float y)) editActions.SetElevation(y);
             else editActions.SetStatus("Enter a finite elevation.");
-        }, true, GUILayout.ExpandWidth(false));
-        gui.StyledButton(new GUIContent("−", "Numpad − · Lower Floor Y one slab"),
-            () => editActions.ChangeElevation(-StockCatalog.SlabHeight), styles.ButtonStyle, true, GUILayout.Width(24f));
-        gui.StyledButton(new GUIContent("+", "Numpad + · Raise Floor Y one slab"),
-            () => editActions.ChangeElevation(StockCatalog.SlabHeight), styles.ButtonStyle, true, GUILayout.Width(24f));
+        }, true, NaturalWidth);
+        gui.StyledButton(ButtonContent("−", "Numpad − · Lower Floor Y one slab"),
+            () => editActions.ChangeElevation(-StockCatalog.SlabHeight), styles.ButtonStyle, true, StepWidth);
+        gui.StyledButton(ButtonContent("+", "Numpad + · Raise Floor Y one slab"),
+            () => editActions.ChangeElevation(StockCatalog.SlabHeight), styles.ButtonStyle, true, StepWidth);
     }
 
     private void ToolButton(WorkspaceTool current, WorkspaceTool option, Icon icon, string label, string key) =>
@@ -203,9 +220,9 @@ internal sealed class WorkspaceToolbar(WorkspaceGui gui, WorkspaceStyles styles,
     private void IconButton(Icon icon, string label, string tooltip, bool active, Action edit)
     {
         var style = active ? styles.ActiveButtonStyle : styles.ButtonStyle;
-        Rect rect = GUILayoutUtility.GetRect(style.CalcSize(new GUIContent(label)).x + 20f, style.fixedHeight, style,
-            GUILayout.ExpandWidth(false));
-        if (GUI.Button(rect, new GUIContent("", tooltip), style))
+        Rect rect = GUILayoutUtility.GetRect(style.CalcSize(ButtonContent(label)).x + 20f, style.fixedHeight, style,
+            NaturalWidth);
+        if (GUI.Button(rect, ButtonContent("", tooltip), style))
         {
             gui.QueueButton(edit);
         }

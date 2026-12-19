@@ -46,10 +46,19 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
     internal int[] MatchingAssets => matchingAssets;
 
     internal readonly record struct Controls(Action<string> Heading, DrawPanelTextField TextField,
-        Action<GUIContent, Action, GUIStyle, bool> StyledButton, Action<int> Select, Action? Import);
+        Action<GUIContent, Action, GUIStyle, bool> StyledButton, Action<int> Select, Action? Import, Action<Action> QueueButton);
 
     internal readonly record struct Styles(GUIStyle Footer, GUIStyle ButtonLabel, GUIStyle Button,
         GUIStyle ActiveButton, GUIStyle Label, GUIStyle Function, GUIStyle Card, GUIStyle ActiveCard);
+
+    private (Filter Filter, GUIContent Content, Action Select)[]? filterButtons;
+
+    private (Filter, GUIContent, Action) CreateFilterButton(Filter filter, string label) =>
+        (filter, new GUIContent(label), () =>
+        {
+            catalogFilter = filter;
+            ResetCatalogMatches();
+        });
 
     internal void Draw(float width, float height, int selectedIndex, Controls gui, Styles styles)
     {
@@ -87,29 +96,24 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
                 import, styles.Button, true);
         GUILayout.EndHorizontal();
 
-        GUILayout.BeginHorizontal();
+        // Reserve one layout entry per row. Button hit testing still runs on every GUI event.
+        float rowWidth = gridWidth - styles.Button.margin.horizontal;
+        Rect row = GUILayoutUtility.GetRect(rowWidth, styles.Button.fixedHeight, styles.Button);
         float available = gridWidth;
-        foreach (var (filter, title, _) in Filters)
+        filterButtons ??= Filters.Select(item => CreateFilterButton(item.Filter, item.Label)).ToArray();
+        foreach (var (filter, content, select) in filterButtons)
         {
-            var content = new GUIContent(title);
             GUIStyle style = catalogFilter == filter ? styles.ActiveButton : styles.Button;
             float buttonWidth = style.CalcSize(content).x + style.margin.horizontal;
             if (buttonWidth > available && available < gridWidth)
             {
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
-                GUILayout.BeginHorizontal();
+                row = GUILayoutUtility.GetRect(rowWidth, style.fixedHeight, style);
                 available = gridWidth;
             }
+            var rect = new Rect(row.x + gridWidth - available, row.y, buttonWidth - style.margin.horizontal, row.height);
+            if (GUI.Button(rect, content, style)) gui.QueueButton(select);
             available -= buttonWidth;
-            gui.StyledButton(content, () =>
-            {
-                catalogFilter = filter;
-                ResetCatalogMatches();
-            }, style, true);
         }
-        GUILayout.FlexibleSpace();
-        GUILayout.EndHorizontal();
         DrawAssetGrid(gridWidth, height, selectedIndex, gui, styles);
         GUILayout.EndVertical();
 

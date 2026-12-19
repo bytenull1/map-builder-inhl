@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -5,15 +6,29 @@ namespace MapBuilder;
 
 internal static class EditorFields
 {
+    private static readonly string[] Axes = ["X", "Y", "Z"];
+    private static readonly GUILayoutOption[] AxisWidth = [GUILayout.Width(11f)];
+    private static readonly GUILayoutOption[] FieldWidth = [GUILayout.MinWidth(28f)];
+    private static readonly Dictionary<string, string[]> VectorNames = new();
+
     internal static void DrawVector(DrawPanelTextField textField, string label, string[] fields)
     {
         GUILayout.Label(label);
+        DrawAxes(textField, label, fields);
+    }
+
+    internal static void DrawAxes(DrawPanelTextField textField, string label, string[] fields)
+    {
+        if (!VectorNames.TryGetValue(label, out var names))
+        {
+            names = [label + "X", label + "Y", label + "Z"];
+            VectorNames.Add(label, names);
+        }
         GUILayout.BeginHorizontal();
-        const string axes = "XYZ";
         for (int axis = 0; axis < 3; axis++)
         {
-            GUILayout.Label(axes[axis].ToString(), GUILayout.Width(11f));
-            fields[axis] = textField(label + axes[axis], fields[axis], GUILayout.MinWidth(28f));
+            GUILayout.Label(Axes[axis], AxisWidth);
+            fields[axis] = textField(names[axis], fields[axis], FieldWidth);
         }
         GUILayout.EndHorizontal();
     }

@@ -12,7 +12,7 @@ internal sealed partial class Workspace
     private void DrawCatalog() =>
         assetBrowser.Draw(panelLayout.MainWidth, panelLayout.CatalogHeight, assetIndex,
             new(gui.Heading, gui.TextField, (content, edit, style, enabled) => gui.StyledButton(content, edit, style, enabled),
-                index => gui.Queue(() => ShowAsset(index, recordRecent: true)), blockbenchAssets == null ? null : OpenBlockbenchImport),
+                index => gui.Queue(() => ShowAsset(index, recordRecent: true)), blockbenchAssets == null ? null : OpenBlockbenchImport, gui.QueueButton),
             new(styles.FooterStyle, styles.ButtonLabelStyle, styles.ButtonStyle, styles.ActiveButtonStyle, styles.AssetLabelStyle, styles.AssetFunctionStyle, styles.AssetCardStyle, styles.ActiveAssetCardStyle));
 
     private void OpenBlockbenchImport()
