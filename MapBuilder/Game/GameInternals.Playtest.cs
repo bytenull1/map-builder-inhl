@@ -15,8 +15,6 @@ internal static class PlaytestGameBindings
     internal static StationPlaytest? ActivePlaytest { get; set; }
     internal static Scene FailedPlaytestRestoreScene { get; set; }
 
-    internal static void ResolvePlaytestInternals() => PlaytestMenuBindings.Resolve();
-
     internal static MethodInfo RequiredMethod(Type type, string name, params Type[] arguments) =>
         AccessTools.DeclaredMethod(type, name, arguments) ??
         throw new MissingMethodException($"Map Builder requires {type.Name}.{name}. Check the installed game build.");

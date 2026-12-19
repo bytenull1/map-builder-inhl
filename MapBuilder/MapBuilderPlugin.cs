@@ -71,7 +71,6 @@ public sealed class MapBuilderPlugin : BaseUnityPlugin
             playtestHarmony = new Harmony(Id + ".playtest");
             try
             {
-                PlaytestGameBindings.ResolvePlaytestInternals();
                 PlaytestGameBindings.HookPlaytest(playtestHarmony);
                 canPlaytest = true;
                 Logger.LogInfo("[mod] Applied native player playtest hooks for object lookup, campaign isolation, and interrupted tests.");

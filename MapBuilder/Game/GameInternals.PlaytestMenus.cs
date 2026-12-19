@@ -1,8 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine.Events;
@@ -21,15 +18,6 @@ internal static class PlaytestMenuBindings
         "add_upgrade_points", "set_tick_time"
     };
 
-    private static MethodInfo? prepareEvent;
-    private static MethodInfo? invokeListener;
-
-    internal static void Resolve()
-    {
-        prepareEvent = RequiredMethod(typeof(UnityEventBase), "PrepareInvoke");
-        invokeListener = RequiredMethod(prepareEvent.ReturnType.GetGenericArguments()[0], "Invoke", typeof(object[]));
-    }
-
     internal static void Hook(Harmony harmony)
     {
         harmony.Patch(RequiredMethod(typeof(Menu), nameof(Menu.Open)),
@@ -45,9 +33,8 @@ internal static class PlaytestMenuBindings
         TryPlaytestCleanup(log, $"prepare {name} notification", () =>
         {
             // PrepareInvoke supplies Unity's ordered runtime and persistent calls. Snapshot before invoking listeners.
-            var calls = (IEnumerable)prepareEvent!.Invoke(notification, null); // Verified before Playtest is enabled.
-            foreach (object call in calls.Cast<object>().ToArray())
-                TryPlaytestCleanup(log, $"notify {name} subscriber", () => invokeListener!.Invoke(call, [args]));
+            foreach (var call in notification.PrepareInvoke().ToArray())
+                TryPlaytestCleanup(log, $"notify {name} subscriber", () => call.Invoke(args));
         });
     }
 

@@ -39,26 +39,27 @@ internal static class CampaignSaveBindings
     {
         MethodInfo write = SymbolExtensions.GetMethodInfo(() =>
             JsonConvert.SerializeObject((object)null!, Formatting.None, (JsonSerializerSettings?)null));
-        return ReplaceSaveCall(instructions, write, nameof(SerializeStations));
+        MethodInfo replacement = SymbolExtensions.GetMethodInfo(() => SerializeStations(null!, Formatting.None, null!));
+        return ReplaceSaveCall(instructions, write, replacement);
     }
 
     private static IEnumerable<CodeInstruction> RouteSaveRead(IEnumerable<CodeInstruction> instructions)
     {
         MethodInfo read = SymbolExtensions.GetMethodInfo(() =>
             JsonConvert.DeserializeObject<SaveData>(string.Empty, (JsonSerializerSettings?)null));
-        return ReplaceSaveCall(instructions, read, nameof(DeserializeStations));
+        MethodInfo replacement = SymbolExtensions.GetMethodInfo(() => DeserializeStations(string.Empty, null!));
+        return ReplaceSaveCall(instructions, read, replacement);
     }
 
     private static IEnumerable<CodeInstruction> ReplaceSaveCall(IEnumerable<CodeInstruction> instructions,
-        MethodInfo original, string replacement)
+        MethodInfo original, MethodInfo replacement)
     {
         bool found = false;
-        MethodInfo method = AccessTools.Method(typeof(CampaignSaveBindings), replacement);
         foreach (CodeInstruction instruction in instructions)
         {
             if (instruction.Calls(original))
             {
-                instruction.operand = method;
+                instruction.operand = replacement;
                 found = true;
             }
             yield return instruction;
