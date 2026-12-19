@@ -16,5 +16,4 @@
 | [World Packs and the modding API](modding-api.md) | Distribute folder packs and register stations from C# |
 | [Playtest lifecycle](playtest.md) | Native player, room activation, and campaign restoration |
 
-The repository's [Map Builder skill](../.agents/skills/map-builder/SKILL.md) routes contributors
-to these topics and the [repository rules](../AGENTS.md).
+See the [repository rules](../AGENTS.md) for agent instructions.
