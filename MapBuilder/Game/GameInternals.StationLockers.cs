@@ -1,4 +1,6 @@
-using Newtonsoft.Json.Linq;
+using System;
+using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 namespace MapBuilder;
@@ -19,8 +21,7 @@ internal static class StationLockerBindings
             MeshCollider mesh when mesh.sharedMesh != null => mesh.sharedMesh.bounds,
             _ => null
         };
-        if (!slot.HasValue) return null;
-        Bounds reach = slot.Value;
+        if (slot is not { } reach) return null;
         // Stock suits start slightly outside the holder volume. Their mesh enters its trigger
         // when the room loads. Match the nearest authored suit to the hanger centre.
         reach.Expand(0.35f);
@@ -39,26 +40,26 @@ internal static class StationLockerBindings
     }
 
     internal static void PrepareLockerSuit(GameObject locker, StationModule record, Room? room,
-        JObject? campaignContents)
+        Dictionary<Guid, uint>? campaignContents)
     {
         string resource = record.Suit == LockerSuit.Pilot ? "Pilot_Suit" : "Space_Suit";
         GameObject prefab = Resources.Load<GameObject>("Prefabs/Items/" + resource);
         EquipmentHolder holder = locker.GetComponentInChildren<EquipmentHolder>(true);
         if (prefab == null || !prefab.TryGetComponent<Suit>(out _) || holder == null)
-            throw new System.IO.InvalidDataException($"Locker {record.Id} cannot load its equipment holder or '{resource}'.");
+            throw new InvalidDataException($"Locker {record.Id} cannot load its equipment holder or '{resource}'.");
         ItemDetector detector = holder.itemDetector;
 
         if (campaignContents != null)
         {
             if (room == null)
-                throw new System.IO.InvalidDataException($"Assign stocked locker {record.Id} to a room before campaign placement.");
-            string slot = record.Id.ToString("D");
+                throw new InvalidDataException($"Assign stocked locker {record.Id} to a room before campaign placement.");
+            Guid slot = record.Id;
             locker.AddComponent<LockerStarterSuit>().Initialize(() =>
             {
                 if (holder.Item != null) return;
                 Bounds slotBounds = detector.GetComponent<Collider>().bounds;
                 Suit? stored;
-                if (campaignContents.Value<uint?>(slot) is { } itemId)
+                if (campaignContents.TryGetValue(slot, out uint itemId))
                 {
                     GameObject existing = GameManager.Instance.FindObjectByID(itemId);
                     if (existing == null || !existing.activeInHierarchy || !existing.TryGetComponent(out Suit restored) ||
@@ -68,7 +69,7 @@ internal static class StationLockerBindings
                 }
                 else
                 {
-                    stored = Object.Instantiate(prefab, slotBounds.center, locker.transform.rotation, room.ContentParent)
+                    stored = UnityEngine.Object.Instantiate(prefab, slotBounds.center, locker.transform.rotation, room.ContentParent)
                         .GetComponent<Suit>();
                     campaignContents[slot] = stored.ID;
                 }
@@ -77,7 +78,7 @@ internal static class StationLockerBindings
             return;
         }
 
-        GameObject item = Object.Instantiate(prefab, locker.transform, false);
+        GameObject item = UnityEngine.Object.Instantiate(prefab, locker.transform, false);
         item.name = prefab.name;
         StationPropBindings.PrepareStationProp(item, room, prefab.transform);
         locker.AddComponent<LockerStarterSuit>().Initialize(() => detector.OnItemDetected.Invoke(item.GetComponent<Suit>()));
@@ -85,10 +86,10 @@ internal static class StationLockerBindings
 
     private sealed class LockerStarterSuit : MonoBehaviour
     {
-        private System.Action? stock;
+        private Action? stock;
         private bool waitForCampaign;
 
-        internal void Initialize(System.Action fill, bool waitForCampaign = false) =>
+        internal void Initialize(Action fill, bool waitForCampaign = false) =>
             (stock, this.waitForCampaign) = (fill, waitForCampaign);
 
         private void Update()

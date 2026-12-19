@@ -528,7 +528,7 @@ internal sealed class EquipmentPreview : MonoBehaviour
             tabs[i] = Find(screen, $"Top/Tab{i + 1}/Selection").gameObject;
             options[i] = Find(footer, $"Option{i + 1}/Selection").gameObject;
         }
-        string[] positions = { "Image", "Image (1)", "Image (2)", "Image (3)" };
+        string[] positions = ["Image", "Image (1)", "Image (2)", "Image (3)"];
         var labels = new TMP_Text[positions.Length];
         for (int i = 0; i < labels.Length; i++)
             labels[i] = LocalLabel(panel, $"Middle/{positions[i]}/Name");

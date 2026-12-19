@@ -79,9 +79,9 @@ internal static class PlayerModelBindings
             {
                 UnityEngine.Object.DestroyImmediate(component);
             }
-            else if (component is Camera || typeName == "AudioListener")
+            else if ((component is Camera || typeName == "AudioListener") && component is Behaviour behaviour)
             {
-                ((Behaviour)component).enabled = false;
+                behaviour.enabled = false;
             }
         }
     }

@@ -220,13 +220,13 @@ static bool TypeAccessible(TypeDefinition type, HashSet<string> bases, string ca
     return (type.Attributes & TypeAttributes.VisibilityMask) == TypeAttributes.Public || friend;
 }
 
-static bool MemberAccessible(int visibility, bool derived, bool friend) => visibility switch
+static bool MemberAccessible(int visibility, bool derived, bool friend) => (MethodAttributes)visibility switch
 {
-    6 => true,
-    4 => derived,
-    3 => friend,
-    5 => derived || friend,
-    2 => derived && friend,
+    MethodAttributes.Public => true,
+    MethodAttributes.Family => derived,
+    MethodAttributes.Assembly => friend,
+    MethodAttributes.FamORAssem => derived || friend,
+    MethodAttributes.FamANDAssem => derived && friend,
     _ => false,
 };
 

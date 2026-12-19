@@ -42,7 +42,7 @@ internal sealed record StationPack(string Id, Version Version, Version? MinimumV
 
             string prefab = StationFile.Name(entry, "prefabFile");
             if (!prefab.EndsWith(StationFile.Extension, StringComparison.OrdinalIgnoreCase) ||
-                prefab.IndexOf(':') >= 0 || prefab[0] is '/' or '\\' || Path.IsPathRooted(prefab))
+                prefab.Contains(':') || prefab[0] is '/' or '\\' || Path.IsPathRooted(prefab))
                 throw new InvalidDataException("'prefabFile' needs a relative .station.json path.");
             string airlock = StationFile.Name(entry, "airlock");
             Guid? dock = airlock switch

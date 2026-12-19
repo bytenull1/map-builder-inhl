@@ -189,7 +189,7 @@ internal static class StockCatalog
         // Samples and offline templates use unit scale to request the native prefab's stock scale.
         return asset.Native && moduleScale == Vector3.one;
 
-        static bool IsPositiveFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value) && value > 0f;
+        static bool IsPositiveFinite(float value) => float.IsFinite(value) && value > 0f;
     }
     private static readonly HashSet<string> InteractiveIds = new(StringComparer.Ordinal)
     {
@@ -239,7 +239,7 @@ internal static class StockCatalog
             asset.Id is MiningDrillId or StationWiring.DisplayId or DoorId or DockId or BoardingHatchId or DockedHatchId ||
             asset.Category is StockCategory.Dock or StockCategory.Room ||
             StationWiring.IsStandaloneControl(asset.Id) || HasPlant(asset.Id) || InteractiveIds.Contains(asset.Id) ||
-            asset.Id == "stock.trim.fence-gate" ||
+            asset.Id == FenceGateId ||
             asset.Id.StartsWith("stock.furniture.vending", StringComparison.Ordinal) ||
             (asset.Native && asset.Source.StartsWith("Resources:Prefabs/Items/", StringComparison.OrdinalIgnoreCase)) ||
             (asset.Native && asset.Id.StartsWith("stock.station.", StringComparison.Ordinal));

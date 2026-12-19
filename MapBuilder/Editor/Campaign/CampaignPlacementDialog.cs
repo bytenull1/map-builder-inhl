@@ -155,8 +155,9 @@ internal sealed class CampaignPlacementDialog(GameManager game)
                 if (area.RandomAngle > 0f)
                 {
                     float span = Mathf.Min(Mathf.PI, Mathf.PI * area.RandomAngle);
-                    foreach (float offset in new[] { -area.Radius, 0f, area.Radius })
+                    for (int ring = -1; ring <= 1; ring++)
                     {
+                        float offset = ring * area.Radius;
                         float orbit = Mathf.Max(0f, Mathf.Abs(area.SpawnOrigin.z) + offset);
                         Vector2 last = ToScreen(CampaignFlightMap.SpawnPoint(orbit, -span));
                         for (int index = 1; index <= 144; index++)

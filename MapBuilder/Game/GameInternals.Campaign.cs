@@ -30,13 +30,18 @@ internal static class CampaignGameBindings
         AccessTools.DeclaredMethod(owner, name, arguments) ??
         throw new MissingMethodException($"Campaign placement requires {owner.Name}.{name}.");
 
+    internal static MethodInfo CampaignPropertyGetter(Type owner, string property) =>
+        AccessTools.DeclaredPropertyGetter(owner, property) ??
+        throw new MissingMethodException($"Campaign placement requires {owner.Name}.{property} getter.");
+
     internal static void HookCampaign(Harmony harmony, ManualLogSource log)
     {
         campaignLog = log;
         harmony.Patch(CampaignMethod(typeof(AntiCrasher), nameof(AntiCrasher.OnTriggerEnter), typeof(Collider)),
             prefix: new HarmonyMethod(typeof(CampaignGameBindings), nameof(LogDockObstruction)));
 
-        Prefix(typeof(Docker), "get_DockingOffset", nameof(StationDockingOffset));
+        harmony.Patch(CampaignPropertyGetter(typeof(Docker), nameof(Docker.DockingOffset)),
+            prefix: new HarmonyMethod(typeof(CampaignGameBindings), nameof(StationDockingOffset)));
         Prefix(typeof(SpaceObject), nameof(SpaceObject.CreateData), nameof(CaptureStockSpawn));
         Prefix(typeof(SpaceObject), nameof(SpaceObject.ApplyData), nameof(CaptureStockSpawn));
         Prefix(typeof(PilotDisplay), nameof(PilotDisplay.Scan), nameof(AddStationMapIcons));

@@ -1,19 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Newtonsoft.Json.Linq;
 using Space.Data;
 using UnityEngine;
-
-using static MapBuilder.CampaignStationRecords;
 
 namespace MapBuilder;
 
 /// <summary>Maps authored placements to the native loose item records for one campaign station.</summary>
-internal sealed class CampaignImportedItems(GameManager game, SaveData save, JObject placement, Transform layout,
+internal sealed class CampaignImportedItems(GameManager game, SaveData save, CampaignPlacementRecord placement, Transform layout,
     HashSet<uint> ids)
 {
-    private readonly JObject slots = placement[LooseItemsProperty] is JObject stored ? (JObject)stored.DeepClone() : new();
+    private readonly Dictionary<Guid, uint> slots = new(placement.LooseItems);
     private readonly List<SaveObjectData> created = [];
     private readonly List<Grabbable> instances = [];
     private readonly List<ResourceContainer> canisters = [];
@@ -22,13 +19,12 @@ internal sealed class CampaignImportedItems(GameManager game, SaveData save, JOb
     internal void RestoreExterior()
     {
         // Another item can still use this room even if the model that originally created it is unavailable.
-        if (placement[LooseItemExteriorProperty] != null) ExteriorRoom();
+        if (placement.LooseItemExteriorId.HasValue) ExteriorRoom();
     }
 
     internal bool Prepare(StationModule module, StockAsset asset, ref Room? room, out GrabbableData? data)
     {
-        string slot = module.Id.ToString();
-        if (slots.Value<uint?>(slot) is { } id)
+        if (slots.TryGetValue(module.Id, out uint id))
         {
             if (id < 1000000 || !ids.Add(id) || game.FindObjectByID(id) != null)
                 throw new InvalidDataException($"Imported item {module.Id} conflicts with campaign object ID {id}.");
@@ -49,7 +45,7 @@ internal sealed class CampaignImportedItems(GameManager game, SaveData save, JOb
             bool indoor = room != null;
             data = StationAssembly.InitialItemData(id, room != null ? room : ExteriorRoom(), module, indoor, asset);
             created.Add(data);
-            slots[slot] = id;
+            slots[module.Id] = id;
         }
         if (room == null) room = ExteriorRoom();
         return true;
@@ -58,7 +54,7 @@ internal sealed class CampaignImportedItems(GameManager game, SaveData save, JOb
     private Room ExteriorRoom()
     {
         if (exterior != null) return exterior;
-        uint id = placement.Value<uint?>(LooseItemExteriorProperty) ?? save.NextFreeID;
+        uint id = placement.LooseItemExteriorId ?? save.NextFreeID;
         if (id < 1000000 || !ids.Add(id) || game.FindObjectByID(id) != null || save.GetObjectData(id) != null)
             throw new InvalidDataException($"Exterior item room conflicts with campaign object ID {id}.");
         exterior = StationAssembly.CreateRoom(layout, "Exterior items", default, id, []);
@@ -94,12 +90,17 @@ internal sealed class CampaignImportedItems(GameManager game, SaveData save, JOb
         if (exterior != null)
         {
             StationComponentBindings.RegisterTransient(exterior);
-            placement[LooseItemExteriorProperty] = exterior.EditorID;
+            placement.LooseItemExteriorId = exterior.EditorID;
         }
         foreach (Grabbable item in instances) StationComponentBindings.RegisterTransient(item);
         foreach (ResourceContainer canister in canisters) StationComponentBindings.RegisterTransient(canister);
         foreach (SaveObjectData data in created) save.SaveObjectData(data);
-        if (slots.Count > 0) placement[LooseItemsProperty] = slots;
+        if (slots.Count > 0)
+        {
+            placement.LooseItems.Clear();
+            foreach (KeyValuePair<Guid, uint> slot in slots)
+                placement.LooseItems[slot.Key] = slot.Value;
+        }
         restoredItems?.AddRange(instances);
     }
 }

@@ -209,9 +209,9 @@ internal static class PrefabSummary
         string[] lines = normalized.Split('\n');
         var output = new StringBuilder(normalized.Length + 64);
         bool previousBlank = true;
-        for (int i = 0; i < lines.Length; i++)
+        foreach (string line in lines)
         {
-            string trimmed = lines[i].Trim();
+            string trimmed = line.Trim();
             if (trimmed.Length == 0)
             {
                 if (!previousBlank && output.Length > 0)

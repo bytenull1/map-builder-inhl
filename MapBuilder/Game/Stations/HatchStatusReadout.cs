@@ -24,7 +24,8 @@ internal sealed class HatchStatusReadout : MonoBehaviour
     private Docker? dock;
     private SpaceShip? observedShip;
     private Slider? shipPressure;
-    private int pressurePercent = -2;
+    private bool pressureInitialized;
+    private int? pressurePercent;
 
     internal static void Build(Transform source, GameObject module, bool configured)
     {
@@ -102,12 +103,13 @@ internal sealed class HatchStatusReadout : MonoBehaviour
         }
 
         // Read the same normalized pressure gauge shown inside the docked ship's airlock.
-        int percent = ship != null && shipPressure != null ? Mathf.RoundToInt(shipPressure.value * 100f) : -1;
-        if (percent != pressurePercent)
+        int? percent = ship != null && shipPressure != null ? Mathf.RoundToInt(shipPressure.value * 100f) : null;
+        if (!pressureInitialized || percent != pressurePercent)
         {
+            pressureInitialized = true;
             pressurePercent = percent;
-            pressureGauge.SetValueWithoutNotify(Mathf.Max(0, percent) / 100f);
-            pressureLabel.text = percent < 0 ? "PRESSURE N/A" : $"PRESSURE {percent}%";
+            pressureGauge.SetValueWithoutNotify(percent is { } value ? Mathf.Max(0, value) / 100f : 0f);
+            pressureLabel.text = percent is { } display ? $"PRESSURE {display}%" : "PRESSURE N/A";
         }
 
         ShipMovementManager? movement = ship != null ? ship.ShipMovementManager : null;

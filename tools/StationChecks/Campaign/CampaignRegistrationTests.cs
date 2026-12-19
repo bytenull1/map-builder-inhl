@@ -5,7 +5,6 @@ using System.Linq;
 using BepInEx.Logging;
 using MapBuilder.Api;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Xunit;
 using static MapBuilder.StationTestFiles;
@@ -92,5 +91,13 @@ public sealed class CampaignRegistrationTests
         library.Activate(draft, null, fromRecovery: false, source: registered);
         Assert.True(library.HasSavedPrefab);
         Assert.Equal(draft.Id, library.ReadSaved().Id);
+
+        string originalName = draft.Name;
+        int originalRoomCount = draft.Rooms.Count;
+        draft.Name = "Mutated";
+        draft.AddRoom("Extra", new Bounds(Vector3.zero, Vector3.one));
+        StationDraft reread = registered.Read();
+        Assert.Equal(originalName, reread.Name);
+        Assert.Equal(originalRoomCount, reread.Rooms.Count);
     }
 }

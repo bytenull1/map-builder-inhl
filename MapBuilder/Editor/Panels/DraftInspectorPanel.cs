@@ -300,7 +300,7 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
         projection.PreviewScale(module.Id, scale);
     }
 
-    private static bool PositiveFinite(float value) => value > 0f && !float.IsInfinity(value);
+    private static bool PositiveFinite(float value) => value > 0f && float.IsFinite(value);
 
     private void DrawDoorway(StationModule module, DoorwayLink? link, EditContext context)
     {

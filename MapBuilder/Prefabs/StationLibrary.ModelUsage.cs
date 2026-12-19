@@ -1,8 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace MapBuilder;
 
@@ -65,9 +64,13 @@ internal sealed partial class StationLibrary
                 using var stream = File.OpenText(file);
                 if (stream.BaseStream.Length > PrefabPackages.MaxArchiveBytes)
                     throw new InvalidDataException("File exceeds the scan limit.");
-                foreach (JValue token in StationFile.ReadJson(stream).Descendants().OfType<JValue>())
+                using var json = new JsonTextReader(stream) { DateParseHandling = DateParseHandling.None, MaxDepth = 64 };
+                if (!json.Read() || json.TokenType != JsonToken.StartObject)
+                    throw new InvalidDataException("Expected a JSON object.");
+                while (json.Read())
                 {
-                    if (token.Value is string id) TrackId(id, label);
+                    if (json.TokenType == JsonToken.String && json.Value is string id)
+                        TrackId(id, label);
                 }
             }
             catch (Exception error)

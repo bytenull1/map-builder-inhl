@@ -38,5 +38,5 @@ internal static class EditorFields
 
     internal static bool TryNumber(string text, out float value) =>
         float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) &&
-        !float.IsNaN(value) && !float.IsInfinity(value);
+        float.IsFinite(value);
 }

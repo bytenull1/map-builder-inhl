@@ -95,7 +95,8 @@ internal sealed class PlaytestEquipment
     internal void SpawnPlaytestKit(Scene playtestScene, Room room, Func<uint> nextId)
     {
         EquipmentSystem eq = player.EquipmentSystem;
-        if (SpawnItem<Suit>("Prefabs/Items/Pilot_Suit", playtestScene, room, nextId) is { } testSuit)
+        Suit? testSuit = SpawnItem<Suit>("Prefabs/Items/Pilot_Suit", playtestScene, room, nextId);
+        if (testSuit != null)
         {
             eq.CachedSuitItem = testSuit;
             eq.data.suitID = testSuit.ID;
@@ -113,7 +114,8 @@ internal sealed class PlaytestEquipment
             overlay.HeartbeatAnimator.SetHeartbeat(player.HealthSystem.HeartbeatRate);
             overlay.HeartbeatAnimator.LifeThreatAlertEnabled = false;
         }
-        if (SpawnItem<Belt>("Prefabs/Items/Belt", playtestScene, room, nextId) is { } testBelt)
+        Belt? testBelt = SpawnItem<Belt>("Prefabs/Items/Belt", playtestScene, room, nextId);
+        if (testBelt != null)
         {
             eq.CachedBeltItem = testBelt;
             eq.data.beltID = testBelt.ID;
@@ -146,25 +148,29 @@ internal sealed class PlaytestEquipment
             useGravity = true,
             appliedGravity = true
         };
+        ArrayInventory? registeredArray = null;
+        ListInventory? registeredList = null;
         if (clone.TryGetComponent(out ArrayInventory arrayInv))
         {
             uint invId = nextId();
             arrayInv.id = 0u;
             arrayInv.Data = new ArrayInventoryData(invId, (byte)arrayInv.SlotsCount);
+            registeredArray = arrayInv;
         }
         else if (clone.TryGetComponent(out ListInventory listInv))
         {
             uint invId = nextId();
             listInv.id = 0u;
             listInv.Data = new ListInventoryData(invId);
+            registeredList = listInv;
         }
         clone.transform.SetParent(room.ContentParent, false);
         clone.transform.localPosition = Vector3.up * 0.5f;
         Object.Destroy(holder);
         clone.SetActive(true);
         StationComponentBindings.RegisterTransient(item);
-        if (clone.TryGetComponent(out ArrayInventory activeArrayInv)) StationComponentBindings.RegisterTransient(activeArrayInv);
-        else if (clone.TryGetComponent(out ListInventory activeListInv)) StationComponentBindings.RegisterTransient(activeListInv);
+        if (registeredArray != null) StationComponentBindings.RegisterTransient(registeredArray);
+        else if (registeredList != null) StationComponentBindings.RegisterTransient(registeredList);
         disposableItems.Add(clone);
         return item;
     }

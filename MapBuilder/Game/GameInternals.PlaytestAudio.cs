@@ -16,7 +16,7 @@ internal static class PlaytestAudioBindings
             new HarmonyMethod(typeof(PlaytestAudioBindings), nameof(SetPlaytestSpaceMute)));
 
     internal static void HookAirlock(Harmony harmony) =>
-        harmony.Patch(RequiredMethod(typeof(Airlock), "OnDestroy"),
+        harmony.Patch(RequiredMethod(typeof(Airlock), nameof(Airlock.OnDestroy)),
             prefix: new HarmonyMethod(typeof(PlaytestAudioBindings), nameof(CaptureAirlockMute)),
             finalizer: new HarmonyMethod(typeof(PlaytestAudioBindings), nameof(RestoreAirlockMute)));
 

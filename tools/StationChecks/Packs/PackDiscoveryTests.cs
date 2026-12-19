@@ -4,8 +4,6 @@ using System.IO;
 using System.Linq;
 using BepInEx.Logging;
 using MapBuilder.Api;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Xunit;
 using static MapBuilder.StationTestFiles;

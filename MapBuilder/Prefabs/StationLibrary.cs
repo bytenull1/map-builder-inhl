@@ -110,7 +110,7 @@ internal sealed partial class StationLibrary(string directory, string sourceBuil
             }
         }
         entries.AddRange(MapBuilderApi.RegisteredPrefabs().Select(prefab =>
-            new PrefabEntry($"{prefab.Name} [{prefab.Id} · read-only]", () => StationFile.Read(prefab.Json, catalog))));
+            new PrefabEntry($"{prefab.Name} [{prefab.Id} · read-only]", prefab.Snapshot.Clone)));
         return entries.ToArray();
     }
 
@@ -137,12 +137,12 @@ internal sealed partial class StationLibrary(string directory, string sourceBuil
     internal string PathForName(string name)
     {
         if (name.Length is 0 or > 100 || name.EndsWith(".", StringComparison.Ordinal) ||
-            name.Any(c => c < ' ' || "<>:\"/\\|?*".IndexOf(c) >= 0))
+            name.Any(c => c < ' ' || "<>:\"/\\|?*".Contains(c)))
             throw new InvalidDataException("Enter a station name of up to 100 characters that can be used as a Windows filename.");
         string stem = name.Split('.')[0].TrimEnd().ToUpperInvariant();
         if (stem is "CON" or "PRN" or "AUX" or "NUL" ||
             (stem.Length == 4 && (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)) &&
-                "123456789¹²³".IndexOf(stem[3]) >= 0))
+                "123456789¹²³".Contains(stem[3])))
             throw new InvalidDataException("Choose a name that is not a reserved Windows device name.");
         return Path.Combine(PrefabDirectory, name, name + StationFile.Extension);
     }

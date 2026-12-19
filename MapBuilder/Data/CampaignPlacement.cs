@@ -83,8 +83,11 @@ internal static class CampaignPlacement
     {
         // Keep the sequence stable across processes and runtimes.
         uint hash = unchecked(2166136261u ^ (uint)seed);
-        foreach (char c in (packId + "\0" + stationKey).ToUpperInvariant())
-            hash = unchecked((hash ^ c) * 16777619u);
+        foreach (char c in packId)
+            hash = unchecked((hash ^ char.ToUpperInvariant(c)) * 16777619u);
+        hash = unchecked((hash ^ '\0') * 16777619u);
+        foreach (char c in stationKey)
+            hash = unchecked((hash ^ char.ToUpperInvariant(c)) * 16777619u);
         return hash * (2d * Math.PI / 4294967296d);
     }
 

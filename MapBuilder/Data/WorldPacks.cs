@@ -11,8 +11,21 @@ namespace MapBuilder;
 
 internal readonly record struct PackIdentity(string PackId, string StationKey)
 {
-    internal (string PackId, string StationKey) ComparisonKey => (PackId.ToUpperInvariant(), StationKey.ToUpperInvariant());
+    internal static IEqualityComparer<PackIdentity> IgnoreCaseComparer { get; } = new OrdinalIgnoreCaseEqualityComparer();
+
     public override string ToString() => $"{PackId}/{StationKey}";
+
+    private sealed class OrdinalIgnoreCaseEqualityComparer : IEqualityComparer<PackIdentity>
+    {
+        public bool Equals(PackIdentity x, PackIdentity y) =>
+            string.Equals(x.PackId, y.PackId, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(x.StationKey, y.StationKey, StringComparison.OrdinalIgnoreCase);
+
+        public int GetHashCode(PackIdentity obj) =>
+            HashCode.Combine(
+                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.PackId),
+                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.StationKey));
+    }
 }
 
 internal sealed record WorldPackStation(PackIdentity Identity, string Name, Guid? Airlock, Vector3? Position,
@@ -75,8 +88,7 @@ internal sealed class WorldPacks(string pluginsDirectory, string configDirectory
         if (!enabled()) yield break;
         var disabledIds = new HashSet<string>(disabled().Split(',').Select(id => id.Trim()), StringComparer.OrdinalIgnoreCase);
         var packIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        IEnumerable<string> directories = new[] { globalDirectory }
-            .Concat(ModDirectories(pluginsDirectory).Select(path => Path.Combine(path, "Packs")));
+        IEnumerable<string> directories = [globalDirectory, .. ModDirectories(pluginsDirectory).Select(path => Path.Combine(path, "Packs"))];
         foreach (string directory in directories)
         {
             string[] manifests;
@@ -123,7 +135,7 @@ internal sealed class WorldPacks(string pluginsDirectory, string configDirectory
             }
             Vector3? position = spec.WorldX is { } x ? new Vector3(x, 0f, spec.WorldZ.GetValueOrDefault()) : (Vector3?)null;
             yield return new WorldPackStation(new PackIdentity(spec.PackId, spec.StationKey), spec.Name, spec.Airlock,
-                position, spec.Yaw, spec.Radius, spec.Seed, () => StationFile.Read(prefab.Json, catalog));
+                position, spec.Yaw, spec.Radius, spec.Seed, prefab.Snapshot.Clone);
         }
     }
 

@@ -5,7 +5,7 @@ namespace MapBuilder;
 
 internal sealed partial class Workspace
 {
-    private static readonly WiringAction[] availableWiringActions =
+    private static readonly WiringAction[] AvailableWiringActions =
         [WiringAction.ToggleLight, WiringAction.OpenDoor, WiringAction.ReadHatch];
     private (Guid Source, WiringAction Action)? wiringPick;
     private bool showWiring;
@@ -13,7 +13,7 @@ internal sealed partial class Workspace
     private void DrawWiringInspector(StationModule module)
     {
         bool source = false;
-        foreach (WiringAction action in availableWiringActions)
+        foreach (WiringAction action in AvailableWiringActions)
             source |= StationWiring.CanUse(module.AssetId, action);
 
         bool heading = source;
@@ -38,7 +38,7 @@ internal sealed partial class Workspace
             }
             else
             {
-                foreach (WiringAction action in availableWiringActions)
+                foreach (WiringAction action in AvailableWiringActions)
                 {
                     if (!StationWiring.CanUse(module.AssetId, action)) continue;
                     gui.Button($"{StationWiring.Label(action)} · Pick target", () =>

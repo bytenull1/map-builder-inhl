@@ -17,7 +17,7 @@ public sealed class CampaignStationSpec
             throw new InvalidDataException(CampaignPlacement.NameRule);
         if (airlock == Guid.Empty) throw new InvalidDataException("Choose a nonempty airlock GUID or automatic selection.");
         if (worldX.HasValue != worldZ.HasValue ||
-            (worldX.HasValue && (!float.IsFinite(worldX.Value) || !float.IsFinite(worldZ.GetValueOrDefault()))))
+            (worldX is { } x && worldZ is { } z && (!float.IsFinite(x) || !float.IsFinite(z))))
             throw new InvalidDataException("Provide both finite world X and Z coordinates or use automatic placement.");
         if (!float.IsFinite(yaw) || !float.IsFinite(radius) || radius <= 0f)
             throw new InvalidDataException("Choose a finite yaw and a positive, finite radius.");

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,14 +8,14 @@ namespace MapBuilder;
 internal sealed class ViewportGuides(Camera camera, Vector3 origin, DraftSceneProjection projection,
     ViewportTransformGesture transformGesture)
 {
-    private const float spawnHeight = 1.8f;
+    private const float SpawnHeight = 1.8f;
     private Rect viewport;
     private GUIStyle? worldLabelStyle;
     private static readonly Color RoomColor = new(0.61f, 0.84f, 0.92f, 0.80f);
     private static readonly Color LinkColor = new(0.39f, 1f, 0.72f);
     private static readonly Color WiringColor = new(1f, 0.78f, 0.34f);
 
-    internal readonly record struct SceneSelection(HashSet<System.Guid> Selected, System.Guid? ActiveRoom, System.Guid? IsolatedRoom,
+    internal readonly record struct SceneSelection(HashSet<Guid> Selected, Guid? ActiveRoom, Guid? IsolatedRoom,
         bool ShowGuides, bool ShowWiring, Bounds? RoomPreview, Pose? EntryPreview, bool Placing, PlacementPose? Placement,
         StockGeometry? PlacementGeometry, bool PlacementOutlined, bool ConnectorMode, Vector3? HandlePivot, Quaternion HandleAxes,
         bool Move, Pose? SpawnModel);
@@ -65,7 +66,7 @@ internal sealed class ViewportGuides(Camera camera, Vector3 origin, DraftScenePr
         {
             DrawEntryArrow(model, atFeet: true);
             string label = selection.EntryPreview.HasValue ? "Click to set playtest spawn" : "Playtest spawn";
-            WorldLabel(model.position + Vector3.up * (spawnHeight + 0.25f), label, MissingColor);
+            WorldLabel(model.position + Vector3.up * (SpawnHeight + 0.25f), label, MissingColor);
         }
 
         if (selection.RoomPreview is { } roomBounds) Box(roomBounds, Pose.identity, Vector3.one, LinkColor, 2f);

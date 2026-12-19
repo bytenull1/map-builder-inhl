@@ -68,7 +68,7 @@ internal sealed partial class Workspace
         GUI.enabled = enabled;
 
         if (modal) DrawLibraryDialog();
-        else if (status.StartsWith("Cannot ", StringComparison.Ordinal) || status.Contains(" failed. "))
+        else if (status.StartsWith("Cannot ", StringComparison.Ordinal) || status.Contains(" failed. ", StringComparison.Ordinal))
         {
             var message = new GUIContent(status);
             float width = Mathf.Min(panelLayout.MainWidth - 32f, 760f);

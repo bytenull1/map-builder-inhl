@@ -21,6 +21,10 @@ internal static class PlaytestGameBindings
         AccessTools.DeclaredMethod(type, name, arguments) ??
         throw new MissingMethodException($"Map Builder requires {type.Name}.{name}. Check the installed game build.");
 
+    internal static MethodInfo RequiredPropertyGetter(Type type, string property) =>
+        AccessTools.DeclaredPropertyGetter(type, property) ??
+        throw new MissingMethodException($"Map Builder requires {type.Name}.{property} getter. Check the installed game build.");
+
     internal static Light? ReadGlobalLight(GameManager game) => game.globalLight;
 
     internal static void HookPlaytest(Harmony harmony)
@@ -33,7 +37,8 @@ internal static class PlaytestGameBindings
         Patch(typeof(SaveParser), nameof(SaveParser.WriteGlobalData), nameof(AllowCampaignSave), typeof(GlobalData), typeof(bool));
         Patch(typeof(SaveData), nameof(SaveData.SaveObjectData), nameof(AllowCampaignSave), typeof(SaveObjectData));
         Patch(typeof(SaveData), nameof(SaveData.RemoveObjectData), nameof(AllowCampaignSave), typeof(uint));
-        Patch(typeof(SaveData), "get_NextFreeID", nameof(AllocateTestId));
+        harmony.Patch(RequiredPropertyGetter(typeof(SaveData), nameof(SaveData.NextFreeID)),
+            new HarmonyMethod(typeof(PlaytestGameBindings), nameof(AllocateTestId)));
         Patch(typeof(GameEventManager), nameof(GameEventManager.NotifyInteraction), nameof(AllowCampaignSave), typeof(string));
         Patch(typeof(GameManager), nameof(GameManager.FixedUpdate), nameof(AllowCampaignSave));
         Patch(typeof(GameManager), nameof(GameManager.SetGravity), nameof(AllowCampaignEnvironment), typeof(float));

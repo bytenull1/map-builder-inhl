@@ -30,7 +30,7 @@ internal static class StationLighting
             bool separate = StockCatalog.IsDevicePreview(module.AssetId) ||
                 StationWiring.IsStandaloneControl(module.AssetId) || module.Wire is { Action: WiringAction.ToggleLight };
             Guid? target = module.ControlsRoomId;
-            if ((!separate && (!target.HasValue || target == module.RoomId || !rooms.ContainsKey(target.Value))) ||
+            if ((!separate && (target is not { } roomId || roomId == module.RoomId || !rooms.ContainsKey(roomId))) ||
                 !modules.TryGetValue(module.Id, out GameObject? instance) || instance == null) continue;
             foreach (Switch toggle in instance.GetComponentsInChildren<Switch>(true))
             {

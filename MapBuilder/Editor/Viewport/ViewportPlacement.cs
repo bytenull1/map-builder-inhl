@@ -163,12 +163,8 @@ internal sealed class ViewportPlacement(DraftSceneProjection projection, Physics
     }
 
     internal bool TryWalkableFloor(StationDraft draft, Ray ray, float farClip, out Vector3 point)
-        => TryWalkableFloor(draft, ray, farClip, out point, out _);
-
-    private bool TryWalkableFloor(StationDraft draft, Ray ray, float farClip, out Vector3 point, out Guid support)
     {
         point = Vector3.zero;
-        support = default;
         if (!Cast(ray, farClip, out RaycastHit hit) || hit.normal.y < 0.9f ||
             !projection.TryPick(hit.collider, out Guid id)) return false;
         StockAsset? asset = projection.AssetFor(draft.Modules[id].AssetId);
@@ -177,7 +173,6 @@ internal sealed class ViewportPlacement(DraftSceneProjection projection, Physics
             !IsHullFloor(asset, hit.collider.transform) &&
             (asset?.Collision != StockCollision.Source || projection.KnownGeometry(asset.Id)?.HasSourceColliders != true)) return false;
         point = hit.point - origin;
-        support = id;
         return true;
     }
 

@@ -117,6 +117,16 @@ internal sealed class StationDraft
         this.links = links;
     }
 
+    internal StationDraft Clone() => new(Id, Name, SourceBuild, Grid, EntryPoint,
+        new Dictionary<Guid, StationRoom>(rooms),
+        new Dictionary<Guid, StationModule>(modules),
+        new Dictionary<Guid, DoorwayLink>(links))
+    {
+        Description = Description,
+        Author = Author,
+        UpdatedAt = UpdatedAt
+    };
+
     private void Edit(Action apply, Action revert)
     {
         apply();

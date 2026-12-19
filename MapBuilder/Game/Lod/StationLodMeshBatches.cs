@@ -93,30 +93,30 @@ internal sealed class StationLodMeshBatches(Transform silhouette, int layer)
         renderer.receiveShadows = false;
     }
 
+    private static readonly Vector2[] FaceUvs = [new(0f, 0f), new(1f, 0f), new(1f, 1f), new(0f, 1f)];
+    private static readonly (Vector3 Normal, Vector3[] Corners)[] UnitBoxFaces =
+    [
+        (Vector3.forward, [new(-0.5f, -0.5f, 0.5f), new(0.5f, -0.5f, 0.5f), new(0.5f, 0.5f, 0.5f), new(-0.5f, 0.5f, 0.5f)]),
+        (Vector3.back,    [new(0.5f, -0.5f, -0.5f), new(-0.5f, -0.5f, -0.5f), new(-0.5f, 0.5f, -0.5f), new(0.5f, 0.5f, -0.5f)]),
+        (Vector3.right,   [new(0.5f, -0.5f, 0.5f), new(0.5f, -0.5f, -0.5f), new(0.5f, 0.5f, -0.5f), new(0.5f, 0.5f, 0.5f)]),
+        (Vector3.left,    [new(-0.5f, -0.5f, -0.5f), new(-0.5f, -0.5f, 0.5f), new(-0.5f, 0.5f, 0.5f), new(-0.5f, 0.5f, -0.5f)]),
+        (Vector3.up,      [new(-0.5f, 0.5f, 0.5f), new(0.5f, 0.5f, 0.5f), new(0.5f, 0.5f, -0.5f), new(-0.5f, 0.5f, -0.5f)]),
+        (Vector3.down,    [new(-0.5f, -0.5f, -0.5f), new(0.5f, -0.5f, -0.5f), new(0.5f, -0.5f, 0.5f), new(-0.5f, -0.5f, 0.5f)])
+    ];
+
     private static void AppendBox(List<Vector3> vertices, List<Vector3> normals, List<Vector2> uvs,
         List<int> triangles, Vector3 center, Vector3 size, Quaternion? rotation = null)
     {
         Quaternion rot = rotation ?? Quaternion.identity;
-        Vector3 half = size * 0.5f;
-        Vector2[] faceUvs = [new(0f, 0f), new(1f, 0f), new(1f, 1f), new(0f, 1f)];
-        (Vector3 Normal, Vector3[] Corners)[] faces =
-        [
-            (Vector3.forward, [new(-half.x, -half.y, half.z), new(half.x, -half.y, half.z), new(half.x, half.y, half.z), new(-half.x, half.y, half.z)]),
-            (Vector3.back,    [new(half.x, -half.y, -half.z), new(-half.x, -half.y, -half.z), new(-half.x, half.y, -half.z), new(half.x, half.y, -half.z)]),
-            (Vector3.right,   [new(half.x, -half.y, half.z), new(half.x, -half.y, -half.z), new(half.x, half.y, -half.z), new(half.x, half.y, half.z)]),
-            (Vector3.left,    [new(-half.x, -half.y, -half.z), new(-half.x, -half.y, half.z), new(-half.x, half.y, half.z), new(-half.x, half.y, -half.z)]),
-            (Vector3.up,      [new(-half.x, half.y, half.z), new(half.x, half.y, half.z), new(half.x, half.y, -half.z), new(-half.x, half.y, -half.z)]),
-            (Vector3.down,    [new(-half.x, -half.y, -half.z), new(half.x, -half.y, -half.z), new(half.x, -half.y, half.z), new(-half.x, -half.y, half.z)])
-        ];
-        foreach (var (normal, corners) in faces)
+        foreach (var (normal, corners) in UnitBoxFaces)
         {
             int start = vertices.Count;
             Vector3 n = rot * normal;
             for (int i = 0; i < 4; i++)
             {
-                vertices.Add(center + rot * corners[i]);
+                vertices.Add(center + rot * Vector3.Scale(corners[i], size));
                 normals.Add(n);
-                uvs.Add(faceUvs[i]);
+                uvs.Add(FaceUvs[i]);
             }
             triangles.Add(start);
             triangles.Add(start + 1);

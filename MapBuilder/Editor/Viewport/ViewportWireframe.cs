@@ -209,9 +209,16 @@ internal sealed class ViewportWireframe : IDisposable
         if (indices.Count == 0) return BuildBoundsWireMesh(source.bounds);
         if (indices.Count / 2 > edgeLimit)
         {
-            indices = Enumerable.Range(0, indices.Count / 2)
+            var topEdges = Enumerable.Range(0, indices.Count / 2)
                 .OrderByDescending(i => (weldedPositions[indices[i * 2]] - weldedPositions[indices[i * 2 + 1]]).sqrMagnitude)
-                .Take(edgeLimit).SelectMany(i => new[] { indices[i * 2], indices[i * 2 + 1] }).ToList();
+                .Take(edgeLimit);
+            var trimmed = new List<int>(edgeLimit * 2);
+            foreach (int i in topEdges)
+            {
+                trimmed.Add(indices[i * 2]);
+                trimmed.Add(indices[i * 2 + 1]);
+            }
+            indices = trimmed;
         }
 
         var lineMesh = new Mesh

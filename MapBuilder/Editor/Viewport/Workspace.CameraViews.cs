@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace MapBuilder;
@@ -22,7 +23,7 @@ internal sealed partial class Workspace
         new(Vector3.back, CameraView.Front, CameraView.Back, "", ZAxisColor)
     ];
     private readonly AxisTip[] cameraTips = new AxisTip[CameraAxes.Length];
-    private int pressedAxis = -1;
+    private CameraView? pressedAxis;
 
     private CameraView cameraView;
     private Pose perspectivePose;
@@ -68,7 +69,7 @@ internal sealed partial class Workspace
             Vector3 direction = inverse * axis.Direction;
             cameraTips[index] = new AxisTip(axis, center + new Vector2(direction.x, -direction.y) * 23f, direction.z);
         }
-        System.Array.Sort(cameraTips, static (first, second) => second.Depth.CompareTo(first.Depth));
+        Array.Sort(cameraTips, static (first, second) => second.Depth.CompareTo(first.Depth));
 
         Event input = Event.current;
         int hovered = -1;
@@ -89,18 +90,18 @@ internal sealed partial class Workspace
         else if (input.type == EventType.MouseDown && input.button == 0 && hovered >= 0)
         {
             GUIUtility.hotControl = control;
-            pressedAxis = (int)cameraTips[hovered].Axis.View;
+            pressedAxis = cameraTips[hovered].Axis.View;
             input.Use();
         }
         else if (input.type == EventType.MouseUp && input.button == 0 && GUIUtility.hotControl == control)
         {
             GUIUtility.hotControl = 0;
-            if (hovered >= 0 && pressedAxis == (int)cameraTips[hovered].Axis.View)
+            if (hovered >= 0 && pressedAxis == cameraTips[hovered].Axis.View)
             {
                 CameraView target = TargetView(cameraTips[hovered].Axis);
                 gui.QueueButton(() => SetCameraView(target));
             }
-            pressedAxis = -1;
+            pressedAxis = null;
             input.Use();
         }
 

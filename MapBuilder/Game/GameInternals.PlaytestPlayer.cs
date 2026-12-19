@@ -177,7 +177,7 @@ internal sealed class NativePlayerState
             TryPlaytestCleanup(log, "restore the player HUD", () => RestoreOverlay(game));
             TryPlaytestCleanup(log, "restore the player cursor", () => controller.LockedCursor = lockedCursor);
             campaign.NotifyCashRestored(player, log);
-            if (!PlaytestMenuBindings.InventoryMoving(player.EquipmentSystem)) // Verified before Playtest is enabled.
+            if (!PlaytestMenuBindings.InventoryMoving(player.EquipmentSystem))
                 PlaytestMenuBindings.NotifyRestored(player.EquipmentSystem.OnInventoryChanged, [], "inventory change", log);
         }
     }

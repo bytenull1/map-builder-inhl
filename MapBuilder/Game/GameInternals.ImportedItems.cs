@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
@@ -13,19 +14,19 @@ internal static class ImportedItemBindings
     private static readonly ConditionalWeakTable<Grabbable, GameObject> LocalPickups = new();
 
     internal static void Hook(Harmony harmony) =>
-        harmony.Patch(RequiredMethod(typeof(Grabbable), "get_Title"),
+        harmony.Patch(RequiredPropertyGetter(typeof(Grabbable), nameof(Grabbable.Title)),
             postfix: new HarmonyMethod(typeof(ImportedItemBindings), nameof(UseImportedTitle)));
 
     private static void UseImportedTitle(Grabbable __instance, ref string __result)
     {
         if (LocalPickups.TryGetValue(__instance, out _) ||
-            __instance.Data?.PrefabName.StartsWith(PrefabPrefix, System.StringComparison.Ordinal) == true)
+            __instance.Data?.PrefabName.StartsWith(PrefabPrefix, StringComparison.Ordinal) == true)
             __result = __instance.name;
     }
 
     internal static int CabinetFurnitureLayer() => RequireLayer("Furniture");
 
-    internal static void PrepareCabinetControl(BoxCollider hitbox, string label, System.Action toggle)
+    internal static void PrepareCabinetControl(BoxCollider hitbox, string label, Action toggle)
     {
         // The interaction ray sees Grabbable and skips Furniture. Only the leaf itself should collide.
         GameObject target = hitbox.gameObject;
@@ -81,7 +82,7 @@ internal static class ImportedItemBindings
             part.transform.SetParent(outline.transform, true);
             part.AddComponent<MeshFilter>().sharedMesh = mesh;
             var materials = new Material[mesh.subMeshCount];
-            System.Array.Fill(materials, stockRenderer.sharedMaterial);
+            Array.Fill(materials, stockRenderer.sharedMaterial);
             part.AddComponent<MeshRenderer>().sharedMaterials = materials;
         }
         outline.SetActive(false);

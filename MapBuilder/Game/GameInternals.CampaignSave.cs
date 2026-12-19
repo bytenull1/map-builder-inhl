@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Linq;
-using System.IO;
 using BepInEx.Logging;
 using HarmonyLib;
 using Newtonsoft.Json;
@@ -38,19 +37,15 @@ internal static class CampaignSaveBindings
 
     private static IEnumerable<CodeInstruction> RouteSaveWrite(IEnumerable<CodeInstruction> instructions)
     {
-        MethodInfo write = CampaignMethod(typeof(JsonConvert), nameof(JsonConvert.SerializeObject),
-            typeof(object), typeof(Formatting), typeof(JsonSerializerSettings));
+        MethodInfo write = SymbolExtensions.GetMethodInfo(() =>
+            JsonConvert.SerializeObject((object)null!, Formatting.None, (JsonSerializerSettings?)null));
         return ReplaceSaveCall(instructions, write, nameof(SerializeStations));
     }
 
     private static IEnumerable<CodeInstruction> RouteSaveRead(IEnumerable<CodeInstruction> instructions)
     {
-        MethodInfo read = typeof(JsonConvert).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Single(method => method.Name == nameof(JsonConvert.DeserializeObject) && method.IsGenericMethodDefinition &&
-                method.GetGenericArguments().Length == 1 &&
-                method.GetParameters().Select(parameter => parameter.ParameterType)
-                    .SequenceEqual(new[] { typeof(string), typeof(JsonSerializerSettings) }))
-            .MakeGenericMethod(typeof(SaveData));
+        MethodInfo read = SymbolExtensions.GetMethodInfo(() =>
+            JsonConvert.DeserializeObject<SaveData>(string.Empty, (JsonSerializerSettings?)null));
         return ReplaceSaveCall(instructions, read, nameof(DeserializeStations));
     }
 
@@ -73,41 +68,39 @@ internal static class CampaignSaveBindings
 
     private static string SerializeStations(object value, Formatting formatting, JsonSerializerSettings settings)
     {
-        if (value is not SaveData save || CampaignStationRecords.SavedPlacements(save) is not { } records ||
-            (records["stations"] is not JArray { Count: > 0 } && !CampaignStationRemoval.HasSuppressedPacks(records)))
+        if (value is not SaveData save || CampaignStationRecords.SavedPlacements(save) is not { HasData: true } records)
             return JsonConvert.SerializeObject(value, formatting, settings);
         JObject file = JObject.FromObject(save, JsonSerializer.Create(settings));
-        file[CampaignStationRecords.SaveProperty] = records.DeepClone();
+        file[CampaignStationRecords.SaveProperty] = CampaignStationRecords.WritePlacements(records);
         return file.ToString(formatting);
     }
 
     private static SaveData? DeserializeStations(string json, JsonSerializerSettings settings)
     {
         SaveData? save = JsonConvert.DeserializeObject<SaveData>(json, settings);
-        if (save != null && json.IndexOf(CampaignStationRecords.SaveProperty, StringComparison.Ordinal) >= 0)
+        if (save != null && json.Contains(CampaignStationRecords.SaveProperty, StringComparison.Ordinal))
         {
             using var text = new StringReader(json);
             using var reader = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None };
-            JToken? records = JObject.Load(reader)[CampaignStationRecords.SaveProperty];
-            CampaignStationRecords.ReadPlacements(save, records);
-            if (records?["stations"] is JArray stations)
+            JToken? token = JObject.Load(reader)[CampaignStationRecords.SaveProperty];
+            CampaignStationRecords.ReadPlacements(save, token);
+            if (CampaignStationRecords.SavedPlacements(save) is { } records)
             {
-                CampaignEvaExterior.Migrate(save, stations);
+                CampaignEvaExterior.Migrate(save, records.Stations);
                 var rooms = new HashSet<uint>();
-                foreach (JObject station in stations.OfType<JObject>())
+                foreach (CampaignPlacementRecord station in records.Stations)
                 {
-                    AddRoom(station[CampaignStationRecords.LooseItemExteriorProperty]);
-                    AddRoom(station[CampaignEvaExterior.RoomProperty]);
-                    if (station["rooms"] is not JObject ids) continue;
-                    foreach (JProperty room in ids.Properties())
-                        AddRoom(room.Value);
+                    if (station.RawFallback != null) continue;
+                    AddRoom(station.LooseItemExteriorId);
+                    AddRoom(station.EvaExteriorIds?.Room);
+                    foreach (uint roomId in station.Rooms.Values)
+                        AddRoom(roomId);
                 }
                 if (rooms.Count > 0) CampaignItemLoads.Add(save, new CampaignItemLoad(rooms));
 
-                void AddRoom(JToken? value)
+                void AddRoom(uint? id)
                 {
-                    if (value?.Type == JTokenType.Integer && uint.TryParse(value.ToString(), out uint id) && id >= 1000000)
-                        rooms.Add(id);
+                    if (id is >= 1000000) rooms.Add(id.Value);
                 }
             }
         }

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace MapBuilder;
@@ -52,7 +54,22 @@ internal sealed class PrefabPackages(string root, IReadOnlyList<StockAsset> cata
         StockAsset? asset = catalog.FirstOrDefault(entry => entry.Id == AssetPrefix + id.ToString("N"));
         if (asset != null) return asset.Name;
         using var reader = File.OpenText(file);
-        return (string?)StationFile.ReadJson(reader)["name"] ?? ModelName(id);
+        using var json = new JsonTextReader(reader) { DateParseHandling = DateParseHandling.None, MaxDepth = 64 };
+        if (!json.Read() || json.TokenType != JsonToken.StartObject)
+            throw new InvalidDataException("Expected a JSON object.");
+        while (json.Read())
+        {
+            if (json.Depth == 1 && json.TokenType == JsonToken.PropertyName)
+            {
+                if (string.Equals((string?)json.Value, "name", StringComparison.Ordinal))
+                {
+                    if (!json.Read()) break;
+                    return json.TokenType == JsonToken.String ? (string?)json.Value ?? ModelName(id) : ModelName(id);
+                }
+                if (json.Read()) json.Skip();
+            }
+        }
+        return ModelName(id);
     }
 
     internal void Export(string path, StationDraft draft, string? sourcePath)
@@ -73,8 +90,9 @@ internal sealed class PrefabPackages(string root, IReadOnlyList<StockAsset> cata
             {
                 using (var writer = new StringWriter())
                 {
-                    record.WriteTo(new Newtonsoft.Json.JsonTextWriter(writer));
-                    Add(StationName, System.Text.Encoding.UTF8.GetBytes(writer.ToString()), MaxStationBytes);
+                    using (var json = new JsonTextWriter(writer))
+                        record.WriteTo(json);
+                    Add(StationName, Encoding.UTF8.GetBytes(writer.ToString()), MaxStationBytes);
                 }
                 foreach (var (id, file) in models) Add("Assets/" + ModelName(id), ReadFile(file, MaxModelBytes), MaxModelBytes);
                 int index = 2;
@@ -214,9 +232,16 @@ internal sealed class PrefabPackages(string root, IReadOnlyList<StockAsset> cata
         }
     }
 
-    private static Guid[] ModelFiles(string directory) => WorldPacks.Files(directory, ModelExtension)
-        .Select(file => Path.GetFileNameWithoutExtension(file))
-        .Where(name => Guid.TryParseExact(name, "N", out _)).Select(Guid.Parse).ToArray();
+    private static Guid[] ModelFiles(string directory)
+    {
+        var ids = new List<Guid>();
+        foreach (string file in WorldPacks.Files(directory, ModelExtension))
+        {
+            if (Guid.TryParseExact(Path.GetFileNameWithoutExtension(file), "N", out Guid id))
+                ids.Add(id);
+        }
+        return ids.ToArray();
+    }
 
     internal void ArchiveModel(Guid id, Action verifyUnused) => MoveModel(id, restore: false, verifyUnused);
     internal void RestoreModel(Guid id) => MoveModel(id, restore: true, null);

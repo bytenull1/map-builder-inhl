@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Reflection;
 using Space.Data;
 using UnityEngine;
 
@@ -34,13 +33,32 @@ internal static class StockPickupBindings
 
         // Copy native pickup tuning from the inactive clone, including references to its own colliders.
         var pickup = clone.AddComponent<Grabbable>();
-        foreach (FieldInfo field in typeof(Grabbable).GetFields(BindingFlags.Instance | BindingFlags.NonPublic |
-                     BindingFlags.DeclaredOnly))
-        {
-            if (field.IsDefined(typeof(SerializeField), inherit: false)) field.SetValue(pickup, field.GetValue(stock));
-        }
+        CopyGrabbableSettings(stock, pickup);
         // The original Radio registers with the shared campaign station in Awake.
         UnityEngine.Object.DestroyImmediate(stock);
+    }
+
+    private static void CopyGrabbableSettings(Grabbable source, Grabbable target)
+    {
+        target.previewSprite = source.previewSprite;
+        target.price = source.price;
+        target.volume = source.volume;
+        target.signature = source.signature;
+        target.canStore = source.canStore;
+        target.canTrash = source.canTrash;
+        target.canSell = source.canSell;
+        target.rotatesWithHolder = source.rotatesWithHolder;
+        target.freezeOnGrab = source.freezeOnGrab;
+        target.initiallyDisabled = source.initiallyDisabled;
+        target.holder = source.holder;
+        target.followSpeed = source.followSpeed;
+        target.maxDistanceBeforeSnap = source.maxDistanceBeforeSnap;
+        target.minScrollDistance = source.minScrollDistance;
+        target.impactEvent = source.impactEvent;
+        target.staticCollider = source.staticCollider;
+        target.playerDetector = source.playerDetector;
+        target.itemsDetector = source.itemsDetector;
+        target.cachedParentRoom = source.cachedParentRoom;
     }
 
     internal static void Prepare(GameObject clone)

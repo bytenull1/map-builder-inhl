@@ -1,7 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Newtonsoft.Json.Linq;
 using Space.Data;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -35,7 +35,7 @@ internal static class StationAssembly
         asset.Category is StockCategory.Furniture or StockCategory.Storage or StockCategory.Lighting or StockCategory.Prop;
 
     internal static GameObject CreateModule(Transform parent, StationModule record, StockAsset asset,
-        Transform source, StockGeometry geometry, Room? room = null, JObject? campaignLockerContents = null,
+        Transform source, StockGeometry geometry, Room? room = null, Dictionary<Guid, uint>? campaignLockerContents = null,
         GrabbableData? itemData = null, Environment? stationEnvironment = null, bool playtest = false)
     {
         if (!asset.OriginalItem && !StockCatalog.HasValidScale(asset, record.Scale, geometry.Scale))

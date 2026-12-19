@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Newtonsoft.Json.Linq;
 using Space.Data;
 using UnityEngine;
 
@@ -16,13 +15,8 @@ internal sealed partial class Workspace
     {
         if (SceneLoader.Instance == null || SceneLoader.Instance.SaveData is not { } save)
             throw new InvalidOperationException("The active campaign could not be checked.");
-        if (CampaignStationRecords.SavedPlacements(save) is { } record)
-        {
-            foreach (JValue token in record.Descendants().OfType<JValue>())
-            {
-                if (token.Value is string id) yield return (id, "Active campaign station");
-            }
-        }
+        foreach (string id in CampaignStationRecords.SavedAssetIds(save))
+            yield return (id, "Active campaign station");
         foreach (GrabbableData item in save.objectsData.OfType<GrabbableData>())
         {
             if (item.PrefabName is { } id) yield return (id, "Active campaign item");

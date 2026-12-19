@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BepInEx.Logging;
-using Newtonsoft.Json.Linq;
 using Space.Data;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -24,7 +23,7 @@ using static MapBuilder.StationGeometryBounds;
 internal static class CampaignStationAssembly
 {
     internal static void Build(ManualLogSource log, GameManager game, StationDraft draft, StationSources sources, Guid airlock, string name, Vector3 position, float yaw,
-        uint stationId, uint atmosphereId, Dictionary<Guid, uint> roomIds, bool alignFlightPlane, JObject placement,
+        uint stationId, uint atmosphereId, Dictionary<Guid, uint> roomIds, bool alignFlightPlane, CampaignPlacementRecord placement,
         List<Grabbable>? restoredItems = null)
     {
         var (dock, entry) = FindAirlock(draft, airlock);
@@ -70,12 +69,8 @@ internal static class CampaignStationAssembly
             if (evaIds is { } storedEva) ReserveEvaIds(storedEva);
             var items = new CampaignImportedItems(game, save, placement, geometryRoot.transform, usedIds);
             items.RestoreExterior();
-            JObject? lockerContents = null;
-            if (draft.Modules.Values.Any(module => module.Suit != LockerSuit.None))
-            {
-                lockerContents = placement["lockerContents"] as JObject ?? new JObject();
-                placement["lockerContents"] = lockerContents;
-            }
+            Dictionary<Guid, uint>? lockerContents = draft.Modules.Values.Any(module => module.Suit != LockerSuit.None)
+                ? placement.LockerContents : null;
 
             Docker? docker = null;
             var moduleObjects = new Dictionary<Guid, GameObject>();
@@ -166,7 +161,8 @@ internal static class CampaignStationAssembly
 
             void ReserveEvaIds((uint Room, uint Atmosphere) ids)
             {
-                foreach (uint id in new[] { ids.Room, ids.Atmosphere })
+                ReadOnlySpan<uint> evaPair = [ids.Room, ids.Atmosphere];
+                foreach (uint id in evaPair)
                 {
                     if (id < 1000000 || !usedIds.Add(id) || game.FindObjectByID(id) != null || save.GetObjectData(id) != null)
                         throw new InvalidDataException($"EVA exterior ID {id} conflicts with this save.");

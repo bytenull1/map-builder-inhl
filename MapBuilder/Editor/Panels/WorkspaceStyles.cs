@@ -203,7 +203,8 @@ internal sealed class WorkspaceStyles : IDisposable
     internal bool DisclosureButton(Rect rect, bool expanded)
     {
         bool clicked = GUI.Button(rect, expanded ? CollapseGroup : ExpandGroup, GUIStyle.none);
-        if (Event.current.type == EventType.Repaint && (expanded ? openArrow : closedArrow) is { } arrow)
+        Texture2D? arrow = expanded ? openArrow : closedArrow;
+        if (Event.current.type == EventType.Repaint && arrow != null)
             GUI.DrawTexture(new Rect(rect.center.x - 6f, rect.center.y - 6f, 12f, 12f), arrow);
         return clicked;
     }

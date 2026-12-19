@@ -11,6 +11,7 @@ namespace MapBuilder;
 
 internal sealed partial class PrefabLibraryPanel
 {
+    private static readonly Version PluginVersion = new(MapBuilderPlugin.PluginVersion);
     private string[] packageModels = [];
     private bool packageHasMissingModels;
     private (Guid Id, string Label, string Uses, bool Unused, bool Archived)[] managedModels = [];
@@ -200,7 +201,7 @@ internal sealed partial class PrefabLibraryPanel
                 if (Event.current.type == EventType.Repaint) GUI.DrawTexture(image, onlineScreenshot, ScaleMode.ScaleToFit);
             }
             GUILayout.Label(selected.Description, view.WrappedLabel);
-            bool compatible = selected.MinimumMapBuilder <= new Version(MapBuilderPlugin.PluginVersion) &&
+            bool compatible = selected.MinimumMapBuilder <= PluginVersion &&
                 selected.GameBuild == library.SourceBuild;
             bool installed = library.Packages.IsInstalled(selected.StationId);
             string label = installed ? "Installed" : !compatible ? "Incompatible version" : packageRequest != null ? "Downloading…" : "Install";

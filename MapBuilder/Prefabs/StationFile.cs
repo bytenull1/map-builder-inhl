@@ -23,8 +23,11 @@ internal static class StationFile
     internal static StationDraft Read(string path, IReadOnlyList<StockAsset> catalog)
     {
         using var stream = File.OpenText(path);
-        return Read(ReadJson(stream), catalog);
+        return Read(stream, catalog);
     }
+
+    internal static StationDraft Read(TextReader reader, IReadOnlyList<StockAsset> catalog) =>
+        Read(ReadJson(reader), catalog);
 
     internal static JObject ReadJson(TextReader stream)
     {

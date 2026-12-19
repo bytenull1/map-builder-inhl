@@ -101,6 +101,8 @@ internal sealed class BlockbenchModel
         return Matrix4x4.TRS(position, rotation, Vector3.one);
     }
 
+    private static readonly string[] CubeFaces = ["north", "south", "east", "west", "up", "down"];
+
     private void AddCube(JObject cube, Matrix4x4 matrix, Vector3 origin)
     {
         Vector3 from = Vec(cube["from"]), to = Vec(cube["to"]);
@@ -111,7 +113,7 @@ internal sealed class BlockbenchModel
         bool mirrored = (bool?)cube["mirror_uv"] == true;
         Vector2 uvOffset = Vec2(cube["uv_offset"]);
         JObject? faces = cube["faces"] as JObject;
-        foreach (string faceName in new[] { "north", "south", "east", "west", "up", "down" })
+        foreach (string faceName in CubeFaces)
         {
             JToken? face = faces?[faceName];
             if ((faces != null && face == null) || face?["texture"]?.Type == JTokenType.Null) continue;
@@ -287,7 +289,7 @@ internal sealed class BlockbenchModel
     {
         if (token == null) return fallback;
         if (token.Type is JTokenType.Float or JTokenType.Integer && (float)token is var value &&
-            !float.IsNaN(value) && !float.IsInfinity(value) && Mathf.Abs(value) <= 1_000_000f) return value;
+            float.IsFinite(value) && Mathf.Abs(value) <= 1_000_000f) return value;
         throw new InvalidDataException("Invalid Blockbench coordinate or texture dimension.");
     }
 

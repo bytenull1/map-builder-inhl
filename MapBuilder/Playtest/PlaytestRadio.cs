@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FMOD;
@@ -11,6 +12,7 @@ namespace MapBuilder;
 
 internal sealed class PlaytestRadio : MonoBehaviour
 {
+    private static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase) { ".mp3", ".wav", ".ogg" };
     private string[] tracks = [];
     private readonly System.Random random = new();
     private EventReference stockEvent;
@@ -45,7 +47,7 @@ internal sealed class PlaytestRadio : MonoBehaviour
         try
         {
             tracks = Directory.EnumerateFiles(ResourceLoader.CustomMusicFolderPath)
-                .Where(path => Path.GetExtension(path).ToLowerInvariant() is ".mp3" or ".wav" or ".ogg")
+                .Where(path => SupportedExtensions.Contains(Path.GetExtension(path)))
                 .OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToArray();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -61,14 +63,17 @@ internal sealed class PlaytestRadio : MonoBehaviour
         nameof(Radio.Prev) => () => SelectTrack(-1),
         nameof(Radio.VolumeUp) => () => SetVolume(volume + volumeStep),
         nameof(Radio.VolumeDown) => () => SetVolume(volume - volumeStep),
-        nameof(Radio.ToggleAutoplay) => () => { autoplay = !autoplay; RefreshLights(); }
-        ,
-        nameof(Radio.ToggleShuffle) => () => { shuffle = !shuffle; RefreshLights(); }
-        ,
-        nameof(Radio.ToggleReplay) => () => { replay = !replay; RefreshLights(); }
-        ,
+        nameof(Radio.ToggleAutoplay) => () => ToggleFlag(ref autoplay),
+        nameof(Radio.ToggleShuffle) => () => ToggleFlag(ref shuffle),
+        nameof(Radio.ToggleReplay) => () => ToggleFlag(ref replay),
         _ => null
     };
+
+    private void ToggleFlag(ref bool flag)
+    {
+        flag = !flag;
+        RefreshLights();
+    }
 
     private void RefreshLights()
     {

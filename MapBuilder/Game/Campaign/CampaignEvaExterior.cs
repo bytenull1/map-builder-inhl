@@ -1,6 +1,6 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Newtonsoft.Json.Linq;
 using Space.Data;
 
 namespace MapBuilder;
@@ -8,47 +8,44 @@ namespace MapBuilder;
 internal static class CampaignEvaExterior
 {
     internal const string RoomProperty = "evaRoomId";
-    private const string AtmosphereProperty = "evaAtmosphereId";
-    private const string AmbiguousProperty = "ambiguousLegacyEva";
+    internal const string AtmosphereProperty = "evaAtmosphereId";
+    internal const string AmbiguousProperty = "ambiguousLegacyEva";
     internal const uint LegacyRoomId = uint.MaxValue - 10000u;
     internal const uint LegacyAtmosphereId = LegacyRoomId - 1u;
 
-    internal static (uint Room, uint Atmosphere)? ReadIds(JObject placement)
+    internal static (uint Room, uint Atmosphere)? ReadIds(CampaignPlacementRecord placement)
     {
-        JToken? room = placement[RoomProperty];
-        JToken? atmosphere = placement[AtmosphereProperty];
-        if (room == null && atmosphere == null) return null;
-        if (room?.Type != JTokenType.Integer || atmosphere?.Type != JTokenType.Integer)
+        if (placement.IncompleteEvaIds)
             throw new InvalidDataException("The placement has incomplete EVA exterior IDs.");
-        return ((uint)room, (uint)atmosphere);
+        return placement.EvaExteriorIds;
     }
 
-    internal static void WriteIds(JObject placement, (uint Room, uint Atmosphere) ids)
+    internal static void WriteIds(CampaignPlacementRecord placement, (uint Room, uint Atmosphere) ids)
     {
-        placement[RoomProperty] = ids.Room;
-        placement[AtmosphereProperty] = ids.Atmosphere;
+        placement.EvaExteriorIds = ids;
+        placement.IncompleteEvaIds = false;
     }
 
-    internal static bool HasAmbiguousLegacyIds(JObject placement) =>
-        placement[AmbiguousProperty] is JValue { Type: JTokenType.Boolean, Value: true };
+    internal static bool HasAmbiguousLegacyIds(CampaignPlacementRecord placement) => placement.AmbiguousLegacyEva;
 
     internal static bool IsLegacyPlayer(PlayerData player) =>
         player.currentRoomID == LegacyRoomId || player.currentEnvironmentID == LegacyAtmosphereId;
 
     internal static bool IsLegacyItem(GrabbableData item) => !item.isDestroyed && item.parentRoomID == LegacyRoomId;
 
-    internal static void Migrate(SaveData save, JArray stations)
+    internal static void Migrate(SaveData save, IReadOnlyList<CampaignPlacementRecord> stations)
     {
         PlayerData[] players = (save.Players ?? []).Where(IsLegacyPlayer).ToArray();
         GrabbableData[] items = save.objectsData.OfType<GrabbableData>().Where(IsLegacyItem).ToArray();
         if (players.Length == 0 && items.Length == 0) return;
 
         // Old exteriors all shared the same IDs. Preserve unresolved references when ownership cannot be inferred.
-        JObject[] candidates = stations.OfType<JObject>().Where(placement => HasAmbiguousLegacyIds(placement) ||
-            (placement[RoomProperty] == null && placement[AtmosphereProperty] == null && HasEvaAirlock(placement))).ToArray();
-        if (candidates.Length != 1 || HasAmbiguousLegacyIds(candidates[0]))
+        CampaignPlacementRecord[] candidates = stations.Where(placement => placement.RawFallback == null &&
+            (placement.AmbiguousLegacyEva ||
+                (placement.EvaExteriorIds == null && !placement.IncompleteEvaIds && placement.HasEvaAirlock()))).ToArray();
+        if (candidates.Length != 1 || candidates[0].AmbiguousLegacyEva)
         {
-            foreach (JObject candidate in candidates) candidate[AmbiguousProperty] = true;
+            foreach (CampaignPlacementRecord candidate in candidates) candidate.AmbiguousLegacyEva = true;
             return;
         }
 
@@ -61,9 +58,4 @@ internal static class CampaignEvaExterior
         }
         foreach (GrabbableData item in items) item.parentRoomID = ids.Room;
     }
-
-    private static bool HasEvaAirlock(JObject placement) =>
-        placement["prefab"] is JObject prefab && prefab["modules"] is JArray modules &&
-        modules.OfType<JObject>().Any(module => module["assetId"] is JValue { Type: JTokenType.String, Value: string id } &&
-            StockCatalog.IsEvaAirlock(id));
 }

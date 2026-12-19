@@ -20,7 +20,7 @@ jobs:
         with:
           global-json-file: global.json
       - name: Verify C# formatting
-        run: dotnet format whitespace . --folder --verify-no-changes
+        run: dotnet format whitespace . --folder --verify-no-changes --exclude decompiled assetripper
       - name: Build GameCompat
         run: dotnet build tools/GameCompat/GameCompat.csproj -c Release
       - name: Check the BepInEx preloader patcher

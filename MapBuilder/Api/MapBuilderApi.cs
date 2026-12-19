@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using BepInEx.Logging;
-using Newtonsoft.Json.Linq;
 
 namespace MapBuilder.Api;
 
@@ -28,14 +27,14 @@ public static class MapBuilderApi
     public static void RegisterPrefab(string prefabId, string prefabFile)
     {
         using var reader = File.OpenText(prefabFile);
-        Register(prefabId, StationFile.ReadJson(reader));
+        Register(prefabId, reader);
     }
 
     /// <summary>Validate and register a schema 1 prefab JSON string.</summary>
     public static void RegisterPrefabJson(string prefabId, string json)
     {
         using var reader = new StringReader(json);
-        Register(prefabId, StationFile.ReadJson(reader));
+        Register(prefabId, reader);
     }
 
     /// <summary>Queue a station for subsequent campaign loads. Register its prefab first.</summary>
@@ -56,18 +55,18 @@ public static class MapBuilderApi
         }
     }
 
-    private static void Register(string prefabId, JObject json)
+    private static void Register(string prefabId, TextReader reader)
     {
         StationPack.Identifier(prefabId ?? throw new ArgumentNullException(nameof(prefabId)), nameof(prefabId));
-        StationDraft draft = StationFile.Read(json, Catalog.Value);
+        StationDraft draft = StationFile.Read(reader, Catalog.Value);
         lock (Sync)
         {
-            if (!Prefabs.TryAdd(prefabId, new RegisteredPrefab(prefabId, draft.Name, json)))
+            if (!Prefabs.TryAdd(prefabId, new RegisteredPrefab(prefabId, draft.Name, draft)))
                 throw new InvalidOperationException($"Prefab '{prefabId}' is already registered.");
         }
     }
 
-    internal sealed record RegisteredPrefab(string Id, string Name, JObject Json);
+    internal sealed record RegisteredPrefab(string Id, string Name, StationDraft Snapshot);
 
     internal static RegisteredPrefab[] RegisteredPrefabs()
     {

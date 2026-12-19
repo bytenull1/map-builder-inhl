@@ -50,7 +50,7 @@ internal sealed partial class StockGeometry
         string[] details = asset.Details;
         if (editor && asset.Id == StockCatalog.DockId)
         {
-            details = [.. details, .. new[] { "Content/RefillingTerminalFuel", "Content/RefillingTerminalOxygen" }
+            details = [.. details, .. ((string[])["Content/RefillingTerminalFuel", "Content/RefillingTerminalOxygen"])
                 .Where(path => source.Find(path) != null)];
         }
         if (asset.NativeOriginal && (asset.OriginalItem != source.TryGetComponent(out Grabbable _) ||
@@ -102,7 +102,7 @@ internal sealed partial class StockGeometry
             root ??= new Part(anchor, null, [], [], [], null);
             bounds ??= new Bounds(Vector3.zero, Vector3.one * 0.125f);
         }
-        if (root == null || !bounds.HasValue) return null;
+        if (root == null || bounds is not { } measuredBounds) return null;
         if (asset.Collision == StockCollision.Compound ? colliders == 0 :
             !boundsCollision && asset.Collision != StockCollision.Source && (root.Mesh == null || !root.Colliders.Any(MatchesRootCollider))) return null;
 
@@ -120,8 +120,8 @@ internal sealed partial class StockGeometry
         if ((asset.Id is StockCatalog.DoorId or StockCatalog.DockId or StockCatalog.BoardingHatchId or StockCatalog.DockedHatchId) &&
             (gate == null || gate.transform.parent != source)) return null;
 
-        return new StockGeometry(root, scale, bounds.Value, boundsCollision, asset.MirrorX,
-            asset.Offset, asset.Orientation, gate, colliders > 0, Mathf.Min(bounds.Value.min.y, colliderBottom), shipWalls,
+        return new StockGeometry(root, scale, measuredBounds, boundsCollision, asset.MirrorX,
+            asset.Offset, asset.Orientation, gate, colliders > 0, Mathf.Min(measuredBounds.min.y, colliderBottom), shipWalls,
             asset.Id == StockCatalog.DockedHatchId);
 
         bool MatchesRootCollider(Collider collider) => asset.Collision switch

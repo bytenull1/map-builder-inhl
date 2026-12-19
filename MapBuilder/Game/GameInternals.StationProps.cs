@@ -31,8 +31,12 @@ internal static class StationPropBindings
             prefix: new HarmonyMethod(typeof(StationPropBindings), nameof(SwitchAuthoredState)));
         harmony.Patch(RequiredMethod(typeof(SellStation), nameof(SellStation.Scan), typeof(Player)),
             prefix: new HarmonyMethod(typeof(StationPropBindings), nameof(UpdateSellStationAudio)));
-        foreach (string method in new[] { nameof(Refiller.TryRefill), nameof(Refiller.DecreaseRefill),
-            nameof(Refiller.IncreaseRefill), nameof(Refiller.RefreshRefillAmount), nameof(Refiller.RefreshRefillAmountInstantly) })
+        System.ReadOnlySpan<string> refillerMethods =
+        [
+            nameof(Refiller.TryRefill), nameof(Refiller.DecreaseRefill), nameof(Refiller.IncreaseRefill),
+            nameof(Refiller.RefreshRefillAmount), nameof(Refiller.RefreshRefillAmountInstantly)
+        ];
+        foreach (string method in refillerMethods)
         {
             MethodInfo target = method is nameof(Refiller.TryRefill) or nameof(Refiller.DecreaseRefill) or nameof(Refiller.IncreaseRefill)
                 ? RequiredMethod(typeof(Refiller), method, typeof(Player))

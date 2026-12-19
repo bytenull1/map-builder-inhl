@@ -57,8 +57,9 @@ internal sealed class WorkspaceCampaignState(GameManager game, Scene gameScene) 
             if (camera != editorCamera) Hide(camera);
         }
         HideSceneCanvases();
+        Space.Player pilot = Space.Players.Local;
         if (game.GameCanvas != null && game.GameCanvas.HelmetOverlay != null &&
-            Space.Players.Local is { } pilot && pilot.EquipmentSystem.SuitEquipped &&
+            pilot != null && pilot.EquipmentSystem.SuitEquipped &&
             !game.GameCanvas.HelmetOverlay.Enabled)
         {
             // Entering right after save load can interrupt HelmetAnimator.EquipRoutine mid-slide.
