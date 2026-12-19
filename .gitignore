@@ -471,6 +471,5 @@ qodana.yaml
 # Stryker and release output
 StrykerOutput/
 /dist/
-/tools/Package.ps1
 *.zip
 !/prefab-gallery/downloads/*.zip
