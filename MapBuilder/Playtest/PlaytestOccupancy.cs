@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Space;
 using UnityEngine;
 
@@ -31,6 +30,13 @@ internal sealed class PlaytestOccupancy(GameObject root, Player pilot, PlaytestS
 
     internal bool IsExterior(Room room) => layout.ExteriorRooms.Contains(room);
 
+    private Room? FindRoom(Vector3 position)
+    {
+        foreach (Room room in layout.Rooms.Values)
+            if (room != null && room.Contains(position)) return room;
+        return null;
+    }
+
     internal void Update()
     {
         if (pilot == null || Players.Local != pilot)
@@ -53,7 +59,7 @@ internal sealed class PlaytestOccupancy(GameObject root, Player pilot, PlaytestS
             return;
         }
         Room? next = occupied != null && occupied.Contains(position) ? occupied :
-            layout.Rooms.Values.FirstOrDefault(room => room != null && room.Contains(position));
+            FindRoom(position);
         Room? approachRoom = layout.ApproachRoom;
         if (next == null && approachRoom != null && approachRoom.Contains(position)) next = approachRoom;
         if (next != null) AssignRoom(next);

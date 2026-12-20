@@ -50,7 +50,9 @@ internal sealed class ViewportWireframe : IDisposable
         Material? edgeMat = WireframeMaterialFor(category);
         if (edgeMat == null) return;
 
-        foreach (Renderer renderer in target.GetComponentsInChildren<Renderer>(true))
+        using var lease = UnityEngine.Pool.ListPool<Renderer>.Get(out var renderers);
+        target.GetComponentsInChildren(true, renderers);
+        foreach (Renderer renderer in renderers)
         {
             if (renderer == null || renderer.gameObject.name == OverlayName) continue;
             if (wireframeSavedEnabled.ContainsKey(renderer)) continue;

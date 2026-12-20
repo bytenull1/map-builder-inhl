@@ -36,7 +36,16 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
     private const float CardFunctionHeight = 13f;
     private Filter catalogFilter = Filter.All;
     private int[] matchingAssets = [];
-    private GUIContent[]? cardTooltips;
+    private readonly List<(int Start, int End, GUIContent? Heading)> sections = [];
+    private static readonly GUIContent LibraryHeading = new("Asset library");
+    private sealed record Card(GUIContent Tooltip, GUIContent Name, GUIContent Function);
+    private Card?[]? cards;
+    private static readonly GUIContent Import = new("Import", "Import a Blockbench model");
+    private static readonly GUIContent ImportFull = new("Import Blockbench", "Import a Blockbench model");
+    private static readonly GUIContent Unavailable = new("Unavailable");
+    private static readonly GUIContent Rendering = new("Rendering…");
+    private static readonly GUILayoutOption[] SearchOptions =
+        [GUILayout.MinWidth(48f), GUILayout.MaxWidth(275f), GUILayout.ExpandWidth(true)];
     private bool catalogMatchesDirty = true;
 
     private string search = "";
@@ -45,7 +54,7 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
     internal float CardSize => CardEdge + CardFunctionHeight;
     internal int[] MatchingAssets => matchingAssets;
 
-    internal readonly record struct Controls(Action<string> Heading, DrawPanelTextField TextField,
+    internal readonly record struct Controls(Action<GUIContent> Heading, DrawPanelTextField TextField,
         Action<GUIContent, Action, GUIStyle, bool> StyledButton, Action<int> Select, Action? Import, Action<Action> QueueButton);
 
     internal readonly record struct Styles(GUIStyle Footer, GUIStyle ButtonLabel, GUIStyle Button,
@@ -69,8 +78,8 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
         GUILayout.BeginHorizontal();
         GUILayout.BeginVertical(GUILayout.Width(gridWidth));
         GUILayout.BeginHorizontal();
-        gui.Heading("Asset library");
-        string query = gui.TextField("Catalog", search, GUILayout.MinWidth(48f), GUILayout.MaxWidth(275f), GUILayout.ExpandWidth(true));
+        gui.Heading(LibraryHeading);
+        string query = gui.TextField("Catalog", search, SearchOptions);
         if (query != search)
         {
             search = query;
@@ -92,7 +101,7 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
                 if (catalogFilter == Filter.Favorites) ResetCatalogMatches();
             }, favorite ? styles.ActiveButton : styles.Button, true);
         if (gui.Import is { } import)
-            gui.StyledButton(new GUIContent(gridWidth < 480f ? "Import" : "Import Blockbench", "Import a Blockbench model"),
+            gui.StyledButton(gridWidth < 480f ? Import : ImportFull,
                 import, styles.Button, true);
         GUILayout.EndHorizontal();
 
@@ -127,7 +136,7 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
                 Workspace.FillRect(previewRect, Workspace.BarColor);
                 DrawAssetPreview(previewRect, selected, styles.Label);
             }
-            GUILayout.Label(Describe(selected), styles.Label, GUILayout.Width(previewWidth), GUILayout.Height(31f));
+            GUILayout.Label(CardFor(selectedIndex).Tooltip.tooltip, styles.Label, GUILayout.Width(previewWidth), GUILayout.Height(31f));
             GUILayout.EndVertical();
         }
         GUILayout.EndHorizontal();
@@ -141,7 +150,7 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
 
     internal void RefreshImports()
     {
-        cardTooltips = null;
+        cards = null;
         ResetCatalogMatches();
     }
 
@@ -200,6 +209,21 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
             }
         }
         matchingAssets = matches.ToArray();
+        sections.Clear();
+        for (int start = 0; start < matchingAssets.Length;)
+        {
+            StockAsset first = catalog[matchingAssets[start]];
+            int end = start + 1;
+            while (end < matchingAssets.Length)
+            {
+                StockAsset next = catalog[matchingAssets[end]];
+                if (catalogFilter != Filter.Recent &&
+                    (next.Category != first.Category || next.PropSection != first.PropSection)) break;
+                end++;
+            }
+            sections.Add((start, end, catalogFilter == Filter.Recent ? null : new GUIContent(CategoryName(first))));
+            start = end;
+        }
         catalogMatchesDirty = false;
     }
 
@@ -233,29 +257,25 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
             };
             GUILayout.Label(empty, styles.Footer);
         }
-        (StockCategory, PropSection)? groupCategory = null;
-        Rect row = default;
-        int column = 0;
-        foreach (int index in matchingAssets)
+        // All cards in a section have the same pitch. Reserve the section as one layout entry.
+        float pitch = rowHeight + gutter;
+        bool layout = Event.current.type == EventType.Layout;
+        foreach (var (start, end, heading) in sections)
         {
-            StockAsset asset = catalog[index];
-            var category = (asset.Category, asset.PropSection);
-            if (catalogFilter != Filter.Recent && category != groupCategory)
+            if (heading != null) gui.Heading(heading);
+            int rows = (end - start + columns - 1) / columns;
+            Rect section = GUILayoutUtility.GetRect(usable, rows * pitch);
+            for (int row = start; row < end; row += columns)
             {
-                groupCategory = category;
-                gui.Heading(CategoryName(asset));
-                column = 0;
+                float y = section.y + (row - start) / columns * pitch;
+                if (!layout && (y + pitch < catalogScroll.y - rowHeight || y > catalogScroll.y + height)) continue;
+                for (int column = 0; column < columns && row + column < end; column++)
+                {
+                    int index = matchingAssets[row + column];
+                    Rect rect = new(section.x + column * (size + gutter), y, size, rowHeight);
+                    DrawAssetCard(rect, catalog[index], index, selectedIndex, gui, styles);
+                }
             }
-            if (column == 0) row = GUILayoutUtility.GetRect(usable, rowHeight + gutter);
-            if (Event.current.type != EventType.Layout &&
-                (row.yMax < catalogScroll.y - rowHeight || row.y > catalogScroll.y + height))
-            {
-                column = (column + 1) % columns;
-                continue;
-            }
-            DrawAssetCard(new Rect(row.x + column * (size + gutter), row.y, size, rowHeight), asset, index,
-                selectedIndex, gui, styles);
-            column = (column + 1) % columns;
         }
         GUILayout.EndScrollView();
     }
@@ -284,21 +304,22 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
         _ => asset.Category.ToString()
     };
 
-    private static string Describe(StockAsset asset)
+    private Card CardFor(int index)
     {
+        if (cards == null || cards.Length != catalog.Count) cards = new Card?[catalog.Count];
+        if (cards[index] is { } card) return card;
+        StockAsset asset = catalog[index];
         string origin = asset.FromPrefabPackage ? " · Prefab ZIP" : asset.ImportedSource != null ? " · My Models" : "";
-        return $"{asset.Name} · {StockCatalog.FunctionLabel(asset)}{origin}";
+        string function = StockCatalog.FunctionLabel(asset);
+        GUIContent tooltip = new("", $"{asset.Name} · {function}{origin}");
+        return cards[index] = new Card(tooltip, new GUIContent(asset.Name), new GUIContent(function));
     }
 
     private void DrawAssetCard(Rect rect, StockAsset asset, int index, int selectedIndex, Controls gui, Styles styles)
     {
-        if (cardTooltips == null || cardTooltips.Length != catalog.Count)
-        {
-            cardTooltips = new GUIContent[catalog.Count];
-            for (int i = 0; i < catalog.Count; i++) cardTooltips[i] = new GUIContent("", Describe(catalog[i]));
-        }
+        Card card = CardFor(index);
         bool selected = selectedIndex == index;
-        if (GUI.Button(rect, cardTooltips[index], selected ? styles.ActiveCard : styles.Card))
+        if (GUI.Button(rect, card.Tooltip, selected ? styles.ActiveCard : styles.Card))
         {
             GUI.FocusControl(null);
             gui.Select(index);
@@ -311,9 +332,9 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
         if (history.IsFavorite(asset.Id))
             GUI.Label(new Rect(rect.xMax - 20f, rect.y + 2f, 18f, 16f), "★", styles.Footer);
         GUI.Label(new Rect(rect.x + 3f, rect.yMax - 33f - footerHeight, rect.width - 6f, 32f),
-            asset.Name, styles.Label);
+            card.Name, styles.Label);
         GUI.Label(new Rect(rect.x + 3f, rect.yMax - 15f, rect.width - 6f, 14f),
-            StockCatalog.FunctionLabel(asset), styles.Function);
+            card.Function, styles.Function);
     }
 
     private void DrawAssetPreview(Rect rect, StockAsset asset, GUIStyle label)
@@ -324,6 +345,6 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
             Workspace.FillRect(rect, AssetThumbnails.PreviewColor);
             GUI.DrawTexture(rect, texture, ScaleMode.ScaleToFit, false);
         }
-        else GUI.Label(rect, isUnavailable(asset.Id) ? "Unavailable" : "Rendering…", label);
+        else GUI.Label(rect, isUnavailable(asset.Id) ? Unavailable : Rendering, label);
     }
 }

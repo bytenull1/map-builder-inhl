@@ -5,7 +5,8 @@ using UnityEngine;
 
 namespace MapBuilder;
 
-internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Action scalePreviewChanged)
+internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Action scalePreviewChanged,
+    DraftInspectorPanel.Actions actions)
 {
     private StationRoom? roomFieldsFor;
     private StationModule? moduleFieldsFor;
@@ -19,6 +20,9 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
     private readonly string[] scaleVector = new string[3];
     private readonly string[] beforeScale = new string[3];
     private bool uniformScale;
+    private static readonly GUILayoutOption[] ScaleWidth = [GUILayout.Width(72f)];
+    private readonly GUIContent scaleLabel = new();
+    private float shownSlider = float.NaN;
     private float scaleSlider;
     private Vector3 scaleBasis;
     private StationModule? scaleDragModule;
@@ -29,12 +33,16 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
     internal bool Scaling => scaleDragModule != null;
 
     internal readonly record struct EditContext(StationDraft Draft, Guid? ActiveRoom, bool CanPlaytest,
-        WorkspacePanelControls Gui, GUIStyle WrappedLabel, GUIStyle ButtonLabel, GUIStyle ActiveButton, GUIStyle Button,
-        Action<string> SetStatus, Action PlaceEntry, Action RoomRemoved, Action<StationModule> TestDock, Func<Vector3, Guid?> RoomAt);
+        WorkspacePanelControls Gui, GUIStyle WrappedLabel, GUIStyle ButtonLabel, GUIStyle ActiveButton, GUIStyle Button);
+
+    internal readonly record struct Actions(Action<string> SetStatus, Action PlaceEntry, Action RoomRemoved,
+        Action<StationModule> TestDock, Func<Vector3, Guid?> RoomAt);
 
     internal void Reset()
     {
         CancelScale();
+        shownHull = null;
+        wallChoices = [];
         roomFieldsFor = null;
         moduleFieldsFor = null;
     }
@@ -89,14 +97,14 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
             if (string.IsNullOrWhiteSpace(roomName) || !TryVector(firstVector, out Vector3 center) ||
                 !TryVector(secondVector, out Vector3 size) || size.x <= 0f || size.y <= 0f || size.z <= 0f)
             {
-                context.SetStatus("Enter a room name, a finite center, and positive dimensions.");
+                actions.SetStatus("Enter a room name, a finite center, and positive dimensions.");
                 return;
             }
             context.Draft.SetRoom(room.Id, roomName.Trim(), new Bounds(center, size));
-            context.SetStatus("");
+            actions.SetStatus("");
         });
-        context.Gui.Button("Place entry", context.PlaceEntry);
-        context.Gui.Button("Remove room", () => { context.Draft.DeleteRoom(room.Id); context.RoomRemoved(); });
+        context.Gui.Button("Place entry", actions.PlaceEntry);
+        context.Gui.Button("Remove room", () => { context.Draft.DeleteRoom(room.Id); actions.RoomRemoved(); });
     }
 
     internal void DrawModule(StationModule module, EditContext context)
@@ -118,12 +126,12 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
         }
 
         GUILayout.Label(projection.ModuleName(module));
-        if (projection.AssetFor(module.AssetId) is { } stockAsset)
-            GUILayout.Label(StockCatalog.FunctionLabel(stockAsset));
+        StockAsset? asset = projection.AssetFor(module.AssetId);
+        if (asset != null) GUILayout.Label(StockCatalog.FunctionLabel(asset));
         if (module.AssetId == StockCatalog.DockId)
         {
             context.Gui.Heading("Dock approach");
-            context.Gui.Button("Test dock approach", () => context.TestDock(module),
+            context.Gui.Button("Test dock approach", () => actions.TestDock(module),
                 context.CanPlaytest);
             GUILayout.Label("Connect the station floor to −Z. The hatch faces +Z.", context.WrappedLabel);
         }
@@ -137,7 +145,6 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
 
         DrawVector(context.Gui.TextField, "Position", firstVector);
         DrawVector(context.Gui.TextField, "Rotation", secondVector);
-        StockAsset? asset = projection.AssetFor(module.AssetId);
         bool resizable = asset != null && !asset.UsesStockScale;
         if (resizable)
         {
@@ -154,7 +161,7 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
                 {
                     context.Draft.SetScale(module.Id, stock.Scale);
                     Fill(scaleVector, stock.Scale);
-                    context.SetStatus("");
+                    actions.SetStatus("");
                 }, !module.Scale.Equals(stock.Scale));
             }
             GUILayout.EndHorizontal();
@@ -195,14 +202,14 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
         {
             if (!TryVector(firstVector, out Vector3 position) || !TryVector(secondVector, out Vector3 angles))
             {
-                context.SetStatus("Enter finite XYZ positions and Euler angles.");
+                actions.SetStatus("Enter finite XYZ positions and Euler angles.");
                 return;
             }
             if (resizable)
             {
                 if (!TryVector(scaleVector, out Vector3 scale) || scale.x <= 0f || scale.y <= 0f || scale.z <= 0f)
                 {
-                    context.SetStatus("Cannot apply transform. Enter positive, finite XYZ scale values.");
+                    actions.SetStatus("Cannot apply transform. Enter positive, finite XYZ scale values.");
                     return;
                 }
                 context.Draft.SetTransform(module.Id, new Pose(position, Quaternion.Euler(angles)), scale);
@@ -211,7 +218,7 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
             {
                 context.Draft.SetPose(module.Id, new Pose(position, Quaternion.Euler(angles)));
             }
-            context.SetStatus("");
+            actions.SetStatus("");
         });
 
         GUILayout.Space(5f);
@@ -244,35 +251,43 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
 
     }
 
-    private static void DrawShipWalls(StationModule module, EditContext context, StockGeometry hull)
+    private StockGeometry? shownHull;
+    private (ShipWallSlot Slot, string Label)[] wallChoices = [];
+
+    private void DrawShipWalls(StationModule module, EditContext context, StockGeometry hull)
     {
-        ShipWallSlot[] slots = hull.ShipWallSlots.OrderBy(slot => slot.Id, StringComparer.Ordinal).ToArray();
-        if (slots.Length == 0) return;
-        context.Gui.Heading("Ship walls (local sides)");
-        foreach (var group in slots.GroupBy(slot => slot.Side))
+        if (shownHull != hull)
         {
-            bool numberSlots = group.Count() > 1;
-            int number = 0;
-            foreach (ShipWallSlot slot in group)
+            wallChoices = hull.ShipWallSlots.OrderBy(slot => slot.Id, StringComparer.Ordinal)
+                .GroupBy(slot => slot.Side)
+                .SelectMany(group => group.Select((slot, index) =>
+                    (slot, group.Count() > 1 ? $"{slot.Side} ({index + 1})" : slot.Side))).ToArray();
+            shownHull = hull;
+        }
+        if (wallChoices.Length == 0) return;
+        context.Gui.Heading("Ship walls (local sides)");
+        foreach (var (slot, label) in wallChoices)
+        {
+            int index = Array.IndexOf(slot.Styles, module.ShipWall(slot.Id)) + 1;
+            string text = index == 0 ? $"Stock · {slot.StockStyle}" : slot.Styles[index - 1].ToString();
+            Choice(context.Gui, label, text, direction =>
             {
-                number++;
-                string label = numberSlots ? $"{slot.Side} ({number})" : slot.Side;
-                int index = Array.IndexOf(slot.Styles, module.ShipWall(slot.Id)) + 1;
-                string text = index == 0 ? $"Stock · {slot.StockStyle}" : slot.Styles[index - 1].ToString();
-                Choice(context.Gui, label, text, direction =>
-                {
-                    int count = slot.Styles.Length + 1;
-                    int next = (index + count + direction) % count;
-                    context.Draft.SetShipWall(module.Id, slot.Id, next == 0 ? ShipWallStyle.Default : slot.Styles[next - 1]);
-                });
-            }
+                int count = slot.Styles.Length + 1;
+                int next = (index + count + direction) % count;
+                context.Draft.SetShipWall(module.Id, slot.Id, next == 0 ? ShipWallStyle.Default : slot.Styles[next - 1]);
+            });
         }
     }
 
     private void DrawScaleSlider(StationModule module)
     {
         GUILayout.BeginHorizontal();
-        GUILayout.Label(FormattableString.Invariant($"Size ×{Mathf.Pow(2f, scaleSlider):0.00}"), GUILayout.Width(72f));
+        if (shownSlider != scaleSlider)
+        {
+            shownSlider = scaleSlider;
+            scaleLabel.text = FormattableString.Invariant($"Size ×{Mathf.Pow(2f, scaleSlider):0.00}");
+        }
+        GUILayout.Label(scaleLabel, ScaleWidth);
         float next = GUILayout.HorizontalSlider(scaleSlider, -2f, 2f);
         GUILayout.EndHorizontal();
         if (next == scaleSlider || GUIUtility.hotControl == 0) return;
@@ -304,16 +319,16 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
             if (module.AssetId == StockCatalog.BoardingHatchId &&
                 projection.KnownGeometry(module.AssetId)?.GateSource is Gate hatch && hatch != null)
                 middle += module.Pose.rotation * hatch.transform.localPosition;
-            Guid? back = context.RoomAt(middle - module.Pose.forward * 0.4f);
-            Guid? front = context.RoomAt(middle + module.Pose.forward * 0.4f);
-            context.SetStatus(back is { } from && front is { } to && context.Draft.SetLink(module.Id, from, to)
+            Guid? back = actions.RoomAt(middle - module.Pose.forward * 0.4f);
+            Guid? front = actions.RoomAt(middle + module.Pose.forward * 0.4f);
+            actions.SetStatus(back is { } from && front is { } to && context.Draft.SetLink(module.Id, from, to)
                 ? "Door linked to both rooms." : "No distinct room on each side. Move the door or choose rooms below.");
         });
         Choice(context.Gui, "Back (−Z)", RoomName(context.Draft, backRoom, "Choose room"), direction => backRoom = StepRoom(context.Draft, backRoom, direction));
         Choice(context.Gui, "Front (+Z)", RoomName(context.Draft, frontRoom, "Choose room"), direction => frontRoom = StepRoom(context.Draft, frontRoom, direction));
         context.Gui.Button("Apply link", () =>
         {
-            context.SetStatus(backRoom is { } back && frontRoom is { } front && context.Draft.SetLink(module.Id, back, front)
+            actions.SetStatus(backRoom is { } back && frontRoom is { } front && context.Draft.SetLink(module.Id, back, front)
                 ? "" : "Choose two different rooms for this doorway.");
         });
         if (link != null) context.Gui.Button("Remove link", () => context.Draft.RemoveLink(module.Id));
@@ -356,11 +371,11 @@ internal sealed class DraftInspectorPanel(DraftSceneProjection projection, Actio
             string trimmed = keypadPin.Trim();
             if (trimmed.Length == 0 || trimmed.Length > 8 || trimmed.Any(ch => ch < '0' || ch > '9'))
             {
-                context.SetStatus("Enter 1 to 8 digits for the keypad PIN.");
+                actions.SetStatus("Enter 1 to 8 digits for the keypad PIN.");
                 return;
             }
             context.Draft.SetKeypadTarget(module.Id, module.ControlsDoorId, trimmed);
-            context.SetStatus("");
+            actions.SetStatus("");
         });
     }
 

@@ -6,6 +6,9 @@ namespace MapBuilder;
 
 internal sealed class DraftHierarchyPanel(Func<StationModule, string> moduleName)
 {
+    private static readonly GUILayoutOption[] SearchWidth = [GUILayout.ExpandWidth(true)];
+    private static readonly GUILayoutOption[] ClearWidth = [GUILayout.Width(24f)];
+    private static readonly GUILayoutOption[] FillPanel = [GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true)];
     private const float RowHeight = 22f;
     private readonly HashSet<string> expanded = [];
     private readonly List<Row> rows = [];
@@ -126,7 +129,7 @@ internal sealed class DraftHierarchyPanel(Func<StationModule, string> moduleName
         GUILayout.EndHorizontal();
 
         GUILayout.BeginHorizontal();
-        string typed = gui.TextField("HierarchySearch", query, GUILayout.ExpandWidth(true));
+        string typed = gui.TextField("HierarchySearch", query, SearchWidth);
         if (typed.Length == 0 && Event.current.type == EventType.Repaint &&
             GUI.GetNameOfFocusedControl() != "MapBuilder.HierarchySearch")
         {
@@ -134,12 +137,12 @@ internal sealed class DraftHierarchyPanel(Func<StationModule, string> moduleName
             hint.xMin += 7f;
             GUI.Label(hint, "Search hierarchy");
         }
-        gui.Button("×", () => SetQuery(""), query.Length > 0, GUILayout.Width(24f));
+        gui.Button("×", () => SetQuery(""), query.Length > 0, ClearWidth);
         if (activeRoom.HasValue) gui.Button("Clear active", actions.ClearRoom, !isolatedRoom.HasValue);
         GUILayout.EndHorizontal();
         SetQuery(typed);
 
-        Rect view = GUILayoutUtility.GetRect(0f, 0f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+        Rect view = GUILayoutUtility.GetRect(0f, 0f, FillPanel);
         if (Event.current.type == EventType.Layout) return;
         if (rebuild || draftVersion != draft.Version) BuildRows(draft);
         ApplyReveal(draft, view.height);
@@ -172,7 +175,7 @@ internal sealed class DraftHierarchyPanel(Func<StationModule, string> moduleName
                 bool toggle = Event.current.control;
                 if (GUI.Button(new Rect(44f, y, width - 44f, 20f), row.Label,
                     selected.Contains(module) ? styles.ActiveTreeStyle : styles.TreeStyle))
-                    actions.Queue(() => actions.SelectModule(module, toggle));
+                    QueueModule(actions, module, toggle);
                 continue;
             }
             bool canExpand = query.Length == 0 && row.Group.Members.Count > 0;
@@ -190,10 +193,16 @@ internal sealed class DraftHierarchyPanel(Func<StationModule, string> moduleName
             bool active = activeRoom == room;
             string label = room == isolatedRoom ? $"Isolated · {row.Label}" : active ? $"Active · {row.Label}" : row.Label;
             if (GUI.Button(labelRect, label, active && inspectRoom ? styles.ActiveTreeStyle : styles.TreeStyle))
-                actions.Queue(() => actions.SelectRoom(room));
+                QueueRoom(actions, room);
         }
         GUI.EndScrollView();
     }
+
+    private static void QueueModule(Actions actions, Guid module, bool toggle) =>
+        actions.Queue(() => actions.SelectModule(module, toggle));
+
+    private static void QueueRoom(Actions actions, Guid room) =>
+        actions.Queue(() => actions.SelectRoom(room));
 
     private void SetQuery(string value)
     {

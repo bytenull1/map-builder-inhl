@@ -62,12 +62,27 @@ internal sealed class WorkspaceLayout(AssetBrowserPanel assetBrowser)
         Workspace.FillRect(new Rect(0f, Toolbar.yMax, Screen.width, Divider), WorkspaceStyles.BarColor);
         if (Maximized) return;
         if (ShowsCatalog)
-            DrawDivider(CatalogDividerId, CatalogEdge, vertical: false, modal, queueResize,
-                y => catalogFraction = Mathf.Clamp(Footer.yMin - y - Divider, MinCatalogHeight, MaxCatalogHeight) / Screen.height);
-        DrawDivider(SideDividerId, SideEdge, vertical: true, modal, queueResize,
-            x => sideWidth = Mathf.Clamp(Screen.width - x - Divider, MinSideWidth, MaxSideWidth));
-        DrawDivider(HierarchyDividerId, HierarchyEdge, vertical: false, modal, queueResize,
-            y => hierarchyFraction = Mathf.Clamp(y - PanelTop, MinSplit, SplitHeight - MinSplit) / SplitHeight);
+            DrawDivider(CatalogDividerId, CatalogEdge, vertical: false, modal, queueResize);
+        DrawDivider(SideDividerId, SideEdge, vertical: true, modal, queueResize);
+        DrawDivider(HierarchyDividerId, HierarchyEdge, vertical: false, modal, queueResize);
+    }
+
+    private void QueueResize(Action<Action> queue, int id, float position)
+    {
+        if (id == CatalogDividerId)
+        {
+            queue(() => catalogFraction =
+                Mathf.Clamp(Footer.yMin - position - Divider, MinCatalogHeight, MaxCatalogHeight) / Screen.height);
+        }
+        else if (id == SideDividerId)
+        {
+            queue(() => sideWidth = Mathf.Clamp(Screen.width - position - Divider, MinSideWidth, MaxSideWidth));
+        }
+        else
+        {
+            queue(() => hierarchyFraction =
+                Mathf.Clamp(position - PanelTop, MinSplit, SplitHeight - MinSplit) / SplitHeight);
+        }
     }
 
     private static Rect Grip(Rect edge, bool vertical) => vertical
@@ -81,7 +96,7 @@ internal sealed class WorkspaceLayout(AssetBrowserPanel assetBrowser)
         activeGrip = 0;
     }
 
-    private void DrawDivider(int id, Rect edge, bool vertical, bool modal, Action<Action> queueResize, Action<float> resize)
+    private void DrawDivider(int id, Rect edge, bool vertical, bool modal, Action<Action> queueResize)
     {
         int control = GUIUtility.GetControlID(id, FocusType.Passive);
         Event input = Event.current;
@@ -111,8 +126,7 @@ internal sealed class WorkspaceLayout(AssetBrowserPanel assetBrowser)
         }
         else if (dragging && input.type == EventType.MouseDrag)
         {
-            float next = position + grabOffset;
-            queueResize(() => resize(next));
+            QueueResize(queueResize, id, position + grabOffset);
             input.Use();
         }
     }

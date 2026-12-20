@@ -120,12 +120,14 @@ internal sealed partial class StationLibrary(string directory, string sourceBuil
 
     private const string SamplePrefix = "MapBuilder.Samples.";
 
-    internal static IEnumerable<string> SampleNames() =>
+    internal static IEnumerable<string> SampleNames() => EmbeddedSamples;
+
+    private static readonly string[] EmbeddedSamples =
         typeof(StationLibrary).Assembly.GetManifestResourceNames()
             .Where(name => name.StartsWith(SamplePrefix, StringComparison.Ordinal) &&
                 name.EndsWith(StationFile.Extension, StringComparison.Ordinal))
             .Select(name => name[SamplePrefix.Length..^StationFile.Extension.Length])
-            .OrderBy(name => name, StringComparer.Ordinal);
+            .OrderBy(name => name, StringComparer.Ordinal).ToArray();
 
     internal StationDraft ReadSample(string name)
     {

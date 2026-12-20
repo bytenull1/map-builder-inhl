@@ -7,6 +7,8 @@ namespace MapBuilder;
 internal sealed class ViewportPlacement(DraftSceneProjection projection, PhysicsScene physics, Vector3 origin,
     Func<StationDraft, StationModule, bool> inPlacementView)
 {
+    private readonly Func<string, StockAsset?> connectorAsset = id =>
+        projection.KnownGeometry(id) != null ? projection.AssetFor(id) : null;
     private readonly Dictionary<(int X, int Z), List<StationModule>> spatialBuckets = [];
     private readonly List<StationModule> nearbyCandidates = [];
     private readonly RaycastHit[] gridFloorHits = new RaycastHit[64];
@@ -132,8 +134,7 @@ internal sealed class ViewportPlacement(DraftSceneProjection projection, Physics
         return draft.Grid.Mode switch
         {
             PlacementMode.Connector => Placement.Connect(new Pose(point, rotation), asset, stock.Scale,
-                ConnectorCandidates(draft, point, asset.Category == StockCategory.Dock),
-                id => projection.KnownGeometry(id) != null ? projection.AssetFor(id) : null),
+                ConnectorCandidates(draft, point, asset.Category == StockCategory.Dock), connectorAsset),
             PlacementMode.Grid => new PlacementPose(new Pose(Placement.OnGrid(point), rotation)),
             PlacementMode.Surface when ceiling => new PlacementPose(new Pose(Placement.OnGrid(point), rotation)),
             _ => new PlacementPose(new Pose(point, rotation))

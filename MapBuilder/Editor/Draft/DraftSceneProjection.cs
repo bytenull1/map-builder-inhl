@@ -15,7 +15,7 @@ internal sealed record Instance(GameObject Object, StationModule Module, Collide
 internal sealed class DraftSceneProjection(Scene gameScene, IReadOnlyList<StockAsset> catalog, ManualLogSource log,
     Func<string, GameObject> createChild, Action<GameObject, StockAsset?, StationModule, StationDraft> styleInstance)
 {
-    private readonly Dictionary<string, StockGeometry> geometry = [];
+    private readonly Dictionary<string, (StockGeometry Geometry, StockAsset Asset)> geometry = [];
     private readonly HashSet<string> unavailableAssets = [];
     private readonly Dictionary<Guid, Instance> instances = [];
     private readonly Dictionary<Collider, Guid> pickIds = [];
@@ -40,7 +40,7 @@ internal sealed class DraftSceneProjection(Scene gameScene, IReadOnlyList<StockA
         renderedVersion = -1;
     }
     internal int MissingModules { get; private set; }
-    internal StockGeometry? KnownGeometry(string id) => geometry.TryGetValue(id, out var stock) ? stock : null;
+    internal StockGeometry? KnownGeometry(string id) => geometry.TryGetValue(id, out var stock) ? stock.Geometry : null;
     internal bool TryGetInstance(Guid id, [NotNullWhen(true)] out Instance? instance) => instances.TryGetValue(id, out instance);
     internal bool TryPick(Collider collider, out Guid id) => pickIds.TryGetValue(collider, out id);
 
@@ -78,21 +78,24 @@ internal sealed class DraftSceneProjection(Scene gameScene, IReadOnlyList<StockA
         MissingModules = instances.Values.Count(instance => instance.Colliders.Length == 0);
     }
 
-    internal StockAsset? AssetFor(string id) => StockCatalog.Find(catalog, id);
+    // A package model can be archived or restored while its geometry is still in use.
+    internal StockAsset? AssetFor(string id) =>
+        geometry.TryGetValue(id, out var entry) && !entry.Asset.ArchivedPackageModel
+            ? entry.Asset : StockCatalog.Find(catalog, id);
 
     internal string ModuleName(StationModule module) => instances.TryGetValue(module.Id, out Instance? instance) &&
         instance.Colliders.Length > 0 ? instance.Object.name : $"Missing: {module.AssetId}";
 
     internal StockGeometry? ResolveGeometry(StockAsset asset)
     {
-        if (geometry.TryGetValue(asset.Id, out StockGeometry? result)) return result;
+        if (KnownGeometry(asset.Id) is { } result) return result;
         if (unavailableAssets.Contains(asset.Id)) return null;
         return ReadGeometry(asset, StockCatalog.Resolve(gameScene, asset, StockStationDefaults.Find));
     }
 
     internal StockGeometry? ResolveGeometry(StockAsset asset, Transform? source)
     {
-        if (geometry.TryGetValue(asset.Id, out StockGeometry? result)) return result;
+        if (KnownGeometry(asset.Id) is { } result) return result;
         return unavailableAssets.Contains(asset.Id) ? null : ReadGeometry(asset, source);
     }
 
@@ -112,7 +115,7 @@ internal sealed class DraftSceneProjection(Scene gameScene, IReadOnlyList<StockA
             return null;
         }
 
-        geometry.Add(asset.Id, result);
+        geometry.Add(asset.Id, (result, asset));
         return result;
     }
 

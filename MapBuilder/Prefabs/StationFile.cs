@@ -16,6 +16,16 @@ internal static class StationFile
 {
     internal const string Extension = ".station.json";
     private const int SchemaVersion = 1;
+    private static readonly JsonNameTable PropertyNames = ModulePropertyNames();
+
+    private static JsonNameTable ModulePropertyNames()
+    {
+        // Share common keys without retaining arbitrary keys from imported JSON.
+        var names = new DefaultJsonNameTable();
+        foreach (string name in new[] { "id", "assetId", "position", "rotation", "scale", "roomId", "shared" })
+            names.Add(name);
+        return names;
+    }
 
     /// <summary>
     /// Validate a prefab into a separate draft. Preserve unknown asset IDs.
@@ -31,8 +41,17 @@ internal static class StationFile
 
     internal static JObject ReadJson(TextReader stream)
     {
-        using var json = new JsonTextReader(stream) { DateParseHandling = DateParseHandling.None, MaxDepth = 64 };
-        JObject file = JObject.Load(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+        using var json = new JsonTextReader(stream)
+        {
+            DateParseHandling = DateParseHandling.None,
+            MaxDepth = 64,
+            PropertyNameTable = PropertyNames
+        };
+        JObject file = JObject.Load(json, new JsonLoadSettings
+        {
+            DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error,
+            LineInfoHandling = LineInfoHandling.Ignore
+        });
         Require(!json.Read(), "Unexpected content after the JSON record.");
         return file;
     }
@@ -66,7 +85,8 @@ internal static class StationFile
         {
             JObject room = Object(item, "room");
             Guid id = Id(room, "id");
-            Require(ids.Add(id), $"Duplicate ID {id}.");
+            if (!ids.Add(id))
+                throw new InvalidDataException($"Duplicate ID {id}.");
             Bounds bounds = ReadRoomBox(Object(room, "bounds"), id);
             Bounds[]? boxes = null;
             if (room["detectionBoxes"] != null)
@@ -83,25 +103,32 @@ internal static class StationFile
                 room["originalAmbience"] == null ? null : Name(room, "originalAmbience")));
         }
 
-        var modules = new Dictionary<Guid, StationModule>();
-        foreach (JToken item in Array(file, "modules"))
+        JArray records = Array(file, "modules");
+        var modules = new Dictionary<Guid, StationModule>(records.Count);
+        ids.EnsureCapacity(ids.Count + records.Count);
+        foreach (JToken item in records)
         {
             JObject module = Object(item, "module");
             Guid id = Id(module, "id");
-            Require(ids.Add(id), $"Duplicate ID {id}.");
+            if (!ids.Add(id))
+                throw new InvalidDataException($"Duplicate ID {id}.");
             string assetId = Name(module, "assetId");
             // Example migration for a renamed asset before validating module references:
             // if (assetId == "shipyard.doorframe") assetId = StockCatalog.DoorFrameId;
             Vector3 scale = Vector(module, "scale");
-            Require(Positive(scale), $"Module {id} needs a positive scale.");
+            if (!Positive(scale))
+                throw new InvalidDataException($"Module {id} needs a positive scale.");
             Guid? roomId = module["roomId"]?.Type == JTokenType.Null ? null : Id(module, "roomId");
-            Require(roomId is not { } owner || rooms.ContainsKey(owner), $"Module {id} refers to an unknown room.");
-            Require(module["shared"]?.Type == JTokenType.Boolean, $"Module {id} needs a shared flag.");
-            bool shared = (bool)module["shared"]!; // Require checked the token type above.
-            Require(!shared || !roomId.HasValue, $"Shared module {id} cannot belong to a room.");
+            if (roomId is { } owner && !rooms.ContainsKey(owner))
+                throw new InvalidDataException($"Module {id} refers to an unknown room.");
+            if (module["shared"] is not { Type: JTokenType.Boolean } sharedToken)
+                throw new InvalidDataException($"Module {id} needs a shared flag.");
+            bool shared = (bool)sharedToken;
+            if (shared && roomId.HasValue)
+                throw new InvalidDataException($"Shared module {id} cannot belong to a room.");
             Guid? controlsRoomId = module["controlsRoomId"] is null or { Type: JTokenType.Null } ? null : Id(module, "controlsRoomId");
-            Require(controlsRoomId is not { } controlledRoom || rooms.ContainsKey(controlledRoom),
-                $"Module {id} controls an unknown room.");
+            if (controlsRoomId is { } controlledRoom && !rooms.ContainsKey(controlledRoom))
+                throw new InvalidDataException($"Module {id} controls an unknown room.");
             Guid? controlsDoorId = module["controlsDoorId"] is null or { Type: JTokenType.Null } ? null : Id(module, "controlsDoorId");
             string? pinCode = module["pinCode"] is null or { Type: JTokenType.Null } ? null : Name(module, "pinCode");
             StationPlant plant = ReadChoice(module, "plant", StationPlant.Pink);
@@ -113,8 +140,10 @@ internal static class StationFile
                 Require(wiring["action"] != null, $"Module {id} wiring needs an action.");
                 wire = new ModuleWire(ReadChoice(wiring, "action", WiringAction.ToggleLight), Id(wiring, "targetId"));
             }
-            Require(module["plant"] == null || StockCatalog.HasPlant(assetId), $"Module {id} needs a plant spot.");
-            Require(module["lockerSuit"] == null || StockCatalog.IsLocker(assetId), $"Module {id} needs a suit locker.");
+            if (module["plant"] != null && !StockCatalog.HasPlant(assetId))
+                throw new InvalidDataException($"Module {id} needs a plant spot.");
+            if (module["lockerSuit"] != null && !StockCatalog.IsLocker(assetId))
+                throw new InvalidDataException($"Module {id} needs a suit locker.");
             bool? robotLight = null;
             if (module["robotLight"] is { Type: not JTokenType.Null } lightToken)
             {
@@ -235,11 +264,11 @@ internal static class StationFile
                         ["targetId"] = wire.TargetId.ToString()
                     };
                 if (!string.IsNullOrWhiteSpace(module.PinCode)) record["pinCode"] = module.PinCode;
-                if (StockCatalog.HasPlant(module.AssetId) && module.Plant != StationPlant.Pink)
+                if (module.Plant != StationPlant.Pink && StockCatalog.HasPlant(module.AssetId))
                     record["plant"] = module.Plant.ToString().ToLowerInvariant();
-                if (StockCatalog.IsLocker(module.AssetId) && module.Suit != LockerSuit.None)
+                if (module.Suit != LockerSuit.None && StockCatalog.IsLocker(module.AssetId))
                     record["lockerSuit"] = module.Suit.ToString().ToLowerInvariant();
-                if (StockCatalog.HasRobotLight(module.AssetId) && module.RobotLight is { } robotLight &&
+                if (module.RobotLight is { } robotLight && StockCatalog.HasRobotLight(module.AssetId) &&
                     robotLight != StockCatalog.DefaultRobotLight(module.AssetId))
                     record["robotLight"] = robotLight;
                 if (module.ShipWalls is { Count: > 0 } walls)
@@ -310,31 +339,34 @@ internal static class StationFile
     private static JObject WritePose(Pose pose) => new()
     {
         ["position"] = Components(pose.position),
-        ["rotation"] = new JArray(pose.rotation.x, pose.rotation.y, pose.rotation.z, pose.rotation.w)
+        ["rotation"] = new JArray { pose.rotation.x, pose.rotation.y, pose.rotation.z, pose.rotation.w }
     };
 
-    private static JArray Components(Vector3 value) => new(value.x, value.y, value.z);
+    private static JArray Components(Vector3 value) => new() { value.x, value.y, value.z };
 
     private static Pose ReadPose(JObject record)
     {
         Vector3 position = Vector(record, "position");
-        float[] q = Components(record, "rotation", 4);
-        float length = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+        JArray values = Components(record, "rotation", 4);
+        Quaternion q = new(Number(values[0], "rotation"), Number(values[1], "rotation"),
+            Number(values[2], "rotation"), Number(values[3], "rotation"));
+        float length = Quaternion.Dot(q, q);
         Require(Mathf.Abs(length - 1f) <= 0.001f, "Rotation must be a unit quaternion.");
-        return new Pose(position, new Quaternion(q[0], q[1], q[2], q[3]));
+        return new Pose(position, q);
     }
 
     internal static Vector3 Vector(JObject record, string field)
     {
-        float[] v = Components(record, field, 3);
-        return new Vector3(v[0], v[1], v[2]);
+        JArray v = Components(record, field, 3);
+        return new Vector3(Number(v[0], field), Number(v[1], field), Number(v[2], field));
     }
 
-    private static float[] Components(JObject record, string field, int count)
+    private static JArray Components(JObject record, string field, int count)
     {
         JArray values = Array(record, field);
-        Require(values.Count == count, $"'{field}' needs {count} components.");
-        return values.Select(value => Number(value, field)).ToArray();
+        if (values.Count != count)
+            throw new InvalidDataException($"'{field}' needs {count} components.");
+        return values;
     }
 
     private static JObject Object(JObject record, string field) => Object(record[field], field);
@@ -358,7 +390,11 @@ internal static class StationFile
 
     internal static float Number(JToken? token, string field)
     {
-        if (token?.Type is JTokenType.Integer or JTokenType.Float && float.IsFinite((float)token)) return (float)token;
+        if (token?.Type is JTokenType.Integer or JTokenType.Float)
+        {
+            float value = (float)token;
+            if (float.IsFinite(value)) return value;
+        }
         throw new InvalidDataException($"'{field}' needs finite numeric components.");
     }
 

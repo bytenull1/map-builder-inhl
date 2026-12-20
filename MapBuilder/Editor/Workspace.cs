@@ -24,6 +24,8 @@ internal sealed partial class Workspace : IDisposable
     private readonly AssetBrowserPanel assetBrowser;
     private readonly WorkspaceLayout panelLayout;
     private readonly WorkspaceGui gui;
+    private readonly AssetBrowserPanel.Controls browserControls;
+    private readonly DraftHierarchyPanel.Actions hierarchyActions;
     private readonly WorkspaceToolbar toolbar;
     private readonly WorkspaceViewportInput viewportInput;
     private readonly DraftHierarchyPanel hierarchy;
@@ -86,7 +88,14 @@ internal sealed partial class Workspace : IDisposable
         assetBrowser = new AssetBrowserPanel(catalog, thumbnails, projection.IsUnavailable, assetHistory);
         panelLayout = new WorkspaceLayout(assetBrowser);
         hierarchy = new DraftHierarchyPanel(projection.ModuleName);
-        inspector = new DraftInspectorPanel(projection, shading.InvalidateDraft);
+        hierarchyActions = new(() => SetTool(WorkspaceTool.Room), () => { activeRoom = null; inspectRoom = false; },
+            ToggleRoomIsolation, SelectHierarchyRoom, SelectHierarchyModule, gui.QueueButton);
+        browserControls = new(gui.Heading, gui.Controls.TextField, gui.Controls.StyledButton,
+            index => gui.Queue(() => ShowAsset(index, recordRecent: true)),
+            blockbenchAssets == null ? null : OpenBlockbenchImport, gui.QueueButton);
+        inspector = new DraftInspectorPanel(projection, shading.InvalidateDraft,
+            new(value => status = value, () => SetTool(WorkspaceTool.Entry), () => inspectRoom = false,
+                module => prefabPanel.Run("Dock approach", () => BeginPlaytest(module)), RoomAt));
         editorScene.Open();
         placement = new ViewportPlacement(projection, editorScene.Physics, Origin,
             (draft, module) => !hiddenModules.Contains(module.Id) && InRoomView(draft, module));

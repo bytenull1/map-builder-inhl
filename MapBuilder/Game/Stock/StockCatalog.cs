@@ -169,7 +169,7 @@ internal static class StockCatalog
     internal static bool IsShipRoom(string id) => id.StartsWith("stock.ship.room-", StringComparison.Ordinal);
     internal static bool HasPlant(string id) =>
         id is "stock.prop.plant" or "stock.prop.plant-brown" or "stock.prop.plant-red" or "stock.prop.plants-panel" ||
-        ReadOriginalAsset(id) is { OriginalPlant: true };
+        IsNativeKind(id, 'f');
 
     internal const string LightSwitchId = "stock.lighting.switch";
     internal const string KeypadId = "stock.prop.keypad";
@@ -265,29 +265,43 @@ internal static class StockCatalog
         return itemFallback == null ? id : $"{id}|{itemFallback}";
     }
 
-    internal static bool IsLocker(string id) => id == LockerId || ReadOriginalAsset(id) is { OriginalLocker: true };
+    internal static bool IsLocker(string id) => id == LockerId || IsNativeKind(id, 'l');
 
     internal static bool IsEvaAirlock(string id) =>
-        id == EvaAirlockId || ReadOriginalAsset(id) is { NativeOriginal: true, Category: StockCategory.Dock };
+        id == EvaAirlockId || IsNativeKind(id, 'a');
 
     internal static string OriginalId(string locator, int parentLevels, bool mirrored) =>
         $"{OriginalPrefix}{parentLevels}{(mirrored ? '-' : '+')}{locator}";
+
+    private static bool IsNativeKind(string id, char kind) =>
+        id.Length > NativeOriginalPrefix.Length + 1 && id[NativeOriginalPrefix.Length + 1] == kind &&
+        id.StartsWith(NativeOriginalPrefix, StringComparison.Ordinal) && TryNativeLocator(id, out _, out _, out _);
+
+    private static bool TryNativeLocator(string id, out int sign, out int parents, out int fallback)
+    {
+        int start = NativeOriginalPrefix.Length;
+        sign = parents = fallback = -1;
+        if (id.Length <= start + 4 || id[start] is not ('a' or 'i') ||
+            id[start + 1] is not ('g' or 'l' or 'p' or 'f' or 'a')) return false;
+        ReadOnlySpan<char> suffix = id.AsSpan(start + 2);
+        int offset = suffix.IndexOfAny('+', '-');
+        if (offset < 0 || !int.TryParse(suffix[..offset], out parents) || parents is < 0 or > 64) return false;
+        sign = start + 2 + offset;
+        fallback = id.IndexOf('|', sign + 1);
+        if (fallback >= 0 && (id[start + 1] != 'g' || parents != 0)) return false;
+        ReadOnlySpan<char> locator = id.AsSpan(sign + 1, (fallback < 0 ? id.Length : fallback) - sign - 1);
+        return locator.LastIndexOf('[') > locator.LastIndexOf('/') + 1 && locator[^1] == ']';
+    }
 
     private static StockAsset? ReadOriginalAsset(string id)
     {
         if (id.StartsWith(NativeOriginalPrefix, StringComparison.Ordinal))
         {
             int start = NativeOriginalPrefix.Length;
-            if (id.Length <= start + 4 || id[start] is not ('a' or 'i') ||
-                id[start + 1] is not ('g' or 'l' or 'p' or 'f' or 'a')) return null;
-            int sign = id.IndexOfAny(['+', '-'], start + 2);
-            if (sign < 0 || !int.TryParse(id[(start + 2)..sign], out int parents) || parents is < 0 or > 64) return null;
-            int fallbackIndex = id.IndexOf('|', sign + 1);
-            if (fallbackIndex >= 0 && (id[start + 1] != 'g' || parents != 0)) return null;
+            if (!TryNativeLocator(id, out int sign, out int parents, out int fallbackIndex)) return null;
             string locator = fallbackIndex < 0 ? id[(sign + 1)..] : id[(sign + 1)..fallbackIndex];
             int slash = locator.LastIndexOf('/');
             int bracket = locator.LastIndexOf('[');
-            if (bracket <= slash + 1 || !locator.EndsWith("]", StringComparison.Ordinal)) return null;
             return new StockAsset
             {
                 Id = id,
@@ -312,9 +326,10 @@ internal static class StockCatalog
         int levelStart = OriginalPrefix.Length;
         bool windowGlass = id.Length > levelStart && id[levelStart] == 'g';
         if (windowGlass) levelStart++;
-        int separator = id.IndexOfAny(['+', '-'], levelStart);
-        if (separator < 0 || !int.TryParse(id[levelStart..separator], out int levels) ||
-            levels is < 0 or > 64) return null;
+        ReadOnlySpan<char> suffix = id.AsSpan(levelStart);
+        int offset = suffix.IndexOfAny('+', '-');
+        if (offset < 0 || !int.TryParse(suffix[..offset], out int levels) || levels is < 0 or > 64) return null;
+        int separator = levelStart + offset;
         string path = id[(separator + 1)..];
         int last = path.LastIndexOf('/');
         int ordinal = path.LastIndexOf('[');
@@ -379,7 +394,7 @@ internal static class StockCatalog
             string name = bracket < 0 ? segment : segment[..bracket];
             int ordinal = 0;
             if (bracket >= 0 && (!segment.EndsWith("]", StringComparison.Ordinal) ||
-                !int.TryParse(segment[(bracket + 1)..^1], out ordinal) || ordinal < 0)) return null;
+                !int.TryParse(segment.AsSpan()[(bracket + 1)..^1], out ordinal) || ordinal < 0)) return null;
             if (escaped) name = Uri.UnescapeDataString(name);
             Transform? match = null;
             if (parent == null)

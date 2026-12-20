@@ -182,8 +182,15 @@ internal sealed partial class StockGeometry
             if (!boundsCollision && (node == fenceCollider ||
                 insideSource && (mesh != null || wallVariant || Array.IndexOf(details, path) >= 0)))
             {
-                solid = node.GetComponents<Collider>().Where(collider => collider.enabled && !collider.isTrigger &&
-                    (collider is BoxCollider || collider is MeshCollider shape && shape.sharedMesh != null)).ToArray();
+                solid = node.GetComponents<Collider>();
+                int count = 0;
+                foreach (Collider collider in solid)
+                {
+                    if (collider.enabled && !collider.isTrigger &&
+                        (collider is BoxCollider || collider is MeshCollider shape && shape.sharedMesh != null))
+                        solid[count++] = collider;
+                }
+                if (count != solid.Length) Array.Resize(ref solid, count);
                 colliders += solid.Length;
                 foreach (Collider collider in solid)
                 {
@@ -196,12 +203,12 @@ internal sealed partial class StockGeometry
                 }
             }
 
-            var children = new List<Part>();
+            List<Part>? children = null;
             for (int index = 0; index < node.childCount; index++)
             {
                 Transform child = node.GetChild(index);
                 if (child == emptyFood.Content) continue;
-                string childPath = path.Length == 0 ? child.name : path + "/" + child.name;
+                string childPath = details.Length == 0 ? "" : path.Length == 0 ? child.name : path + "/" + child.name;
                 bool whole = false;
                 if (original || asset.NativeOriginal && !subtree)
                 {
@@ -219,7 +226,7 @@ internal sealed partial class StockGeometry
                 else
                 {
                     whole = subtree || Array.IndexOf(details, childPath) >= 0;
-                    if (!whole && !details.Any(detail => detail.StartsWith(childPath + "/", StringComparison.Ordinal)))
+                    if (!whole && !HasDescendant(details, childPath))
                         continue;
                     bool keepRobotLight = StockCatalog.HasRobotLight(asset.Id) &&
                         child.name == "Light" && node.name == "EyeAnchor";
@@ -227,10 +234,11 @@ internal sealed partial class StockGeometry
                         continue;
                 }
                 Matrix4x4 local = Matrix4x4.TRS(child.localPosition, child.localRotation, child.localScale);
-                if (ReadPart(child, toRoot * local, childPath, whole) is { } part) children.Add(part);
+                if (ReadPart(child, toRoot * local, childPath, whole) is { } part)
+                    (children ??= []).Add(part);
             }
 
-            if (shipRoom && !subtree && children.Count == 1 && node.TryGetComponent(out RoomWall _))
+            if (shipRoom && !subtree && children is { Count: 1 } && node.TryGetComponent(out RoomWall _))
             {
                 // Foot support and preview framing use the catalog hull.
                 var measurements = (bounds, colliderBottom, colliders);
@@ -255,10 +263,18 @@ internal sealed partial class StockGeometry
                 }
             }
 
-            return mesh != null || line != null || solid.Length > 0 || children.Count > 0
-                ? new Part(node, mesh, materials, solid, children.ToArray(), mature, line,
+            return mesh != null || line != null || solid.Length > 0 || children != null
+                ? new Part(node, mesh, materials, solid, children?.ToArray() ?? [], mature, line,
                     node == fenceCollider ? node.gameObject.layer : null, isRobotLight) : null;
         }
+    }
+
+    private static bool HasDescendant(string[] details, string path)
+    {
+        foreach (string detail in details)
+            if (detail.Length > path.Length && detail[path.Length] == '/' && detail.StartsWith(path, StringComparison.Ordinal))
+                return true;
+        return false;
     }
 
     private Vector3 Reflect(Vector3 value) => mirrorX ? new Vector3(-value.x, value.y, value.z) : value;

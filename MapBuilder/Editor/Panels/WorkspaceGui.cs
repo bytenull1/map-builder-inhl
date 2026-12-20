@@ -1,18 +1,28 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MapBuilder;
 
-internal sealed class WorkspaceGui(WorkspaceStyles styles)
+internal sealed class WorkspaceGui
 {
+    private readonly WorkspaceStyles styles;
+    private readonly GUIContent heading = new();
+    private readonly Dictionary<string, string> controlNames = new();
     private static readonly Color PanelColor = new Color32(29, 29, 29, 255);
     private bool clearGuiFocus;
     private Action? guiEdit;
 
     internal bool EditingText { get; private set; }
 
-    internal WorkspacePanelControls Controls => new(Heading, Button, TextField,
-        (content, edit, style, enabled) => StyledButton(content, edit, style, enabled));
+    internal WorkspacePanelControls Controls { get; }
+
+    internal WorkspaceGui(WorkspaceStyles styles)
+    {
+        this.styles = styles;
+        Controls = new(Heading, Button, TextField,
+            (content, edit, style, enabled) => StyledButton(content, edit, style, enabled));
+    }
 
     internal void Queue(Action edit) => guiEdit = edit;
 
@@ -55,6 +65,12 @@ internal sealed class WorkspaceGui(WorkspaceStyles styles)
 
     internal void Heading(string label)
     {
+        heading.text = label;
+        Heading(heading);
+    }
+
+    internal void Heading(GUIContent label)
+    {
         Color old = GUI.contentColor;
         GUI.contentColor = new Color32(232, 232, 232, 255);
         GUILayout.Label(label, styles.HeadingStyle);
@@ -62,7 +78,12 @@ internal sealed class WorkspaceGui(WorkspaceStyles styles)
     }
 
     internal void Button(string label, Action edit, bool enabled = true, params GUILayoutOption[] options)
-        => StyledButton(new GUIContent(label), edit, styles.ButtonStyle, enabled, options);
+    {
+        bool old = GUI.enabled;
+        GUI.enabled = old && enabled;
+        if (GUILayout.Button(label, styles.ButtonStyle, options)) QueueButton(edit);
+        GUI.enabled = old;
+    }
 
     internal void StyledButton(GUIContent content, Action edit, GUIStyle style, bool enabled,
         params GUILayoutOption[] options)
@@ -78,7 +99,13 @@ internal sealed class WorkspaceGui(WorkspaceStyles styles)
 
     internal string TextField(string name, string value, params GUILayoutOption[] options)
     {
-        GUI.SetNextControlName("MapBuilder." + name);
+        // Field names are fixed control IDs, independent of draft content.
+        if (!controlNames.TryGetValue(name, out string? control))
+        {
+            control = "MapBuilder." + name;
+            controlNames.Add(name, control);
+        }
+        GUI.SetNextControlName(control);
         return GUILayout.TextField(value, styles.TextStyle, options);
     }
 }

@@ -6,7 +6,7 @@ namespace MapBuilder;
 
 internal static class EditorFields
 {
-    private static readonly string[] Axes = ["X", "Y", "Z"];
+    private static readonly GUIContent[] Axes = [new("X"), new("Y"), new("Z")];
     private static readonly GUILayoutOption[] AxisWidth = [GUILayout.Width(11f)];
     private static readonly GUILayoutOption[] FieldWidth = [GUILayout.MinWidth(28f)];
     private static readonly Dictionary<string, string[]> VectorNames = new();

@@ -149,7 +149,9 @@ internal sealed class ViewportShading(GameManager game, Scene gameScene, DraftSc
     private void HideForLod(GameObject target)
     {
         if (target == null) return;
-        foreach (Renderer renderer in target.GetComponentsInChildren<Renderer>(true))
+        using var lease = UnityEngine.Pool.ListPool<Renderer>.Get(out var renderers);
+        target.GetComponentsInChildren(true, renderers);
+        foreach (Renderer renderer in renderers)
         {
             if (!renderer.enabled) continue;
             lodHiddenRenderers.Add(renderer);

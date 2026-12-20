@@ -95,8 +95,7 @@ internal sealed partial class Workspace
     private void DrawOutliner() =>
         hierarchy.Draw(Draft, activeRoom, selectedModule, inspectRoom, isolatedRoom,
             PanelControls, styles,
-            new(() => SetTool(WorkspaceTool.Room), () => { activeRoom = null; inspectRoom = false; }, ToggleRoomIsolation,
-                SelectHierarchyRoom, SelectHierarchyModule, gui.QueueButton), selectedModules, hiddenModules, unpickableModules);
+            hierarchyActions, selectedModules, hiddenModules, unpickableModules);
 
     private void SelectHierarchyRoom(Guid id)
     {
@@ -130,8 +129,7 @@ internal sealed partial class Workspace
 
     private DraftInspectorPanel.EditContext InspectorContext() => new(Draft, activeRoom,
         canPlaytest && projection.MissingModules == 0, PanelControls, styles.WrappedLabelStyle, styles.ButtonLabelStyle, styles.ActiveButtonStyle,
-        styles.ButtonStyle, value => status = value, () => SetTool(WorkspaceTool.Entry), () => inspectRoom = false,
-        module => prefabPanel.Run("Dock approach", () => BeginPlaytest(module)), RoomAt);
+        styles.ButtonStyle);
 
     private void DrawInspector()
     {

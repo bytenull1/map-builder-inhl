@@ -94,10 +94,10 @@ internal sealed class WorkspaceGrid : IDisposable
         static int FloorStep(int value) => value >= 0 ? (value / 5) * 5 : ((value - 4) / 5) * 5;
         static int CeilStep(int value) => value >= 0 ? ((value + 4) / 5) * 5 : (value / 5) * 5;
 
-        int minX = FloorStep(Mathf.Min(draftTileBounds.MinX, camX - viewRadius, -20));
-        int maxX = CeilStep(Mathf.Max(draftTileBounds.MaxX, camX + viewRadius, 20));
-        int minZ = FloorStep(Mathf.Min(draftTileBounds.MinZ, camZ - viewRadius, -20));
-        int maxZ = CeilStep(Mathf.Max(draftTileBounds.MaxZ, camZ + viewRadius, 20));
+        int minX = FloorStep(Mathf.Min(draftTileBounds.MinX, Mathf.Min(camX - viewRadius, -20)));
+        int maxX = CeilStep(Mathf.Max(draftTileBounds.MaxX, Mathf.Max(camX + viewRadius, 20)));
+        int minZ = FloorStep(Mathf.Min(draftTileBounds.MinZ, Mathf.Min(camZ - viewRadius, -20)));
+        int maxZ = CeilStep(Mathf.Max(draftTileBounds.MaxZ, Mathf.Max(camZ + viewRadius, 20)));
 
         const int maxSpan = 240;
         if (maxX - minX > maxSpan)
