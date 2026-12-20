@@ -13,27 +13,38 @@ internal sealed class AssetThumbnails(IReadOnlyList<StockAsset> catalog, ManualL
     internal static readonly Color PreviewColor = new Color32(54, 54, 54, 255);
     private readonly Dictionary<string, RenderTexture> thumbnails = [];
     private readonly HashSet<string> attemptedThumbnails = [];
+    private RenderTexture? preview;
+    private string? previewId;
+    private string? attemptedPreview;
     private Camera? thumbnailCamera;
     private Light? thumbnailLight;
     private int nextThumbnail;
+    private int[]? matches;
+    private int nextMatch;
 
     internal void Update(StockAsset selected, int[] matchingAssets)
     {
-        GetThumbnail(selected.Id);
-        if (attemptedThumbnails.Add(selected.Id))
+        RenderTexture? card = GetThumbnail(selected.Id);
+        bool needsCard = attemptedThumbnails.Add(selected.Id);
+        if (needsCard || (card != null && attemptedPreview != selected.Id))
         {
-            RenderThumbnail(selected);
+            attemptedPreview = selected.Id;
+            previewId = null;
+            RenderThumbnail(selected, selectedPreview: true);
             return;
         }
-        if (matchingAssets.Length > 0)
+        // The browser replaces the index array whenever the filter or catalog changes.
+        if (matches != matchingAssets)
         {
-            foreach (int index in matchingAssets)
-            {
-                StockAsset visible = catalog[index];
-                if (!attemptedThumbnails.Add(visible.Id)) continue;
-                RenderThumbnail(visible);
-                return;
-            }
+            matches = matchingAssets;
+            nextMatch = 0;
+        }
+        while (nextMatch < matchingAssets.Length)
+        {
+            StockAsset visible = catalog[matchingAssets[nextMatch++]];
+            if (!attemptedThumbnails.Add(visible.Id)) continue;
+            RenderThumbnail(visible);
+            return;
         }
         while (nextThumbnail < catalog.Count)
         {
@@ -50,17 +61,31 @@ internal sealed class AssetThumbnails(IReadOnlyList<StockAsset> catalog, ManualL
         if (texture != null && texture.IsCreated()) return texture;
         thumbnails.Remove(id);
         attemptedThumbnails.Remove(id);
+        nextMatch = nextThumbnail = 0;
         DisposeThumbnail(texture);
         return null;
     }
 
-    private void RenderThumbnail(StockAsset asset)
+    internal RenderTexture? GetPreview(string id)
+    {
+        if (id == previewId && preview != null)
+        {
+            if (preview.IsCreated()) return preview;
+            attemptedPreview = null;
+            previewId = null;
+        }
+        return GetThumbnail(id);
+    }
+
+    private void RenderThumbnail(StockAsset asset, bool selectedPreview = false)
     {
         StockGeometry? stock = resolveGeometry(asset);
         if (stock == null) return;
 
         GameObject? model = null;
         RenderTexture? texture = null;
+        RenderTexture? temporary = null;
+        RenderTexture previous = RenderTexture.active;
         try
         {
             if (thumbnailCamera == null)
@@ -116,10 +141,39 @@ internal sealed class AssetThumbnails(IReadOnlyList<StockAsset> catalog, ManualL
                     (center - (center + (direction + new Vector3(-0.35f, 0.45f, 0.25f)).normalized * 5f)).normalized);
                 thumbnailLight.enabled = true;
             }
-            texture = new RenderTexture(128, 128, 16) { name = $"Map Builder {asset.Name}" };
-            thumbnailCamera.targetTexture = texture;
+            if (selectedPreview)
+            {
+                if (preview == null)
+                {
+                    preview = new RenderTexture(512, 512, 16)
+                    {
+                        name = "Map Builder selected asset",
+                        useMipMap = true,
+                        filterMode = FilterMode.Trilinear
+                    };
+                }
+                thumbnailCamera.targetTexture = preview;
+            }
+            else
+            {
+                temporary = RenderTexture.GetTemporary(256, 256, 16);
+                temporary.filterMode = FilterMode.Bilinear;
+                thumbnailCamera.targetTexture = temporary;
+            }
             thumbnailCamera.Render();
-            if (!texture.IsCreated()) throw new InvalidOperationException("The thumbnail render target was not created.");
+            RenderTexture source = thumbnailCamera.targetTexture;
+            if (!source.IsCreated()) throw new InvalidOperationException("The thumbnail render target was not created.");
+            if (selectedPreview) previewId = asset.Id;
+            if (thumbnails.ContainsKey(asset.Id)) return;
+
+            // Downsample once and keep only a small, depth-free texture for each card.
+            texture = new RenderTexture(128, 128, 0)
+            {
+                name = $"Map Builder {asset.Name}",
+                useMipMap = true,
+                filterMode = FilterMode.Trilinear
+            };
+            Graphics.Blit(source, texture);
             thumbnails.Add(asset.Id, texture);
             texture = null;
         }
@@ -129,8 +183,10 @@ internal sealed class AssetThumbnails(IReadOnlyList<StockAsset> catalog, ManualL
         }
         finally
         {
+            RenderTexture.active = previous;
             if (thumbnailLight != null) thumbnailLight.enabled = false;
             if (thumbnailCamera != null) thumbnailCamera.targetTexture = null;
+            if (temporary != null) RenderTexture.ReleaseTemporary(temporary);
             if (model != null)
             {
                 model.SetActive(false);
@@ -159,6 +215,10 @@ internal sealed class AssetThumbnails(IReadOnlyList<StockAsset> catalog, ManualL
     public void Dispose()
     {
         foreach (RenderTexture texture in thumbnails.Values) DisposeThumbnail(texture);
+        DisposeThumbnail(preview);
+        preview = null;
+        previewId = null;
+        attemptedPreview = null;
         thumbnails.Clear();
         attemptedThumbnails.Clear();
     }

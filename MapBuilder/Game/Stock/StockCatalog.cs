@@ -248,9 +248,12 @@ internal static class StockCatalog
 
     internal static StockAsset? Find(IReadOnlyList<StockAsset> catalog, string id)
     {
+        // Original station locators are embedded in the ID, outside the stock and imported catalogs.
+        if (id.StartsWith(NativeOriginalPrefix, StringComparison.Ordinal) ||
+            id.StartsWith(OriginalPrefix, StringComparison.Ordinal)) return ReadOriginalAsset(id);
         for (int i = 0; i < catalog.Count; i++)
             if (catalog[i].Id == id && !catalog[i].ArchivedPackageModel) return catalog[i];
-        return ReadOriginalAsset(id);
+        return null;
     }
 
     private const string OriginalPrefix = "original:";

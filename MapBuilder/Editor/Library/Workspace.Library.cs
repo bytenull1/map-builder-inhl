@@ -78,6 +78,7 @@ internal sealed partial class Workspace
         string? recoveryWarning = draftSession.Replace(draft, path, fromRecovery, fromTemplate, source,
             beforeActivate, () => SetTool(WorkspaceTool.Select));
         wiringState = null;
+        guides.InvalidateWiring();
         wiringButtons.Clear();
         hiddenModules.Clear();
         unpickableModules.Clear();

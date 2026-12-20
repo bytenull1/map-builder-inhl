@@ -37,11 +37,12 @@ internal sealed class ViewportSelectionOutline(ManualLogSource log) : IDisposabl
         try
         {
             GeometryUtility.CalculateFrustumPlanes(camera, frustum);
+            int cullingMask = camera.cullingMask;
             bool previewOutlined = false;
             Color tint = Workspace.AccentColor;
             if (preview is { } placement)
             {
-                previewOutlined = CollectMeshes(placement.Root, camera.cullingMask);
+                previewOutlined = CollectMeshes(placement.Root, cullingMask);
                 tint = placement.Tint;
             }
             else if (selection != null)
@@ -49,13 +50,13 @@ internal sealed class ViewportSelectionOutline(ManualLogSource log) : IDisposabl
                 foreach (Guid id in selection)
                 {
                     if (projection.TryGetInstance(id, out Instance? instance) &&
-                        CollectMeshes(instance.Object, camera.cullingMask)) outlined.Add(id);
+                        CollectMeshes(instance.Object, cullingMask)) outlined.Add(id);
                 }
             }
             if (selectedParts.Count > 0)
             {
                 EnsureResources(Mathf.RoundToInt(view.width), Mathf.RoundToInt(view.height));
-                Render(camera);
+                Render(camera, cullingMask);
                 GUI.DrawTexture(view, outline, ScaleMode.StretchToFill, true, 0f, tint, 0f, 0f);
             }
             return (outlined, previewOutlined);
@@ -106,12 +107,27 @@ internal sealed class ViewportSelectionOutline(ManualLogSource log) : IDisposabl
         if (renderer == null || !renderer.enabled || renderer.forceRenderingOff ||
             renderer.shadowCastingMode == ShadowCastingMode.ShadowsOnly ||
             (cullingMask & (1 << renderer.gameObject.layer)) == 0 ||
-            !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null) return false;
+            !renderer.TryGetComponent(out MeshFilter filter)) return false;
         mesh = filter.sharedMesh;
-        return mesh.subMeshCount > 0;
+        return mesh != null && mesh.subMeshCount > 0;
     }
 
-    private void Render(Camera camera)
+    // Only geometry in front of the farthest selected bounds can occlude the mask.
+    // Tighten the CPU culling plane only. Depth and mask passes still use the same projection.
+    private void LimitOccluderDepth()
+    {
+        ref Plane far = ref frustum[5];
+        Vector3 forward = -far.normal;
+        float limit = float.NegativeInfinity;
+        foreach (MeshRenderer renderer in selectedRenderers)
+        {
+            Bounds bounds = renderer.bounds;
+            limit = Mathf.Max(limit, Vector3.Dot(forward, bounds.center) + bounds.extents.magnitude);
+        }
+        far.distance = Mathf.Min(far.distance, limit + 0.01f);
+    }
+
+    private void Render(Camera camera, int cullingMask)
     {
         RenderTexture previous = RenderTexture.active;
         bool srgb = GL.sRGBWrite;
@@ -124,11 +140,12 @@ internal sealed class ViewportSelectionOutline(ManualLogSource log) : IDisposabl
             GL.modelview = camera.worldToCameraMatrix;
             GL.LoadProjectionMatrix(camera.projectionMatrix);
             SetPass(depthMaterial);
+            LimitOccluderDepth();
             camera.transform.parent.GetComponentsInChildren(false, renderers);
             foreach (MeshRenderer renderer in renderers)
             {
-                if (!TryGetVisibleMesh(renderer, camera.cullingMask, out Mesh? mesh) || selectedRenderers.Contains(renderer) ||
-                    !GeometryUtility.TestPlanesAABB(frustum, renderer.bounds)) continue;
+                if (renderer == null || !GeometryUtility.TestPlanesAABB(frustum, renderer.bounds) ||
+                    selectedRenderers.Contains(renderer) || !TryGetVisibleMesh(renderer, cullingMask, out Mesh? mesh)) continue;
                 renderer.GetSharedMaterials(materials);
                 Matrix4x4 matrix = renderer.localToWorldMatrix;
                 for (int index = 0; index < materials.Count; index++)

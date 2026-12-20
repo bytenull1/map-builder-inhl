@@ -9,6 +9,7 @@ internal sealed partial class Workspace
 
     internal static void FillRect(Rect rect, Color color)
     {
+        if (Event.current.type != EventType.Repaint) return;
         Color old = GUI.color;
         GUI.color = color;
         GUI.DrawTexture(rect, Texture2D.whiteTexture);

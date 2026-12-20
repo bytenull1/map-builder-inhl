@@ -96,15 +96,29 @@ internal sealed class ViewportGuides(Camera camera, Vector3 origin, DraftScenePr
         if (selection.HandlePivot is { } pivot) DrawHandles(pivot, selection.HandleAxes, selection.Move);
     }
 
+    private readonly List<(Guid Source, Guid Target)> connections = [];
+    private int wiringVersion = -1;
+
+    internal void InvalidateWiring() => wiringVersion = -1;
+
     private void DrawWiring(StationDraft draft, SceneSelection selection)
     {
         if (!selection.ShowWiring && selection.Selected.Count == 0) return;
-        foreach (StationModule module in draft.Modules.Values)
+        if (wiringVersion != draft.Version)
         {
-            if ((module.Wire?.TargetId ?? module.ControlsDoorId) is not { } id ||
-                (!selection.ShowWiring && !selection.Selected.Contains(module.Id) && !selection.Selected.Contains(id)) ||
-                !projection.TryGetInstance(module.Id, out Instance? source) || !source.Object.activeSelf ||
-                !projection.TryGetInstance(id, out Instance? target) || !target.Object.activeSelf) continue;
+            connections.Clear();
+            foreach (StationModule module in draft.Modules.Values)
+            {
+                if ((module.Wire?.TargetId ?? module.ControlsDoorId) is { } targetId)
+                    connections.Add((module.Id, targetId));
+            }
+            wiringVersion = draft.Version;
+        }
+        foreach (var (sourceId, targetId) in connections)
+        {
+            if ((!selection.ShowWiring && !selection.Selected.Contains(sourceId) && !selection.Selected.Contains(targetId)) ||
+                !projection.TryGetInstance(sourceId, out Instance? source) || !source.Object.activeSelf ||
+                !projection.TryGetInstance(targetId, out Instance? target) || !target.Object.activeSelf) continue;
 
             Vector3 a = Endpoint(source.Module);
             Vector3 b = Endpoint(target.Module);

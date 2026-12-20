@@ -69,11 +69,15 @@ internal sealed class WorkspaceGui
         Heading(heading);
     }
 
-    internal void Heading(GUIContent label)
+    internal void Heading(GUIContent label) =>
+        DrawHeading(GUILayoutUtility.GetRect(label, styles.HeadingStyle), label, styles.HeadingStyle);
+
+    internal static void DrawHeading(Rect rect, GUIContent label, GUIStyle style)
     {
+        if (Event.current.type != EventType.Repaint) return;
         Color old = GUI.contentColor;
         GUI.contentColor = new Color32(232, 232, 232, 255);
-        GUILayout.Label(label, styles.HeadingStyle);
+        GUI.Label(rect, label, style);
         GUI.contentColor = old;
     }
 

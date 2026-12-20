@@ -12,7 +12,7 @@ internal sealed partial class Workspace
     private void DrawCatalog() =>
         assetBrowser.Draw(panelLayout.MainWidth, panelLayout.CatalogHeight, assetIndex,
             browserControls,
-            new(styles.FooterStyle, styles.ButtonLabelStyle, styles.ButtonStyle, styles.ActiveButtonStyle, styles.AssetLabelStyle, styles.AssetFunctionStyle, styles.AssetCardStyle, styles.ActiveAssetCardStyle));
+            new(styles.FooterStyle, styles.ButtonLabelStyle, styles.ButtonStyle, styles.ActiveButtonStyle, styles.AssetLabelStyle, styles.AssetFunctionStyle, styles.AssetCardStyle, styles.ActiveAssetCardStyle, styles.HeadingStyle));
 
     private void OpenBlockbenchImport()
     {

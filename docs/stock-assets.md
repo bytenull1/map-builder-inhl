@@ -10,7 +10,9 @@ assemblies. Source meshes remain readable in inactive rooms.
 `PivotOffset` and `YawOffset` align the source to floor and +Z. `PlacementYaw` sets initial
 placement and thumbnail rotation. Saved poses persist. Thumbnails use studio lighting,
 category views, and optional `PreviewDirection` and Z-axis `PreviewRoll`. Grid and large
-previews use the same angles. Wall status and Status screen text faces the camera upright.
+previews use the same angles. Cards use downsampled 128-pixel textures. A single 512-pixel
+render target supplies the selected preview so enlarging it preserves detail.
+Wall status and Status screen text faces the camera upright.
 Pilot console shows controls looking toward its display. Visible or selected cards regenerate
 lost targets within budget, and editor close frees them.
 
