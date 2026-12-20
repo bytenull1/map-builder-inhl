@@ -67,7 +67,8 @@ internal sealed class AssetBrowserPanel(IReadOnlyList<StockAsset> catalog, Asset
         {
             catalogFilter = filter;
             ResetCatalogMatches();
-        });
+        }
+    );
 
     internal void Draw(float width, float height, int selectedIndex, Controls gui, Styles styles)
     {
