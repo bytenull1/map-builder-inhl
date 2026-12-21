@@ -53,7 +53,7 @@ on undock. Oxygen capacity is zero for a shuttle without oxygen tanks.
 
 | Native `SpaceObject` level | Active station geometry |
 | --- | --- |
-| **Loaded** (`contentParent`) | Full station, rooms, interactions, and lights. |
+| **Loaded** (`contentParent`) | Full station shell with room contents loaded as needed. |
 | **Optimized** (`optimizedParent`) | Merged exterior meshes and coarse room colliders. Batches renderers only when all materials can merge, disabling their originals. Glass and other fallback renderers keep their meshes and sorting. |
 | **LOD** (`LODParent`) | Batched silhouette with discovery and scanner behavior and no solid colliders. Preserves structural and terrain scale and custom terrain facets. Omits railings, fences, and safety gates, as do the stock silhouettes. |
 
@@ -65,6 +65,10 @@ On undock, the hatch closes before content deactivates. Approach, docking, board
 return, and reload use stock `SpaceObject.SetOptimizationLevel`. Map Builder owns generated
 meshes from allocation and releases them on build failure or station destruction. The editor
 releases preview meshes on rebuild, failure, or close. Stock meshes and materials stay shared.
+
+When docking or reloading a docked save, Map Builder keeps the collar room and occupied rooms
+loaded. Vacant rooms served by linked gates or elevators unload until approached through those
+transitions. Rooms without either transition stay loaded so open passages remain usable.
 
 ## Save and restore
 
@@ -79,9 +83,11 @@ restore room-local pose or inventory/hand slots. A failed room build logs the it
 room IDs. Assign a stocked suit locker to a room so its initial suit saves as a native item.
 Taken suits leave an empty locker on reload. Suits left in it return to the holder.
 
-A [Grabbable Blockbench import](custom-models.md) maps its module ID to a per-placement native
-item ID. The game restores its room and pose or equipped hand after rooms register. A physics
-grab reloads as a loose item at the saved pose. A deleted item record leaves the placement empty.
+[Catalog pickups](stock-assets.md#loose-pickups) and [Grabbable Blockbench imports](custom-models.md)
+map their module IDs to per-placement native item IDs. Catalog pickups on older placed stations
+start at their authored poses when the station next loads. The game restores room, pose, equipped
+hand, and item state such as remaining servings after rooms register. A physics grab reloads as
+a loose item at the saved pose. A deleted item record leaves the placement empty.
 
 Missing assets log the asset ID and leave pose, ownership, links, and native Grabbable records
 in the snapshot. Restore a missing import before loading a save with it equipped, since the

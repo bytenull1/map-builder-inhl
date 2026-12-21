@@ -79,20 +79,21 @@ native cleaning.
 
 #### Loose pickups
 
-**Props → Loose items** cards and pickups listed elsewhere are **Interactive** in Playtest.
+**Props → Loose items** cards and pickups listed elsewhere are **Interactive** in Playtest
+and at docked Campaign stations.
 Fixed pipework, decorative sprinkler, and furniture-sized cases are **Static**.
 
 | Pickups | Stock behavior |
 | --- | --- |
-| Food and drink, empty packages | Stock servings and consumption. Crushed can and five open packages are empty geometry pickups. |
+| Food and drink, empty packages | Stock servings and consumption. The crushed can and five open packages start empty and can go directly into a trash bin. |
 | Tablets and manuals | Forms, notepad, manuals, and stash tablet keep handheld UI. Broken tablet is a pickup and stash tablet has no campaign target. |
 | Desk rack and chips | Empty rack accepts and ejects chips. Catalog chips have no campaign sequence. |
 | Radio and hats | Radio uses native buttons and pickup geometry with Playtest playback. Festive and Pirate hats are model pickups. |
 | Seeds and crops | Green, Lime, and Pink seeds plant in empty pots or hydroponics. Harvested crops are native pickups. |
 | Other loose items | Canisters, ore, supplies, wearables, cargo, lamps, pipe joints, toys, trophies, scrap, and clutter use native pickups. Bomb and cure potion have no activation. |
 
-Canisters also use native pickups in Campaign. Other catalog pickups use their existing campaign
-assembly. See [Playtest item state](playtest.md#handle-loose-items).
+See [Playtest item state](playtest.md#handle-loose-items) and
+[Campaign item saves](campaign-stations.md#save-and-restore).
 
 <a id="static-ship-controller-props"></a>
 

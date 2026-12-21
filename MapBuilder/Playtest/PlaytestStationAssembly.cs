@@ -64,7 +64,7 @@ internal static class PlaytestStationAssembly
         {
             var (asset, source, geometry) = sources[record.AssetId];
             Room? owner = record.RoomId is { } room && IsRoomContent(asset) ? rooms[room] : null;
-            bool looseItem = asset.OriginalActive && (asset.PersistentItem || asset.PlaytestPickup != StockPickup.None);
+            bool looseItem = asset.OriginalActive && asset.PersistentItem;
             if (owner == null && (asset.Id == StockCatalog.MiningDrillId || looseItem))
             {
                 if (exteriorItems == null) exteriorItems = CreateRoom(root.transform, "Exterior items", default, nextId(), []);

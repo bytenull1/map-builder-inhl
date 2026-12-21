@@ -50,7 +50,7 @@ internal static class StationAssembly
         }
 
         bool playtestDrill = playtest && asset.Id == StockCatalog.MiningDrillId;
-        bool nativePickup = playtest && asset.PlaytestPickup == StockPickup.Native;
+        bool nativePickup = itemData != null && asset.PlaytestPickup == StockPickup.Native;
         if (asset.Native || asset.StockCanister || playtestDrill || nativePickup)
         {
             // Keep native props as direct children of room.ContentParent (2 levels below Room) so items spawned
@@ -172,12 +172,14 @@ internal static class StationAssembly
             if (itemData != null && (asset.OriginalItem || asset.StockCanister || nativePickup) &&
                 native.TryGetComponent(out Grabbable item))
             {
-                if (nativePickup)
+                if (nativePickup && playtest)
                 {
                     itemData.GameObjectData.Position = native.transform.localPosition;
                     itemData.GameObjectData.Rotation = native.transform.localRotation;
                 }
                 StationPropBindings.PrepareOriginalItem(item, itemData, stationEnvironment != null);
+                if (nativePickup && !playtest && !asset.StockCanister)
+                    item.CachedRigidbody.isKinematic = itemData.appliedGravity;
             }
             if (record.Suit != LockerSuit.None)
                 StationLockerBindings.PrepareLockerSuit(native, record, room, campaignLockerContents);
@@ -193,13 +195,13 @@ internal static class StationAssembly
             buildCabinet(instance, scale);
             return instance;
         }
-        bool modelPickup = playtest && asset.PlaytestPickup == StockPickup.Geometry;
+        bool modelPickup = itemData != null && asset.PlaytestPickup == StockPickup.Geometry;
         geometry.ApplyVisual(instance, scale, solid: !asset.VisualOnly && !modelPickup, plant: record.Plant,
             walls: record.ShipWalls, robotLight: record.EffectiveRobotLight);
         if (record.AssetId == StationWiring.DisplayId)
             HatchStatusReadout.Build(source, instance, record.Wire != null);
         if (itemData != null && room != null)
-            ImportedItemBindings.Prepare(instance, room, itemData, modelPickup ? geometry.Bounds : null);
+            ImportedItemBindings.Prepare(instance, room, itemData, geometry.Bounds, asset);
         return instance;
     }
 
@@ -207,10 +209,12 @@ internal static class StationAssembly
         StockAsset asset, string? prefabName = null)
     {
         var data = new GrabbableData(id, room.Data.ID, prefabName ?? record.AssetId) { useGravity = useGravity, isActive = true };
-        data.GameObjectData.Position = asset.StockCanister
+        data.GameObjectData.Position = asset.StockCanister || asset.PlaytestPickup == StockPickup.Native
             ? record.Pose.position + record.Pose.rotation * Vector3.Scale(asset.Offset, record.Scale)
             : record.Pose.position;
-        data.GameObjectData.Rotation = record.Pose.rotation;
+        data.GameObjectData.Rotation = asset.PlaytestPickup == StockPickup.Native && !asset.StockCanister
+            ? record.Pose.rotation * asset.Orientation
+            : record.Pose.rotation;
         return data;
     }
 

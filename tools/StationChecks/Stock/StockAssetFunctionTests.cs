@@ -84,20 +84,22 @@ public sealed class StockAssetFunctionTests
     [InlineData("stock.prop.harvested-green")]
     [InlineData("stock.prop.harvested-lime")]
     [InlineData("stock.prop.harvested-pink")]
-    public void GardenItemsAreInteractiveInPlaytest(string id)
+    public void GardenItemsUseNativePickups(string id)
     {
         StockAsset asset = Assert.Single(Catalog, asset => asset.Id == id);
         Assert.Equal(StockPickup.Native, asset.PlaytestPickup);
         Assert.False(asset.Native);
+        Assert.True(asset.PersistentItem);
         Assert.Equal("Interactive", StockCatalog.FunctionLabel(asset));
     }
 
     [Fact]
-    public void AllLooseItemCardsHavePlaytestPickupBehavior()
+    public void AllLooseItemCardsArePickupsInBothModes()
     {
         Assert.All(Array.FindAll(Catalog, asset => asset.PropSection == PropSection.LooseItems), asset =>
         {
             Assert.NotEqual(StockPickup.None, asset.PlaytestPickup);
+            Assert.True(asset.PersistentItem);
             Assert.Equal("Interactive", StockCatalog.FunctionLabel(asset));
         });
     }
@@ -109,7 +111,7 @@ public sealed class StockAssetFunctionTests
         Assert.Equal(StockPickup.Native, radio.PlaytestPickup);
         Assert.Equal("Resources:Prefabs/Items/Radio", radio.Source);
         Assert.False(radio.UsesStockScale);
-        Assert.False(radio.PersistentItem);
+        Assert.True(radio.PersistentItem);
     }
 
     [Theory]
@@ -124,7 +126,18 @@ public sealed class StockAssetFunctionTests
         StockAsset asset = Assert.Single(Catalog, asset => asset.Id == $"stock.prop.{suffix}");
         Assert.Equal(StockPickup.Geometry, asset.PlaytestPickup);
         Assert.StartsWith("Resources:models/", asset.Source, StringComparison.OrdinalIgnoreCase);
-        Assert.False(asset.PersistentItem);
+        Assert.True(asset.PersistentItem);
+        Assert.True(asset.TrashPickup);
+    }
+
+    [Theory]
+    [InlineData("festive-hat")]
+    [InlineData("pirate-hat")]
+    public void ModelHatsKeepTheirStockTrashRestriction(string suffix)
+    {
+        StockAsset asset = Assert.Single(Catalog, asset => asset.Id == $"stock.prop.{suffix}");
+        Assert.Equal(StockPickup.Geometry, asset.PlaytestPickup);
+        Assert.False(asset.TrashPickup);
     }
 
     [Fact]

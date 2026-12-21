@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Space;
 using Space.Enums;
 using UnityEngine;
@@ -8,15 +9,22 @@ namespace MapBuilder;
 internal sealed class CampaignStation : SpaceStation
 {
     private Room? entry;
+    private HashSet<Room> cullableRooms = [];
+    private bool stageRooms;
 
     internal GeneratedMeshes ShellMeshes { get; } = new();
 
-    internal void Prepare(Room entryRoom)
+    internal void Prepare(Room entryRoom, HashSet<Room> roomsWithTransitions)
     {
         entry = entryRoom;
+        cullableRooms = roomsWithTransitions;
         // The stock Docker opens the hatch on dock and closes it on undock.
         Docker.Door.Lock();
-        Docker.OnDocked.AddListener(_ => Docker.Door.Unlock());
+        Docker.OnDocked.AddListener(_ =>
+        {
+            Docker.Door.Unlock();
+            stageRooms = true;
+        });
         Docker.OnUndock.AddListener(_ =>
         {
             // Close immediately before SpaceObject deactivates contentParent for Optimized/LOD.
@@ -35,6 +43,28 @@ internal sealed class CampaignStation : SpaceStation
     }
 
     public override void DockRefresh() { }
+
+    private void LateUpdate()
+    {
+        if (!stageRooms || Optimized || !Docker.IsDocked || SceneLoader.Instance.initializationStage) return;
+        stageRooms = false;
+        // Dock initialization skips the normal room setup. Keep the entry, occupied rooms,
+        // and rooms without a transition trigger reachable after either docking path.
+        foreach (Room room in Rooms)
+        {
+            bool load = room == entry || !cullableRooms.Contains(room);
+            if (!load)
+            {
+                foreach (Player player in Players.All)
+                {
+                    if (player == null || (player.CurrentRoom != room && !room.Contains(player.transform.position))) continue;
+                    load = true;
+                    break;
+                }
+            }
+            if (room.ContentEnabled != load) room.SetContentEnabled(load);
+        }
+    }
 
     private new void OnDestroy()
     {

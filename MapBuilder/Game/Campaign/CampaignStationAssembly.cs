@@ -67,7 +67,7 @@ internal static class CampaignStationAssembly
             HashSet<uint> usedIds = [stationId, atmosphereId, .. roomIds.Values];
             var evaIds = CampaignEvaExterior.ReadIds(placement);
             if (evaIds is { } storedEva) ReserveEvaIds(storedEva);
-            var items = new CampaignImportedItems(game, save, placement, geometryRoot.transform, usedIds);
+            var items = new CampaignStationItems(game, save, placement, geometryRoot.transform, usedIds);
             items.RestoreExterior();
             Dictionary<Guid, uint>? lockerContents = draft.Modules.Values.Any(module => module.Suit != LockerSuit.None)
                 ? placement.LockerContents : null;
@@ -84,7 +84,7 @@ internal static class CampaignStationAssembly
                 if (asset.PersistentItem && asset.OriginalActive && !items.Prepare(record, asset, ref owner, out itemData)) continue;
                 GameObject module = CreateModule(owner != null ? owner.ContentParent : geometryRoot.transform,
                     record, asset, source, geometry, owner, lockerContents, itemData, stationEnvironment: atmosphere);
-                if (itemData != null) items.Add(module.GetComponent<Grabbable>(), asset.StockCanister);
+                if (itemData != null) items.Add(module.GetComponent<Grabbable>(), asset);
                 moduleObjects[record.Id] = module;
                 if (draft.Links.TryGetValue(record.Id, out DoorwayLink? link))
                 {
@@ -123,7 +123,13 @@ internal static class CampaignStationAssembly
             ApplyExteriorLightBudget(geometryRoot.transform);
             var evaExterior = WireEvaAirlocks(geometryRoot.transform, rooms.Values, atmosphere, GetEvaIds,
                 restoreExterior: evaIds.HasValue);
-            WireElevators(geometryRoot.transform, rooms.Values);
+            HashSet<Room> cullableRooms = WireElevators(geometryRoot.transform, rooms.Values);
+            foreach (var (id, link) in draft.Links)
+            {
+                if (!moduleGates.ContainsKey(id)) continue;
+                cullableRooms.Add(rooms[link.BackRoomId]);
+                cullableRooms.Add(rooms[link.FrontRoomId]);
+            }
             WireStationSystems(geometryRoot.transform, isPlaytest: false);
             ShipyardBindings.Wire(geometryRoot.transform, docker, playtest: false);
             GameObject optimizedParent = OptimizedStationShell.Build(root.transform, station, draft, sources, layoutLocalPos, layoutLocalRot);
@@ -134,7 +140,7 @@ internal static class CampaignStationAssembly
             Room entryRoom = rooms[entry.Id];
             CampaignGameBindings.PrepareCampaignStation(station, stock.Owner, docker, rooms.Values.ToArray(), atmosphere, teleport,
                 contentParent, optimizedParent, lodParent);
-            station.Prepare(entryRoom);
+            station.Prepare(entryRoom, cullableRooms);
             foreach (Refiller refiller in geometryRoot.GetComponentsInChildren<Refiller>(true))
             {
                 if (!refiller.Initialized) refiller.Init(station);

@@ -8,6 +8,7 @@ using HarmonyLib;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Space.Data;
+using UnityEngine;
 
 using static MapBuilder.CampaignGameBindings;
 
@@ -20,6 +21,7 @@ internal static class CampaignSaveBindings
         internal HashSet<Grabbable> Items { get; } = [];
     }
     private static readonly ConditionalWeakTable<SaveData, CampaignItemLoad> CampaignItemLoads = new();
+    private static readonly ConditionalWeakTable<SaveData, Dictionary<uint, Grabbable>> CampaignItemLookup = new();
 
     private static ManualLogSource? campaignLog;
 
@@ -28,11 +30,37 @@ internal static class CampaignSaveBindings
         campaignLog = log;
         harmony.Patch(CampaignMethod(typeof(Grabbable), nameof(Grabbable.ApplyData)),
             prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(DeferCampaignItemParent)));
+        harmony.Patch(CampaignMethod(typeof(GameManager), nameof(GameManager.FindObjectByID), typeof(uint)),
+            prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(FindCampaignItem)));
         Transpile(nameof(SaveParser.WriteSaveFile), typeof(SaveData), nameof(RouteSaveWrite));
         Transpile(nameof(SaveParser.ReadSaveFile), typeof(string), nameof(RouteSaveRead));
 
         void Transpile(string method, Type parameter, string hook) => harmony.Patch(
             CampaignMethod(typeof(SaveParser), method, parameter), transpiler: new HarmonyMethod(typeof(CampaignSaveBindings), hook));
+    }
+
+    internal static void RegisterCampaignItem(SaveData save, Grabbable item)
+    {
+        StationComponentBindings.RegisterTransient(item);
+        // The game's search checks only the first ISavable on a GameObject. Some foods put
+        // their serving data component ahead of the Grabbable used by the inventory.
+        if (!ReferenceEquals(item.GetComponent<ISavable>(), item))
+            CampaignItemLookup.GetOrCreateValue(save).Add(item.EditorID, item);
+    }
+
+    private static bool FindCampaignItem(GameManager __instance, uint __0, ref GameObject __result, bool __runOriginal)
+    {
+        if (!__runOriginal || __0 < 1000000) return true;
+        SceneLoader loader = SceneLoader.Instance;
+        if (loader == null || !CampaignItemLookup.TryGetValue(loader.SaveData, out var items) ||
+            !items.TryGetValue(__0, out Grabbable item)) return true;
+        if (item == null || item.EditorID != __0 || item.gameObject.scene != __instance.gameObject.scene)
+        {
+            items.Remove(__0);
+            return true;
+        }
+        __result = item.gameObject;
+        return false;
     }
 
     private static IEnumerable<CodeInstruction> RouteSaveWrite(IEnumerable<CodeInstruction> instructions)

@@ -67,7 +67,10 @@ internal sealed class StockAsset
     internal bool NativeOriginal { get; init; }
     internal bool OriginalActive { get; init; } = true;
     internal bool StockCanister => StockCatalog.IsStockCanister(Id);
-    internal bool PersistentItem => GrabbableImport || StockCanister || NativeOriginal && OriginalItem;
+    internal bool TrashPickup => Id is "stock.prop.crushed-can" or "stock.prop.cereal-open" or
+        "stock.prop.fish-can-open" or "stock.prop.granola-open" or "stock.prop.meatballs-open" or "stock.prop.juice-open";
+    internal bool PersistentItem => GrabbableImport || StockCanister || PlaytestPickup != StockPickup.None ||
+        NativeOriginal && OriginalItem;
     internal bool OriginalItem { get; init; }
     internal bool OriginalLocker { get; init; }
     internal bool OriginalPlant { get; init; }

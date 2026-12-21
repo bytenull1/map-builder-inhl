@@ -7,13 +7,13 @@ using UnityEngine;
 namespace MapBuilder;
 
 /// <summary>Maps authored placements to the native loose item records for one campaign station.</summary>
-internal sealed class CampaignImportedItems(GameManager game, SaveData save, CampaignPlacementRecord placement, Transform layout,
+internal sealed class CampaignStationItems(GameManager game, SaveData save, CampaignPlacementRecord placement, Transform layout,
     HashSet<uint> ids)
 {
     private readonly Dictionary<Guid, uint> slots = new(placement.LooseItems);
     private readonly List<SaveObjectData> created = [];
     private readonly List<Grabbable> instances = [];
-    private readonly List<ResourceContainer> canisters = [];
+    private readonly List<Action> registerAttachments = [];
     private Room? exterior;
 
     internal void RestoreExterior()
@@ -27,7 +27,7 @@ internal sealed class CampaignImportedItems(GameManager game, SaveData save, Cam
         if (slots.TryGetValue(module.Id, out uint id))
         {
             if (id < 1000000 || !ids.Add(id) || game.FindObjectByID(id) != null)
-                throw new InvalidDataException($"Imported item {module.Id} conflicts with campaign object ID {id}.");
+                throw new InvalidDataException($"Station item {module.Id} conflicts with campaign object ID {id}.");
             SaveObjectData existing = save.GetObjectData(id);
             if (existing == null || existing is GrabbableData { isDestroyed: true })
             {
@@ -44,6 +44,7 @@ internal sealed class CampaignImportedItems(GameManager game, SaveData save, Cam
             ids.Add(id);
             bool indoor = room != null;
             data = StationAssembly.InitialItemData(id, room != null ? room : ExteriorRoom(), module, indoor, asset);
+            data.appliedGravity = !asset.StockCanister && asset.PlaytestPickup != StockPickup.None;
             created.Add(data);
             slots[module.Id] = id;
         }
@@ -61,28 +62,31 @@ internal sealed class CampaignImportedItems(GameManager game, SaveData save, Cam
         return exterior;
     }
 
-    internal void Add(Grabbable item, bool stockCanister)
+    internal void Add(Grabbable item, StockAsset asset)
     {
         instances.Add(item);
-        if (!stockCanister) return;
+        if (!asset.StockCanister && asset.PlaytestPickup != StockPickup.Native) return;
 
-        ResourceContainer canister = item.GetComponent<ResourceContainer>();
-        uint attached = item.Data.attachedObjectID;
-        if (attached == 0)
+        uint savedId = item.Data.attachedObjectID;
+        uint attached = StockPickupBindings.ConfigureAttachment(item, Resolve, registerAttachments);
+        if (savedId != 0 && attached == 0)
+            throw new InvalidDataException($"Station item {item.Data.ID} is missing its saved attachment {savedId}.");
+        if (attached != savedId) registerAttachments.Add(() => item.Data.attachedObjectID = attached);
+
+        SaveObjectData Resolve(SaveObjectData initial)
         {
-            attached = save.NextFreeID;
-            ids.Add(attached);
-            item.Data.attachedObjectID = attached;
-            canister.Data = new StorageData(attached) { value = canister.Capacity };
-            created.Add(canister.Data);
+            if (savedId != 0)
+            {
+                if (savedId < 1000000 || !ids.Add(savedId) || save.GetObjectData(savedId) is not { } saved)
+                    throw new InvalidDataException($"Station item {item.Data.ID} has invalid attachment ID {savedId}.");
+                return saved;
+            }
+
+            initial.id = save.NextFreeID;
+            ids.Add(initial.ID);
+            created.Add(initial);
+            return initial;
         }
-        else
-        {
-            if (attached < 1000000 || !ids.Add(attached) || save.GetObjectData(attached) is not StorageData resource)
-                throw new InvalidDataException($"Canister {item.Data.ID} has invalid resource data {attached}.");
-            canister.Data = resource;
-        }
-        canisters.Add(canister);
     }
 
     internal void Commit(List<Grabbable>? restoredItems)
@@ -92,8 +96,8 @@ internal sealed class CampaignImportedItems(GameManager game, SaveData save, Cam
             StationComponentBindings.RegisterTransient(exterior);
             placement.LooseItemExteriorId = exterior.EditorID;
         }
-        foreach (Grabbable item in instances) StationComponentBindings.RegisterTransient(item);
-        foreach (ResourceContainer canister in canisters) StationComponentBindings.RegisterTransient(canister);
+        foreach (Grabbable item in instances) CampaignSaveBindings.RegisterCampaignItem(save, item);
+        foreach (Action register in registerAttachments) register();
         foreach (SaveObjectData data in created) save.SaveObjectData(data);
         if (slots.Count > 0)
         {

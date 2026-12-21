@@ -49,16 +49,17 @@ internal static class ImportedItemBindings
         return layer >= 0 ? layer : throw new InvalidDataException($"Imported cabinets require the stock {name} layer.");
     }
 
-    internal static void Prepare(GameObject instance, Room room, GrabbableData data, Bounds? pickupBounds = null)
+    internal static void Prepare(GameObject instance, Room room, GrabbableData data, Bounds bounds, StockAsset asset)
     {
         Grabbable stock = ResourceLoader.GetItemPrefab("Canned_Fish");
         if (stock == null) throw new InvalidDataException("Local pickups require the stock Canned_Fish item settings.");
 
         instance.layer = stock.gameObject.layer;
         var item = instance.AddComponent<Grabbable>();
-        if (pickupBounds is { } bounds)
+        if (asset.PlaytestPickup == StockPickup.Geometry)
         {
             LocalPickups.Add(item, instance);
+            item.canTrash = asset.TrashPickup;
             var shape = instance.AddComponent<BoxCollider>();
             shape.center = bounds.center;
             shape.size = Vector3.Max(bounds.size, Vector3.one * 0.015625f);
@@ -85,6 +86,10 @@ internal static class ImportedItemBindings
             Array.Fill(materials, stockRenderer.sharedMaterial);
             part.AddComponent<MeshRenderer>().sharedMaterials = materials;
         }
+        // Stock props enlarge their outline mesh so it protrudes beyond the visible item.
+        Vector3 expansion = stockOutline.transform.localScale;
+        outline.transform.localScale = expansion;
+        outline.transform.localPosition = bounds.center - Vector3.Scale(bounds.center, expansion);
         outline.SetActive(false);
         interaction.outlines = outline;
         interaction.labelTarget = instance.transform;

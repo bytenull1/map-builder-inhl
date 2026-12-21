@@ -31,7 +31,7 @@ internal static class OptimizedStationShell
         {
             if (!sources.TryGetValue(record.AssetId, out var resolved)) continue;
             var (asset, source, geometry) = resolved;
-            if (asset.GrabbableImport || !IsExteriorModule(record, asset)) continue;
+            if (asset.PersistentItem || !IsExteriorModule(record, asset)) continue;
             GameObject temp = Child(layout.transform, asset.Name, source.gameObject.layer);
             temp.transform.SetLocalPositionAndRotation(record.Pose.position, record.Pose.rotation);
             geometry.ApplyVisual(temp, record.Scale, walls: record.ShipWalls);
