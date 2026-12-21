@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
-    <GameManagedDir Condition="'$(GameManagedDir)' == '' And '$(GameRoot)' == '' And Exists('$(MSBuildThisFileDirectory)MapBuilder/lib/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)MapBuilder/lib</GameManagedDir>
-    <BepInExCoreDir Condition="'$(BepInExCoreDir)' == '' And '$(GameRoot)' == '' And Exists('$(MSBuildThisFileDirectory)MapBuilder/lib/BepInEx.dll') And Exists('$(MSBuildThisFileDirectory)MapBuilder/lib/0Harmony.dll')">$(MSBuildThisFileDirectory)MapBuilder/lib</BepInExCoreDir>
+    <GameManagedDir Condition="'$(GameManagedDir)' == '' And '$(GameRoot)' == '' And !Exists('$(MSBuildThisFileDirectory)../../Isolated Inhale_Data/Managed/Assembly-CSharp.dll') And Exists('$(MSBuildThisFileDirectory)MapBuilder/lib/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)MapBuilder/lib</GameManagedDir>
+    <BepInExCoreDir Condition="'$(BepInExCoreDir)' == '' And '$(GameRoot)' == '' And !Exists('$(MSBuildThisFileDirectory)../../BepInEx/core/BepInEx.dll') And Exists('$(MSBuildThisFileDirectory)MapBuilder/lib/BepInEx.dll') And Exists('$(MSBuildThisFileDirectory)MapBuilder/lib/0Harmony.dll')">$(MSBuildThisFileDirectory)MapBuilder/lib</BepInExCoreDir>
     <GameRoot Condition="'$(GameRoot)' == ''">$(MSBuildThisFileDirectory)../..</GameRoot>
     <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(GameRoot)/Isolated Inhale_Data/Managed</GameManagedDir>
     <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(GameRoot)/BepInEx/core</BepInExCoreDir>

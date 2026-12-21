@@ -5,8 +5,8 @@ See the [documentation index](docs/README.md) and [architecture map](docs/archit
 ## Build
 
 Use the .NET 10 SDK and an installed Mono build of Isolated Inhale with BepInEx 5. The solution
-uses local [reference DLLs](MapBuilder/lib/README.md) when available or the game installation two
-directories above the repository. Set `GameRoot` to use another installation.
+uses the game installation two directories above the repository by default, with local
+[reference DLLs](MapBuilder/lib/README.md) as a fallback. Set `GameRoot` to use another installation.
 For a different installation layout, set `-p:GameManagedDir` to the directory with
 `Assembly-CSharp.dll` and `-p:BepInExCoreDir` to the directory with `BepInEx.dll` and `0Harmony.dll`.
 
