@@ -1,11 +1,15 @@
 # Stock assets
 
-The [catalog](../MapBuilder/Resources/Catalog/StockAssets.json) defines 364 browsable assets
-(revision 1, build 0.9.0.5). It uses `level1` scene paths (`[0]` selects the first same-named
+The [catalog](../MapBuilder/Resources/Catalog/StockAssets.json) defines the browsable stock assets
+(revision 1). It uses `level1` scene paths (`[0]` selects the first same-named
 sibling) and typed Unity Resources lookup. `Resources:Prefabs/…` identifies assembled rigs
 that can include scripts, colliders, effects, and children. `Resources:Models/…` typically
 identifies geometry and materials. The catalog selects what to copy and when to clone native
-assemblies. Source meshes remain readable in inactive rooms.
+assemblies. Isolated Inhale 0.9.1 precombines many station meshes in static batches.
+When Map Builder captures stock stations, it restores each renderer's submeshes in object-local
+coordinates and keeps the source materials and colliders. Thumbnails, placement bounds, and
+station assembly then use the same per-piece geometry. GPU buffer readback is required for
+batches whose meshes have no CPU copy.
 
 `PivotOffset` and `YawOffset` align the source to floor and +Z. `PlacementYaw` sets initial
 placement and thumbnail rotation. Saved poses persist. Thumbnails use studio lighting,
@@ -117,8 +121,8 @@ Other rows are **Interactive (fake)**.
   Crew station chair works as a seat and can route steering input in a stock ship.
 - **Interactive (fake):** Data bench diagnostics use a red/green lamp and a scenery chip slot.
   Skin changer, Code lock (`PinCodeChanger`), and cryo capsule use local equipment previews.
-- **Static:** Holo status monitor is a stock cryo/ship image assembly. Fuel gauge is the
-  readout housing. Emergency panel is scenery from `EmergencyController` (stock alarm and
+- **Static:** Holo status monitor is a stock cryo/ship image assembly. Fuel gauge uses the
+  readout housing on the Fuel Refinery furnace. Emergency panel is scenery from `EmergencyController` (stock alarm and
   unseal controls). Heavy battery and Solar panel tile depict stock charge/generation parts
   without use controls. Blueprint desk needs a ship for native editing. Cryo shell and door
   are separate building pieces. Wall AC climate unit (Shipyard workshop housing), Open climate

@@ -3300,7 +3300,7 @@
     "Name": "Fuel gauge",
     "Category": "Prop",
     "Collision": "Box",
-    "Source": "Resources:Prefabs/Controllers/FuelController",
+    "Source": "StaticObjects/FuelStationParts/IndoorEnvironment/FuelRefinery/FuelRefineryContent/Furnace/FuelController",
     "PropSection": "Equipment"
   },
   {

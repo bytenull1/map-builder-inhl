@@ -194,7 +194,7 @@ internal static class PlaytestStationAssembly
     {
         StockAsset floor = catalog.FirstOrDefault(asset => asset.Category == StockCategory.Floor)
             ?? throw new InvalidDataException("The dock approach needs the stock floor tile.");
-        Transform? source = StockCatalog.Resolve(gameScene, floor);
+        Transform? source = StockCatalog.Resolve(gameScene, floor, StockStationDefaults.Find);
         if (source == null || StockGeometry.Read(source, floor) is not { } stock)
             throw new InvalidDataException("The dock approach floor could not be resolved.");
         for (int tile = 0; tile < 2; tile++)

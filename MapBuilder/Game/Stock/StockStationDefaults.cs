@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BepInEx.Logging;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -15,6 +16,7 @@ internal static class StockStationDefaults
     private static readonly Dictionary<SpaceStation, Station> Stations = [];
     private static readonly Dictionary<Transform, Transform> Copies = [];
     private static readonly Dictionary<string, Transform> Sources = new(StringComparer.Ordinal);
+    private static readonly List<Mesh> LocalMeshes = [];
     private static Scene scene;
     private static Scene gameScene;
 
@@ -48,7 +50,7 @@ internal static class StockStationDefaults
     internal static bool Contains(Transform source) => scene.IsValid() && source.gameObject.scene == scene;
     internal static Transform? CopyOf(Transform source) => Copies.GetValueOrDefault(source);
 
-    internal static void Capture(GameManager game)
+    internal static void Capture(GameManager game, ManualLogSource? log)
     {
         Clear();
         gameScene = game.gameObject.scene;
@@ -56,6 +58,7 @@ internal static class StockStationDefaults
         var root = new GameObject("Stock station sources");
         root.SetActive(false);
         SceneManager.MoveGameObjectToScene(root, scene);
+        var batches = new StockStaticBatches(LocalMeshes, log);
         foreach (Transform destination in game.WorldObjects)
         {
             if (!destination.TryGetComponent(out SpaceStation station) || station is CampaignStation ||
@@ -64,19 +67,22 @@ internal static class StockStationDefaults
             string path = StockStationSource.ScenePath(original);
             Transform copy = Object.Instantiate(original.gameObject, root.transform, false).transform;
             copy.name = original.name;
-            Index(original, copy, path);
+            Index(original, copy, path, batches);
             Transform? collar = CopyOf(station.Docker.transform);
             if (collar == null) continue;
             Room[] rooms = station.Rooms.Where(room => room != null && CopyOf(room.transform) != null)
                 .Select(room => Copies[room.transform].GetComponent<Room>()).ToArray();
             Stations.Add(station, new Station(copy, collar, rooms));
         }
+        if (LocalMeshes.Count != 0)
+            log?.LogInfo($"[assets] Restored {LocalMeshes.Count} object-local meshes from stock station batches.");
     }
 
-    private static void Index(Transform original, Transform copy, string path)
+    private static void Index(Transform original, Transform copy, string path, StockStaticBatches batches)
     {
         Sources.Add(path, copy);
         Copies.Add(original, copy);
+        batches.RestoreMesh(original, copy, path);
         // Native inventory restoration enumerates inactive equipment and chips across loaded scenes.
         // Keep the templates out of global searches while retaining local component references.
         foreach (Component component in copy.GetComponents<Component>())
@@ -86,7 +92,7 @@ internal static class StockStationDefaults
         for (int index = 0; index < original.childCount; index++)
         {
             Transform child = original.GetChild(index);
-            Index(child, copy.GetChild(index), path + "/" + StockStationSource.SceneSegment(child));
+            Index(child, copy.GetChild(index), path + "/" + StockStationSource.SceneSegment(child), batches);
         }
     }
 
@@ -103,6 +109,8 @@ internal static class StockStationDefaults
         Stations.Clear();
         Copies.Clear();
         Sources.Clear();
+        foreach (Mesh mesh in LocalMeshes) Object.Destroy(mesh);
+        LocalMeshes.Clear();
         if (scene.IsValid() && scene.isLoaded) SceneManager.UnloadSceneAsync(scene);
         scene = default;
         gameScene = default;

@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using BepInEx.Logging;
 using HarmonyLib;
+using UnityEngine;
 
 namespace MapBuilder;
 
@@ -21,9 +22,21 @@ internal static class StockDefaultsBindings
 
     internal static bool StartsDisabled(MaintenanceBot bot) => !bot.initiallyEnabled;
 
+    internal static Matrix4x4 BatchToWorld(MeshRenderer renderer)
+    {
+        Transform root = renderer.staticBatchRootTransform;
+        return root != null ? root.localToWorldMatrix : Matrix4x4.identity;
+    }
+
+    internal static void ClearStaticBatch(MeshRenderer renderer)
+    {
+        renderer.SetStaticBatchInfo(0, 0);
+        renderer.staticBatchRootTransform = null;
+    }
+
     private static void Capture(GameManager __instance)
     {
-        try { StockStationDefaults.Capture(__instance); }
+        try { StockStationDefaults.Capture(__instance, log); }
         catch (Exception error)
         {
             StockStationDefaults.Clear();

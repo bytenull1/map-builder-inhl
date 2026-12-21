@@ -428,6 +428,6 @@ internal static class StockCatalog
     internal static MeshFilter? SourceMesh(Transform source)
     {
         return source.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
-            source.TryGetComponent(out MeshRenderer _) ? filter : null;
+            source.TryGetComponent(out MeshRenderer renderer) && !renderer.isPartOfStaticBatch ? filter : null;
     }
 }
