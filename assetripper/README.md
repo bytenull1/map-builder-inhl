@@ -4,10 +4,10 @@ Export assets from your own game installation. Git ignores generated files in th
 
 ## UnityPy exports
 
-The exporter and scene reader live in the sibling YourBuddy checkout. See the UnityPy exports
-section of `assetripper/README.md` in that checkout for scene inspection and commands to extract
-textures, the English text table, and static models. Keep exports for different game builds in
-separate subdirectories.
+The exporter and scene reader live in the sibling YourBuddy checkout. For scene inspection, see
+`docs/game-sources.md` in that checkout. See the UnityPy exports section of
+`assetripper/README.md` there for commands to extract textures, the English text table, and
+static models. Keep exports for different game builds in separate subdirectories.
 
 ## Existing AssetRipper exports
 
