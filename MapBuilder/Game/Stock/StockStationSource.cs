@@ -101,7 +101,21 @@ internal sealed class StockStationSource
         node.name is "AirlockMain" or "AirlockRefinery" && node.parent != null && node.parent.parent != null &&
         node.parent.parent.name == "FuelStationParts" && node.TryGetComponent(out Airlock _);
 
-    private static string Segment(string name, int ordinal) => $"{Uri.EscapeDataString(name)}[{ordinal}]";
+    internal static string Segment(string name, int ordinal) =>
+        $"{(NeedsEscaping(name) ? Uri.EscapeDataString(name) : name)}[{ordinal}]";
+
+    private static bool NeedsEscaping(string value)
+    {
+        for (int i = 0; i < value.Length; i++)
+        {
+            char c = value[i];
+            if ((uint)(c - 'a') <= 'z' - 'a' || (uint)(c - 'A') <= 'Z' - 'A' || (uint)(c - '0') <= '9' - '0' ||
+                c is '-' or '_' or '.' or '~')
+                continue;
+            return true;
+        }
+        return false;
+    }
 
     internal static string SceneSegment(Transform node)
     {

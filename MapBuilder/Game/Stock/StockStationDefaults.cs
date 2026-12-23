@@ -17,6 +17,8 @@ internal static class StockStationDefaults
     private static readonly Dictionary<Transform, Transform> Copies = [];
     private static readonly Dictionary<string, Transform> Sources = new(StringComparer.Ordinal);
     private static readonly List<Mesh> LocalMeshes = [];
+    private static readonly List<Component> ComponentBuffer = [];
+    private static readonly Stack<Dictionary<string, int>> SiblingCountPool = [];
     private static Scene scene;
     private static Scene gameScene;
 
@@ -85,15 +87,48 @@ internal static class StockStationDefaults
         batches.RestoreMesh(original, copy, path);
         // Native inventory restoration enumerates inactive equipment and chips across loaded scenes.
         // Keep the templates out of global searches while retaining local component references.
-        foreach (Component component in copy.GetComponents<Component>())
+        SetDontSaveFlags(copy, add: true);
+        int childCount = original.childCount;
+        if (childCount == 0) return;
+        if (childCount == 1)
         {
-            if (component != null && component is not Transform) component.hideFlags |= HideFlags.DontSave;
+            Transform child = original.GetChild(0);
+            Index(child, copy.GetChild(0), path + "/" + StockStationSource.Segment(child.name, 0), batches);
+            return;
         }
-        for (int index = 0; index < original.childCount; index++)
+        Dictionary<string, int> counts = SiblingCountPool.Count > 0
+            ? SiblingCountPool.Pop()
+            : new Dictionary<string, int>(StringComparer.Ordinal);
+        try
         {
-            Transform child = original.GetChild(index);
-            Index(child, copy.GetChild(index), path + "/" + StockStationSource.SceneSegment(child), batches);
+            for (int index = 0; index < childCount; index++)
+            {
+                Transform child = original.GetChild(index);
+                string name = child.name;
+                counts.TryGetValue(name, out int ordinal);
+                counts[name] = ordinal + 1;
+                Index(child, copy.GetChild(index), path + "/" + StockStationSource.Segment(name, ordinal), batches);
+            }
         }
+        finally
+        {
+            counts.Clear();
+            SiblingCountPool.Push(counts);
+        }
+    }
+
+    private static void SetDontSaveFlags(Transform target, bool add)
+    {
+        ComponentBuffer.Clear();
+        target.GetComponents(ComponentBuffer);
+        for (int i = 0; i < ComponentBuffer.Count; i++)
+        {
+            Component component = ComponentBuffer[i];
+            if (component == null || component is Transform) continue;
+            if (add) component.hideFlags |= HideFlags.DontSave;
+            else component.hideFlags &= ~HideFlags.DontSave;
+        }
+        ComponentBuffer.Clear();
     }
 
     internal static void Clear()
@@ -101,10 +136,7 @@ internal static class StockStationDefaults
         foreach (Transform copy in Copies.Values)
         {
             if (copy == null) continue;
-            foreach (Component component in copy.GetComponents<Component>())
-            {
-                if (component != null && component is not Transform) component.hideFlags &= ~HideFlags.DontSave;
-            }
+            SetDontSaveFlags(copy, add: false);
         }
         Stations.Clear();
         Copies.Clear();

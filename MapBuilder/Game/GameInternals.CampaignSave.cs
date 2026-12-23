@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using BepInEx.Logging;
@@ -212,17 +213,19 @@ internal static class CampaignSaveBindings
         if (!string.IsNullOrEmpty(saveName))
         {
             string sidecarPath = CampaignSaveSidecar.PathFor(SaveParser.SaveFilesPath, saveName);
-            string? sidecarJson = null;
-            try { sidecarJson = CampaignSaveSidecar.ReadText(sidecarPath); }
-            catch (Exception error)
+            if (File.Exists(sidecarPath))
             {
-                campaignLog?.LogWarning($"[campaign] Could not read sidecar '{sidecarPath}': {error.Message}");
-            }
-            if (sidecarJson != null)
-            {
-                loadedFromSidecar = CampaignSaveSidecar.Restore(save, json, sidecarJson, settings,
-                    message => campaignLog?.LogInfo(message),
-                    message => campaignLog?.LogWarning(message));
+                try
+                {
+                    using var sidecarReader = new StreamReader(sidecarPath, CampaignSaveSidecar.Utf8NoBom);
+                    loadedFromSidecar = CampaignSaveSidecar.Restore(save, json, sidecarReader, settings,
+                        message => campaignLog?.LogInfo(message),
+                        message => campaignLog?.LogWarning(message));
+                }
+                catch (Exception error)
+                {
+                    campaignLog?.LogWarning($"[campaign] Could not read sidecar '{sidecarPath}': {error.Message}");
+                }
             }
         }
 

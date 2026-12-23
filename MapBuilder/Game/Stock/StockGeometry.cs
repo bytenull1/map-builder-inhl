@@ -279,6 +279,53 @@ internal sealed partial class StockGeometry
 
     private Vector3 Reflect(Vector3 value) => mirrorX ? new Vector3(-value.x, value.y, value.z) : value;
 
+    internal bool TryCollectShellInstances(Pose pose, Vector3 scale, IReadOnlyDictionary<string, ShipWallStyle>? walls,
+        Func<Mesh, Material[], bool> canMerge, List<(Material Material, CombineInstance Instance)> output)
+    {
+        if (GateSource != null) return false;
+        output.Clear();
+        Matrix4x4 moduleMatrix = Matrix4x4.TRS(pose.position, pose.rotation, Reflect(scale));
+        if (pivotOffset != Vector3.zero || orientation != Quaternion.identity)
+            moduleMatrix *= Matrix4x4.TRS(pivotOffset, orientation, Vector3.one);
+        return Collect(root, moduleMatrix);
+
+        bool Collect(Part part, Matrix4x4 toLayout)
+        {
+            if (part.Line != null) return false;
+            if (part.Mesh != null)
+            {
+                Material[] mats = part.PlantMaterials is { Length: > 0 } mature ? [mature[0]] : part.Materials;
+                if (!canMerge(part.Mesh, mats)) return false;
+                for (int sub = 0; sub < mats.Length; sub++)
+                {
+                    output.Add((mats[sub], new CombineInstance
+                    {
+                        mesh = part.Mesh,
+                        subMeshIndex = sub,
+                        transform = toLayout
+                    }));
+                }
+            }
+            if (walls != null && shipWalls.TryGetValue(part.Source, out ShipWall? wall) &&
+                walls.TryGetValue(wall.Slot.Id, out ShipWallStyle style) && wall.Variants.TryGetValue(style, out Part? variant))
+            {
+                if (variant == null) return true;
+                return CollectChild(variant, toLayout);
+            }
+            foreach (Part child in part.Children)
+            {
+                if (!CollectChild(child, toLayout)) return false;
+            }
+            return true;
+        }
+
+        bool CollectChild(Part child, Matrix4x4 parentToLayout)
+        {
+            Matrix4x4 local = Matrix4x4.TRS(child.Source.localPosition, child.Source.localRotation, child.Source.localScale);
+            return Collect(child, parentToLayout * local);
+        }
+    }
+
     internal void ApplyVisual(GameObject instance, Vector3 scale, bool solid = false, StationPlant plant = StationPlant.Pink,
         bool pickable = false, IReadOnlyDictionary<string, ShipWallStyle>? walls = null, bool robotLight = true)
     {

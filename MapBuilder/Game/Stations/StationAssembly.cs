@@ -12,6 +12,8 @@ namespace MapBuilder;
 /// <summary>Build stock geometry and wired room components beneath an inactive station root.</summary>
 internal static class StationAssembly
 {
+    private static readonly List<Component> ComponentBuffer = [];
+    private static readonly List<Mountable> MountableBuffer = [];
     internal static Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)> Resolve(
         Scene gameScene, StationDraft draft, IReadOnlyList<StockAsset> catalog, bool allowMissing = false,
         Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?>? cache = null)
@@ -102,10 +104,14 @@ internal static class StationAssembly
             GameObject native = Object.Instantiate(source.gameObject, spawnParent, false);
             if (StockStationDefaults.Contains(source))
             {
-                foreach (Component component in native.GetComponentsInChildren<Component>(true))
+                ComponentBuffer.Clear();
+                native.GetComponentsInChildren(true, ComponentBuffer);
+                for (int i = 0; i < ComponentBuffer.Count; i++)
                 {
+                    Component component = ComponentBuffer[i];
                     if (component != null && component is not Transform) component.hideFlags &= ~HideFlags.DontSave;
                 }
+                ComponentBuffer.Clear();
             }
             native.name = asset.Name;
             if (asset.OriginalParentLevels > 0)
@@ -196,8 +202,11 @@ internal static class StationAssembly
             }
             if (record.Suit != LockerSuit.None)
                 StationLockerBindings.PrepareLockerSuit(native, record, room, campaignLockerContents);
-            foreach (Mountable seat in native.GetComponentsInChildren<Mountable>(true))
-                ConnectSeatCollision(seat, native);
+            MountableBuffer.Clear();
+            native.GetComponentsInChildren(true, MountableBuffer);
+            for (int i = 0; i < MountableBuffer.Count; i++)
+                ConnectSeatCollision(MountableBuffer[i], native);
+            MountableBuffer.Clear();
             native.SetActive(asset.OriginalActive && (itemData == null || itemData.isActive));
             return pivot != null ? pivot : native;
         }

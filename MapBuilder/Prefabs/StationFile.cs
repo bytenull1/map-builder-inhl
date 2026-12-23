@@ -16,7 +16,7 @@ internal static class StationFile
 {
     internal const string Extension = ".station.json";
     private const int SchemaVersion = 1;
-    private static readonly JsonNameTable PropertyNames = ModulePropertyNames();
+    internal static readonly JsonNameTable PropertyNames = ModulePropertyNames();
 
     private static JsonNameTable ModulePropertyNames()
     {

@@ -95,9 +95,7 @@ internal sealed class CampaignStationItems(GameManager game, SaveData save, Camp
     {
         if (exterior != null)
         {
-            StationComponentBindings.RegisterTransient(exterior);
-            CampaignGameBindings.CacheSceneObject(game, exterior);
-            sceneIds?.Add(exterior.EditorID);
+            CampaignGameBindings.RegisterSceneObject(game, exterior, sceneIds);
             placement.LooseItemExteriorId = exterior.EditorID;
         }
         foreach (Grabbable item in instances) CampaignSaveBindings.RegisterCampaignItem(game, save, item, sceneIds);

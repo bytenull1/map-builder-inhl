@@ -1,40 +1,64 @@
+using System;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.Events;
+using Object = UnityEngine.Object;
 
 namespace MapBuilder;
 
 internal static class StationPropPresentationBindings
 {
+    private static readonly Dictionary<Type, FieldInfo[]> UnityEventFields = [];
+    private static readonly List<MonoBehaviour> BehaviourBuffer = [];
+
+    private static FieldInfo[] GetUnityEventFields(Type behaviourType)
+    {
+        if (UnityEventFields.TryGetValue(behaviourType, out FieldInfo[]? cached)) return cached;
+        List<FieldInfo>? found = null;
+        for (Type? type = behaviourType; type != null && type != typeof(MonoBehaviour); type = type.BaseType)
+        {
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public |
+                BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+            {
+                if (typeof(UnityEventBase).IsAssignableFrom(field.FieldType))
+                    (found ??= []).Add(field);
+            }
+        }
+        FieldInfo[] result = found == null ? [] : found.ToArray();
+        UnityEventFields.Add(behaviourType, result);
+        return result;
+    }
+
     internal static void DisconnectOriginalSceneEvents(GameObject clone)
     {
         // Unity remaps references inside one clone. A persistent callback outside it still targets
         // the installed station, so only keep local scene callbacks and prefab/resource references.
-        foreach (MonoBehaviour behaviour in clone.GetComponentsInChildren<MonoBehaviour>(true))
+        BehaviourBuffer.Clear();
+        clone.GetComponentsInChildren(true, BehaviourBuffer);
+        for (int b = 0; b < BehaviourBuffer.Count; b++)
         {
+            MonoBehaviour behaviour = BehaviourBuffer[b];
             if (behaviour == null) continue;
-            for (System.Type? type = behaviour.GetType(); type != null && type != typeof(MonoBehaviour); type = type.BaseType)
+            FieldInfo[] fields = GetUnityEventFields(behaviour.GetType());
+            for (int f = 0; f < fields.Length; f++)
             {
-                foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public |
-                    BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                if (fields[f].GetValue(behaviour) is not UnityEventBase callbacks) continue;
+                for (int i = 0; i < callbacks.GetPersistentEventCount(); i++)
                 {
-                    if (!typeof(UnityEventBase).IsAssignableFrom(field.FieldType) ||
-                        field.GetValue(behaviour) is not UnityEventBase callbacks) continue;
-                    for (int i = 0; i < callbacks.GetPersistentEventCount(); i++)
+                    Object target = callbacks.GetPersistentTarget(i);
+                    Transform? node = target switch
                     {
-                        Object target = callbacks.GetPersistentTarget(i);
-                        Transform? node = target switch
-                        {
-                            Component component when component != null => component.transform,
-                            GameObject gameObject when gameObject != null => gameObject.transform,
-                            _ => null
-                        };
-                        if (node != null && node.gameObject.scene.IsValid() && !node.IsChildOf(clone.transform))
-                            callbacks.SetPersistentListenerState(i, UnityEventCallState.Off);
-                    }
+                        Component component when component != null => component.transform,
+                        GameObject gameObject when gameObject != null => gameObject.transform,
+                        _ => null
+                    };
+                    if (node != null && node.gameObject.scene.IsValid() && !node.IsChildOf(clone.transform))
+                        callbacks.SetPersistentListenerState(i, UnityEventCallState.Off);
                 }
             }
         }
+        BehaviourBuffer.Clear();
     }
 
     internal static void StabilizeWorldSpaceUI(GameObject clone)

@@ -40,42 +40,63 @@ internal static class OptimizedStationShell
         GameObject layout = Child(optimized.transform, "Shell");
         layout.transform.SetLocalPositionAndRotation(layoutPos, layoutRot);
         var byMaterial = new Dictionary<Material, List<CombineInstance>>();
+        var moduleInstances = new List<(Material Material, CombineInstance Instance)>();
+        var rendererBuffer = new List<MeshRenderer>();
+        var materialBuffer = new List<Material>();
+        Matrix4x4? worldToLayout = null;
+
+        void AddInstance(Material material, CombineInstance instance)
+        {
+            if (!byMaterial.TryGetValue(material, out List<CombineInstance>? list))
+            {
+                list = [];
+                byMaterial.Add(material, list);
+            }
+            list.Add(instance);
+        }
 
         foreach (StationModule record in draft.Modules.Values)
         {
             if (!sources.TryGetValue(record.AssetId, out var resolved)) continue;
             var (asset, source, geometry) = resolved;
             if (asset.PersistentItem || !IsExteriorModule(record, asset)) continue;
+            if (geometry.TryCollectShellInstances(record.Pose, record.Scale, record.ShipWalls, CanMergeRenderer, moduleInstances))
+            {
+                for (int i = 0; i < moduleInstances.Count; i++)
+                {
+                    var (material, instance) = moduleInstances[i];
+                    AddInstance(material, instance);
+                }
+                continue;
+            }
+
             GameObject temp = Child(layout.transform, asset.Name, source.gameObject.layer);
             temp.transform.SetLocalPositionAndRotation(record.Pose.position, record.Pose.rotation);
             geometry.ApplyVisual(temp, record.Scale, walls: record.ShipWalls);
             geometry.ApplyGateVisual(temp);
 
             bool allMerged = true;
-            foreach (MeshRenderer renderer in temp.GetComponentsInChildren<MeshRenderer>(true))
+            rendererBuffer.Clear();
+            temp.GetComponentsInChildren(true, rendererBuffer);
+            Matrix4x4 toLayoutBase = worldToLayout ??= layout.transform.worldToLocalMatrix;
+            for (int r = 0; r < rendererBuffer.Count; r++)
             {
+                MeshRenderer renderer = rendererBuffer[r];
                 if (!renderer.enabled) continue;
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
                 MeshFilter? filter = renderer.GetComponent<MeshFilter>();
                 Mesh? mesh = filter != null ? filter.sharedMesh : null;
-                Material[] mats = renderer.sharedMaterials;
-                if (mesh == null || !CanMergeRenderer(mesh, mats))
+                materialBuffer.Clear();
+                renderer.GetSharedMaterials(materialBuffer);
+                if (mesh == null || !CanMergeRenderer(mesh, materialBuffer))
                 {
                     allMerged = false;
                     continue;
                 }
-                Matrix4x4 toLayout = layout.transform.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
-                for (int sub = 0; sub < mats.Length; sub++)
-                {
-                    Material mat = mats[sub];
-                    if (!byMaterial.TryGetValue(mat, out var list))
-                    {
-                        list = [];
-                        byMaterial.Add(mat, list);
-                    }
-                    list.Add(new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = toLayout });
-                }
+                Matrix4x4 toLayout = toLayoutBase * renderer.transform.localToWorldMatrix;
+                for (int sub = 0; sub < materialBuffer.Count; sub++)
+                    AddInstance(materialBuffer[sub], new CombineInstance { mesh = mesh, subMeshIndex = sub, transform = toLayout });
                 renderer.enabled = false;
             }
             if (allMerged) Object.DestroyImmediate(temp);
@@ -107,11 +128,11 @@ internal static class OptimizedStationShell
         return optimized;
     }
 
-    private static bool CanMergeRenderer(Mesh mesh, Material[] materials)
+    private static bool CanMergeRenderer(Mesh mesh, IReadOnlyList<Material> materials)
     {
         // Keep extra material passes and transparent sorting on the original renderer.
-        if (!mesh.isReadable || materials.Length == 0 || materials.Length != mesh.subMeshCount) return false;
-        for (int sub = 0; sub < materials.Length; sub++)
+        if (!mesh.isReadable || materials.Count == 0 || materials.Count != mesh.subMeshCount) return false;
+        for (int sub = 0; sub < materials.Count; sub++)
         {
             Material material = materials[sub];
             if (material == null || material.renderQueue > (int)UnityEngine.Rendering.RenderQueue.GeometryLast ||

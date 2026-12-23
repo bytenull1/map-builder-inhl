@@ -158,19 +158,20 @@ internal static class CampaignGameBindings
             game.foundObjects[id] = item.gameObject;
     }
 
+    internal static void RegisterSceneObject<T>(GameManager game, SaveObject<T> item, CampaignSceneIds? sceneIds = null)
+        where T : SaveObjectData
+    {
+        StationComponentBindings.RegisterTransient(item);
+        CacheSceneObject(game, item);
+        sceneIds?.Add(item.EditorID);
+    }
+
     internal static void RegisterStationIds(GameManager game, CampaignStation station, Environment atmosphere,
         IEnumerable<Room> rooms, CampaignSceneIds? sceneIds = null)
     {
-        Register(station);
-        Register(atmosphere);
-        foreach (Room room in rooms) Register(room);
-
-        void Register<T>(SaveObject<T> item) where T : SaveObjectData
-        {
-            StationComponentBindings.RegisterTransient(item);
-            CacheSceneObject(game, item);
-            sceneIds?.Add(item.EditorID);
-        }
+        RegisterSceneObject(game, station, sceneIds);
+        RegisterSceneObject(game, atmosphere, sceneIds);
+        foreach (Room room in rooms) RegisterSceneObject(game, room, sceneIds);
     }
 }
 

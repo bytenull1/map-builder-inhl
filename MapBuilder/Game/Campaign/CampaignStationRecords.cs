@@ -315,8 +315,7 @@ internal static class CampaignStationRecords
         else if (record.RawAirlock != null) obj["airlock"] = record.RawAirlock;
         if (record.ObjectId is { } objectId) obj["objectId"] = objectId;
         if (record.AtmosphereId is { } atmosphereId) obj["atmosphereId"] = atmosphereId;
-        if (record.Rooms.Count > 0)
-            obj["rooms"] = new JObject(record.Rooms.Select(room => new JProperty(room.Key.ToString("D"), room.Value)));
+        WriteGuidUIntMap(obj, "rooms", record.Rooms);
         if (record.Prefab != null) obj["prefab"] = record.Prefab.DeepClone();
         if (record.SourcePack is { } source)
         {
@@ -331,13 +330,16 @@ internal static class CampaignStationRecords
         }
         if (record.AmbiguousLegacyEva) obj[CampaignEvaExterior.AmbiguousProperty] = true;
         if (record.LooseItemExteriorId is { } exterior) obj[LooseItemExteriorProperty] = exterior;
-        if (record.LooseItems.Count > 0)
-            obj[LooseItemsProperty] = new JObject(record.LooseItems.Select(item => new JProperty(item.Key.ToString("D"), item.Value)));
-        if (record.LockerContents.Count > 0)
-            obj[LockerContentsProperty] = new JObject(record.LockerContents.Select(item => new JProperty(item.Key.ToString("D"), item.Value)));
-        if (record.Furniture.Count > 0)
-            obj[FurnitureProperty] = new JObject(record.Furniture.Select(item => new JProperty(item.Key.ToString("D"), item.Value)));
+        WriteGuidUIntMap(obj, LooseItemsProperty, record.LooseItems);
+        WriteGuidUIntMap(obj, LockerContentsProperty, record.LockerContents);
+        WriteGuidUIntMap(obj, FurnitureProperty, record.Furniture);
         return obj;
+    }
+
+    private static void WriteGuidUIntMap(JObject target, string property, Dictionary<Guid, uint> map)
+    {
+        if (map.Count == 0) return;
+        target[property] = new JObject(map.Select(entry => new JProperty(entry.Key.ToString("D"), entry.Value)));
     }
 
     private static PackIdentity? ReadIdentity(JObject record) =>

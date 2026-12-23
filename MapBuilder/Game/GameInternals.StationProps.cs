@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -10,6 +11,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 using static MapBuilder.PlaytestGameBindings;
 
@@ -84,12 +86,48 @@ internal static class StationPropBindings
 
     private static bool ApplyStockFurnitureData(Furniture __instance) => !AuthoredFurniture.TryGetValue(__instance, out _);
 
-    internal static void BindCampaignFurniture(GameObject module, System.Guid moduleId, Room? room, SaveData save,
+    private static class ComponentBuffer<T>
+    {
+        internal static readonly List<T> Items = [];
+    }
+
+    private static void ForEachComponent<T>(GameObject root, Action<T> action) where T : Component
+    {
+        List<T> items = ComponentBuffer<T>.Items;
+        items.Clear();
+        root.GetComponentsInChildren(true, items);
+        try
+        {
+            for (int i = 0; i < items.Count; i++)
+                action(items[i]);
+        }
+        finally
+        {
+            items.Clear();
+        }
+    }
+
+    private static void SeedSaveObjects<TComponent, TData>(GameObject root, Func<TComponent, TData> createData,
+        Action<TComponent>? afterSeed = null)
+        where TComponent : SaveObject<TData>
+        where TData : SaveObjectData
+    {
+        ForEachComponent<TComponent>(root, item =>
+        {
+            item.id = 0u;
+            item.Data = createData(item);
+            afterSeed?.Invoke(item);
+        });
+    }
+
+    internal static void BindCampaignFurniture(GameObject module, Guid moduleId, Room? room, SaveData save,
         CampaignPlacementRecord placement, List<Furniture>? restoredFurniture)
     {
-        Furniture[] items = module.GetComponentsInChildren<Furniture>(true);
-        if (items.Length != 1) return;
-        Furniture furniture = items[0];
+        List<Furniture> items = ComponentBuffer<Furniture>.Items;
+        items.Clear();
+        module.GetComponentsInChildren(true, items);
+        Furniture? furniture = items.Count == 1 ? items[0] : null;
+        items.Clear();
         if (furniture == null || furniture.moveObject == null) return;
 
         if (placement.Furniture.TryGetValue(moduleId, out uint savedId) && savedId >= 1000000 &&
@@ -203,32 +241,25 @@ internal static class StationPropBindings
     {
         // Resource prefabs keep their local interactable events, colliders, mounts and door leaves.
         // Seed save components before Awake so none can read or write an installed instance's data.
-        foreach (Furniture furniture in clone.GetComponentsInChildren<Furniture>(true))
+        uint roomId = room == null ? 0u : room.Data.ID;
+        SeedSaveObjects<Furniture, FurnitureData>(clone, _ => new FurnitureData(1, roomId), furniture =>
         {
-            furniture.id = 0u;
             furniture.cachedParentRoom = room;
-            furniture.Data = new FurnitureData(1, room == null ? 0 : room.Data.ID);
             AuthoredFurniture.Add(furniture, clone);
-        }
+        });
         PreparePowerAndSwitches(clone, source, original);
-        foreach (TrashCan trash in clone.GetComponentsInChildren<TrashCan>(true))
+        SeedSaveObjects<TrashCan, IntegerData>(clone, _ => new IntegerData(1));
+        SeedSaveObjects<VendingMachine, StorageData>(clone, _ => new StorageData(1) { value = 100 });
+        SeedSaveObjects<PlantSpot, PlantSpotData>(clone, _ => new PlantSpotData(1)
         {
-            trash.id = 0u;
-            trash.Data = new IntegerData(1);
-        }
-        foreach (VendingMachine vending in clone.GetComponentsInChildren<VendingMachine>(true))
+            currentPlant = (byte)species,
+            currentStage = species == StationPlant.None ? (byte)0 : (byte)2
+        }, plant =>
         {
-            vending.id = 0u;
-            vending.Data = new StorageData(1) { value = 100 };
-        }
-        foreach (PlantSpot plant in clone.GetComponentsInChildren<PlantSpot>(true))
-        {
-            plant.id = 0u;
-            plant.Data = new PlantSpotData(1) { currentPlant = (byte)species, currentStage = species == StationPlant.None ? (byte)0 : (byte)2 };
             if (room != null && room.TryGetComponent(out Environment env)) plant.currentEnvironment = env;
             else if (original) plant.currentEnvironment = stationEnvironment;
-        }
-        foreach (Shop shop in clone.GetComponentsInChildren<Shop>(true))
+        });
+        ForEachComponent<Shop>(clone, shop =>
         {
             // Clear any UI items already spawned by the live scene source so Start() populates cleanly once.
             Transform? content = shop.transform.Find("DisplayCanvas/Display/ScrollGrid/Viewport/Content");
@@ -236,14 +267,13 @@ internal static class StationPropBindings
             {
                 for (int i = content.childCount - 1; i >= 0; i--) Object.DestroyImmediate(content.GetChild(i).gameObject);
             }
-        }
-        foreach (Elevator elevator in clone.GetComponentsInChildren<Elevator>(true))
+        });
+        SeedSaveObjects<Elevator, PositionData>(clone, elevator =>
         {
-            elevator.id = 0u;
             var posData = new PositionData(1);
             posData.gameObjectData.Position = elevator.transform.localPosition;
-            elevator.Data = posData;
-        }
+            return posData;
+        });
         PrepareGrabbables(clone, room, source);
         PrepareLootAndConsumables(clone, original);
         PrepareProductionAndChipSupplies(clone);
@@ -318,12 +348,11 @@ internal static class StationPropBindings
 
     private static void PrepareGrabbables(GameObject clone, Room? room, Transform? source)
     {
-        foreach (Grabbable grabbable in clone.GetComponentsInChildren<Grabbable>(true))
+        uint roomId = room == null ? 0u : room.Data.ID;
+        SeedSaveObjects<Grabbable, GrabbableData>(clone, grabbable =>
         {
-            grabbable.id = 0u;
-            grabbable.cachedParentRoom = room;
             string prefabName = source != null ? source.name : grabbable.gameObject.name;
-            var grabData = new GrabbableData(1u, room == null ? 0u : room.Data.ID, prefabName)
+            var grabData = new GrabbableData(1u, roomId, prefabName)
             {
                 isActive = true,
                 useGravity = true,
@@ -331,83 +360,65 @@ internal static class StationPropBindings
             };
             grabData.GameObjectData.Position = grabbable.transform.localPosition;
             grabData.GameObjectData.Rotation = grabbable.transform.localRotation;
-            grabbable.Data = grabData;
+            return grabData;
+        }, grabbable =>
+        {
+            grabbable.cachedParentRoom = room;
             AuthoredGrabbables.Add(grabbable, clone);
-        }
+        });
     }
 
     private static void PrepareLootAndConsumables(GameObject clone, bool original)
     {
-        foreach (SeedPack pack in clone.GetComponentsInChildren<SeedPack>(true))
+        SeedSaveObjects<SeedPack, ByteData>(clone, pack => new ByteData(1u) { value = (byte)pack.contents.Length });
+        SeedSaveObjects<LootBox, StateData>(clone, _ => new StateData(1u) { active = true });
+        SeedSaveObjects<ChipStand, ArrayInventoryData>(clone, _ => new ArrayInventoryData(1u, 6), stand =>
         {
-            pack.id = 0u;
-            pack.Data = new ByteData(1u) { value = (byte)pack.contents.Length };
-        }
-        foreach (LootBox lootBox in clone.GetComponentsInChildren<LootBox>(true))
+            if (stand.chips == null) return;
+            foreach (MeshRenderer renderer in stand.chips)
+            {
+                if (renderer != null) renderer.enabled = false;
+            }
+        });
+        SeedSaveObjects<Consumable, ByteData>(clone, consumable => new ByteData(1u)
         {
-            lootBox.id = 0u;
-            lootBox.Data = new StateData(1u) { active = true };
-        }
-        foreach (ChipStand stand in clone.GetComponentsInChildren<ChipStand>(true))
+            value = consumable.stockCountMaterials is { Length: > 0 } mats ? (byte)(mats.Length - 1) : (byte)1
+        });
+        // Zero starts the stock item as empty packaging.
+        SeedSaveObjects<Food, FoodData>(clone, food => new FoodData(1u)
         {
-            stand.id = 0u;
-            stand.Data = new ArrayInventoryData(1u, 6);
-            if (stand.chips != null)
-                foreach (MeshRenderer renderer in stand.chips)
-                    if (renderer != null) renderer.enabled = false;
-        }
-        foreach (Consumable consumable in clone.GetComponentsInChildren<Consumable>(true))
+            usages = (byte)food.initialUsages,
+            spoilTime = food.initialSpoilTime
+        });
+        SeedSaveObjects<Cleanable, ByteData>(clone, cleanable => new ByteData(1u)
         {
-            consumable.id = 0u;
-            byte uses = consumable.stockCountMaterials is { Length: > 0 } mats ? (byte)(mats.Length - 1) : (byte)1;
-            consumable.Data = new ByteData(1u) { value = uses };
-        }
-        foreach (Food food in clone.GetComponentsInChildren<Food>(true))
-        {
-            food.id = 0u;
-            // Zero starts the stock item as empty packaging.
-            byte usages = (byte)food.initialUsages;
-            food.Data = new FoodData(1u) { usages = usages, spoilTime = food.initialSpoilTime };
-        }
-        foreach (Cleanable cleanable in clone.GetComponentsInChildren<Cleanable>(true))
-        {
-            cleanable.id = 0u;
-            bool initiallyDirty = !original || cleanable.initiallyDirty;
-            cleanable.Data = new ByteData(1u) { value = initiallyDirty ? (byte)100 : (byte)0 };
-        }
+            value = !original || cleanable.initiallyDirty ? (byte)100 : (byte)0
+        });
     }
 
     private static void PrepareProductionAndChipSupplies(GameObject clone)
     {
-        foreach (Drill drill in clone.GetComponentsInChildren<Drill>(true))
+        SeedSaveObjects<Drill, StorageData>(clone, _ => new StorageData(1u));
+        SeedSaveObjects<SolarController, StorageData>(clone, _ => new StorageData(1u) { value = 25, capacity = 45 }, solar =>
         {
-            drill.id = 0u;
-            drill.Data = new StorageData(1u);
-        }
-        foreach (SolarController solar in clone.GetComponentsInChildren<SolarController>(true))
-        {
-            solar.id = 0u;
             // Detach from the stock SolarStation panel pivot so rotating our controller never moves stock scenery.
             GameObject pivot = StationAssembly.Child(solar.transform, "SolarPivot");
             solar.anchor = pivot.transform;
-            solar.Data = new StorageData(1u) { value = 25, capacity = 45 };
-        }
-        foreach (ResourceManufacturer manufacturer in clone.GetComponentsInChildren<ResourceManufacturer>(true))
+        });
+        // Oxygen and fuel manufacturers start empty, as a new stock station does. Oxygen output
+        // depends on planted crops; the fuel furnace waits for ore.
+        SeedSaveObjects<ResourceManufacturer, ManufacturerData>(clone, manufacturer => new ManufacturerData(1u)
         {
-            manufacturer.id = 0u;
-            // Oxygen and fuel manufacturers start empty, as a new stock station does. Oxygen output
-            // depends on planted crops; the fuel furnace waits for ore.
-            bool empty = manufacturer.name.Contains("Oxygen", System.StringComparison.OrdinalIgnoreCase) ||
-                manufacturer.name.Contains("Fuel", System.StringComparison.OrdinalIgnoreCase);
-            manufacturer.Data = new ManufacturerData(1u) { chargedCells = empty ? (byte)0 : (byte)2 };
-        }
-        foreach (ChipDispenser dispenser in clone.GetComponentsInChildren<ChipDispenser>(true))
+            chargedCells = manufacturer.name.Contains("Oxygen", StringComparison.OrdinalIgnoreCase) ||
+                manufacturer.name.Contains("Fuel", StringComparison.OrdinalIgnoreCase) ? (byte)0 : (byte)2
+        });
+        // Leave availableSequences empty so custom dispensers never touch campaign story sequences,
+        // while keeping the WorldSpace display, buttons, and chip return slot active and safe.
+        SeedSaveObjects<ChipDispenser, ChipDispenserData>(clone, _ => new ChipDispenserData(1u)
         {
-            dispenser.id = 0u;
-            // Leave availableSequences empty so custom dispensers never touch campaign story sequences,
-            // while keeping the WorldSpace display, buttons, and chip return slot active and safe.
-            dispenser.Data = new ChipDispenserData(1u) { selectedSequenceID = byte.MaxValue, remainingChips = 5 };
-        }
+            selectedSequenceID = byte.MaxValue,
+            remainingChips = 5
+        });
     }
 
     internal static void PrepareFurnace(Furnace furnace, ResourceManufacturer manufacturer) =>

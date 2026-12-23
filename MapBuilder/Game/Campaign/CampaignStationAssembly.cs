@@ -171,12 +171,8 @@ internal static class CampaignStationAssembly
             CampaignGameBindings.RegisterStationIds(game, station, atmosphere, rooms.Values, sceneIds);
             if (evaExterior is { } eva)
             {
-                StationComponentBindings.RegisterTransient(eva.Room);
-                CampaignGameBindings.CacheSceneObject(game, eva.Room);
-                sceneIds?.Add(eva.Room.EditorID);
-                StationComponentBindings.RegisterTransient(eva.Atmosphere);
-                CampaignGameBindings.CacheSceneObject(game, eva.Atmosphere);
-                sceneIds?.Add(eva.Atmosphere.EditorID);
+                CampaignGameBindings.RegisterSceneObject(game, eva.Room, sceneIds);
+                CampaignGameBindings.RegisterSceneObject(game, eva.Atmosphere, sceneIds);
                 CampaignEvaExterior.WriteIds(placement, (eva.Room.EditorID, eva.Atmosphere.EditorID));
             }
             items.Commit(restoredItems);

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -34,7 +33,7 @@ internal static class CampaignSaveSidecar
     internal const string SpaceMuteProperty = "spaceMute";
     internal const string ObjectsDataProperty = "objectsData";
 
-    private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+    internal static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
     internal static string PathFor(string saveDirectory, string saveName) =>
         Path.Combine(saveDirectory, saveName + Extension);
@@ -84,12 +83,30 @@ internal static class CampaignSaveSidecar
 
     internal static string ComputeFingerprint(string vanillaJson)
     {
-        using var sha = SHA256.Create();
-        byte[] hash = sha.ComputeHash(Utf8NoBom.GetBytes(vanillaJson));
-        var hex = new StringBuilder(hash.Length * 2);
+        const int ChunkChars = 4096;
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Encoder encoder = Utf8NoBom.GetEncoder();
+        char[] charBuf = new char[Math.Min(ChunkChars, Math.Max(vanillaJson.Length, 1))];
+        byte[] byteBuf = new byte[Utf8NoBom.GetMaxByteCount(charBuf.Length)];
+        int offset = 0;
+        while (offset < vanillaJson.Length)
+        {
+            int count = Math.Min(charBuf.Length, vanillaJson.Length - offset);
+            vanillaJson.CopyTo(offset, charBuf, 0, count);
+            offset += count;
+            bool flush = offset >= vanillaJson.Length;
+            int bytes = encoder.GetBytes(charBuf, 0, count, byteBuf, 0, flush);
+            if (bytes > 0) sha.AppendData(byteBuf, 0, bytes);
+        }
+        byte[] hash = sha.GetHashAndReset();
+        const string Hex = "0123456789abcdef";
+        char[] chars = new char[hash.Length * 2];
         for (int i = 0; i < hash.Length; i++)
-            hex.Append(hash[i].ToString("x2", CultureInfo.InvariantCulture));
-        return hex.ToString();
+        {
+            chars[i * 2] = Hex[hash[i] >> 4];
+            chars[i * 2 + 1] = Hex[hash[i] & 0xF];
+        }
+        return new string(chars);
     }
 
     internal static (string VanillaJson, string SidecarJson) Partition(SaveData save, CampaignSaveRecords records,
@@ -121,8 +138,23 @@ internal static class CampaignSaveSidecar
     internal static bool Restore(SaveData save, string vanillaJson, string sidecarJson, JsonSerializerSettings settings,
         Action<string>? info = null, Action<string>? warning = null)
     {
+        using var reader = new StringReader(sidecarJson);
+        return Restore(save, vanillaJson, reader, settings, info, warning);
+    }
+
+    internal static bool Restore(SaveData save, string vanillaJson, TextReader sidecarReader,
+        JsonSerializerSettings settings, Action<string>? info = null, Action<string>? warning = null)
+    {
         JObject sidecar;
-        try { sidecar = JObject.Parse(sidecarJson); }
+        try
+        {
+            using var json = new JsonTextReader(sidecarReader)
+            {
+                DateParseHandling = DateParseHandling.None,
+                PropertyNameTable = StationFile.PropertyNames
+            };
+            sidecar = JObject.Load(json, new JsonLoadSettings { LineInfoHandling = LineInfoHandling.Ignore });
+        }
         catch (JsonException error)
         {
             warning?.Invoke($"[campaign] Could not parse sidecar for '{save.fileName}': {error.Message}");
@@ -216,41 +248,19 @@ internal static class CampaignSaveSidecar
         {
             if (entry == null || partitioned.Contains(entry.ID) || stationAttachments.Contains(entry.ID)) continue;
             if (entry is ArrayInventoryData or ListInventoryData)
-                ExpandInventory(entry, byId, protectedIds);
+            {
+                var inventoryQueue = new Queue<uint>();
+                VisitOwnedChildren(entry, id =>
+                {
+                    if (id != 0 && protectedIds.Add(id)) inventoryQueue.Enqueue(id);
+                });
+                DrainObjectGraph(inventoryQueue, byId, protectedIds);
+            }
         }
         partitioned.ExceptWith(protectedIds);
 
         // Transitively pull attachments and contents of partitioned station items.
-        bool changed = true;
-        while (changed)
-        {
-            changed = false;
-            foreach (uint id in partitioned.ToArray())
-            {
-                if (!byId.TryGetValue(id, out SaveObjectData obj)) continue;
-                switch (obj)
-                {
-                    case GrabbableData { attachedObjectID: not 0 } item:
-                        if (!protectedIds.Contains(item.attachedObjectID) && partitioned.Add(item.attachedObjectID))
-                            changed = true;
-                        break;
-                    case ArrayInventoryData { items: { } slots }:
-                        foreach (uint child in slots)
-                        {
-                            if (child != 0 && !protectedIds.Contains(child) && partitioned.Add(child))
-                                changed = true;
-                        }
-                        break;
-                    case ListInventoryData { items: { } list }:
-                        foreach (uint child in list)
-                        {
-                            if (child != 0 && !protectedIds.Contains(child) && partitioned.Add(child))
-                                changed = true;
-                        }
-                        break;
-                }
-            }
-        }
+        DrainObjectGraph(new Queue<uint>(partitioned), byId, partitioned, id => !protectedIds.Contains(id));
         return partitioned;
     }
 
@@ -274,59 +284,39 @@ internal static class CampaignSaveSidecar
 
         foreach (PlayerData player in save.Players ?? []) CollectEquipment(player);
         CollectEquipment(save.PlayerData);
-
-        while (queue.Count > 0)
-        {
-            uint id = queue.Dequeue();
-            if (!byId.TryGetValue(id, out SaveObjectData obj)) continue;
-            switch (obj)
-            {
-                case GrabbableData { attachedObjectID: not 0 } item:
-                    Enqueue(item.attachedObjectID);
-                    break;
-                case ArrayInventoryData { items: { } slots }:
-                    foreach (uint child in slots) Enqueue(child);
-                    break;
-                case ListInventoryData { items: { } list }:
-                    foreach (uint child in list) Enqueue(child);
-                    break;
-            }
-        }
+        DrainObjectGraph(queue, byId, carried);
         return carried;
     }
 
-    private static void ExpandInventory(SaveObjectData inventory, Dictionary<uint, SaveObjectData> byId,
-        HashSet<uint> target)
+    private static void DrainObjectGraph(Queue<uint> queue, Dictionary<uint, SaveObjectData> byId,
+        HashSet<uint> visited, Func<uint, bool>? canInclude = null)
     {
-        var queue = new Queue<uint>();
         void Enqueue(uint id)
         {
-            if (id != 0 && target.Add(id)) queue.Enqueue(id);
+            if (id != 0 && (canInclude == null || canInclude(id)) && visited.Add(id))
+                queue.Enqueue(id);
         }
-        if (inventory is ArrayInventoryData { items: { } slots })
-        {
-            foreach (uint child in slots) Enqueue(child);
-        }
-        else if (inventory is ListInventoryData { items: { } list })
-        {
-            foreach (uint child in list) Enqueue(child);
-        }
+
         while (queue.Count > 0)
         {
-            uint id = queue.Dequeue();
-            if (!byId.TryGetValue(id, out SaveObjectData obj)) continue;
-            switch (obj)
-            {
-                case GrabbableData { attachedObjectID: not 0 } item:
-                    Enqueue(item.attachedObjectID);
-                    break;
-                case ArrayInventoryData { items: { } childSlots }:
-                    foreach (uint child in childSlots) Enqueue(child);
-                    break;
-                case ListInventoryData { items: { } childList }:
-                    foreach (uint child in childList) Enqueue(child);
-                    break;
-            }
+            if (byId.TryGetValue(queue.Dequeue(), out SaveObjectData obj))
+                VisitOwnedChildren(obj, Enqueue);
+        }
+    }
+
+    private static void VisitOwnedChildren(SaveObjectData obj, Action<uint> visit)
+    {
+        switch (obj)
+        {
+            case GrabbableData { attachedObjectID: not 0 } item:
+                visit(item.attachedObjectID);
+                break;
+            case ArrayInventoryData { items: { } slots }:
+                foreach (uint child in slots) visit(child);
+                break;
+            case ListInventoryData { items: { } list }:
+                foreach (uint child in list) visit(child);
+                break;
         }
     }
 
