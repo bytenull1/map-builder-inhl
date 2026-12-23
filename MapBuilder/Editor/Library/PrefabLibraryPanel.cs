@@ -24,7 +24,7 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
 
     internal enum Dialog
     {
-        None, Open, SaveAs, Import, Export, Confirm, EntryPoint, Samples, Campaign, CampaignStations, Compare,
+        None, Open, Description, SaveAs, Import, Export, Confirm, EntryPoint, Samples, Campaign, CampaignStations, Compare,
         BlockbenchImport, Help, Package, InstallZip, Models, Online
     }
     internal Dialog Current { get; private set; }
@@ -40,6 +40,7 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
     private int selectedPhotoIndex;
     private Vector2 prefabScroll;
     private Vector2 descriptionScroll;
+    private Vector2 descriptionFullScroll;
     private Vector2 photoStripScroll;
     private Vector2 helpScroll;
     private string saveName = "";
@@ -95,6 +96,7 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         float width = Mathf.Min(Current switch
         {
             Dialog.Open => 1160f,
+            Dialog.Description => 920f,
             Dialog.Package or Dialog.InstallZip or Dialog.Models or Dialog.Online => 780f,
             Dialog.Help => 610f,
             Dialog.Campaign => 850f,
@@ -103,7 +105,8 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         }, Screen.width - 40f);
         float height = Mathf.Min(Current switch
         {
-            Dialog.Open => 740f,
+            Dialog.Open => 840f,
+            Dialog.Description => 760f,
             Dialog.Package or Dialog.Models or Dialog.Online => 620f,
             Dialog.Help => 540f,
             Dialog.Samples => 380f,
@@ -118,6 +121,9 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         {
             case Dialog.Open:
                 DrawOpenPrefab(width - 16f, height - 10f, view);
+                break;
+            case Dialog.Description:
+                DrawFullDescription(view);
                 break;
             case Dialog.Samples:
                 view.Controls.Heading("Station samples");
@@ -207,7 +213,16 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
             GUILayout.Label(status, view.WrappedLabel);
             GUI.contentColor = previous;
         }
-        if (Current != Dialog.Open)
+        if (Current == Dialog.Description)
+        {
+            GUILayout.Space(8f);
+            GUILayout.BeginHorizontal();
+            view.Controls.Button("Back to Open Prefab", () => Show(Dialog.Open), true, GUILayout.Width(156f));
+            GUILayout.FlexibleSpace();
+            view.Controls.Button("Close", Close, true, GUILayout.Width(90f));
+            GUILayout.EndHorizontal();
+        }
+        else if (Current != Dialog.Open)
         {
             view.Controls.Button(Current == Dialog.Help ? "Close" : "Cancel", Close);
         }
@@ -218,7 +233,7 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
     {
         view.Controls.Heading("Open Prefab");
         float leftWidth = Mathf.Clamp(contentWidth * 0.24f, 210f, 270f);
-        float photoHeight = Mathf.Clamp(contentHeight * 0.56f, 260f, 430f);
+        float photoHeight = Mathf.Clamp(contentHeight * 0.42f, 180f, 340f);
 
         GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
 
@@ -315,9 +330,12 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
             }
 
             GUILayout.Space(6f);
-            GUILayout.Label("Description", view.MutedLabel);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Description", view.MutedLabel, GUILayout.ExpandWidth(true), GUILayout.Height(24f));
+            view.Controls.Button("Full description", ShowFullDescription, true, GUILayout.Width(124f));
+            GUILayout.EndHorizontal();
             GUILayout.BeginVertical(view.WellBox, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
-            descriptionScroll = GUILayout.BeginScrollView(descriptionScroll, GUILayout.ExpandHeight(true));
+            descriptionScroll = GUILayout.BeginScrollView(descriptionScroll, false, true, GUILayout.ExpandHeight(true));
             GUILayout.Label(selectedDescription, view.RichWrappedLabel);
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
@@ -354,6 +372,35 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         }, selectedEntry != null, GUILayout.Width(100f));
         view.Controls.Button("Cancel", Close, true, GUILayout.Width(90f));
         GUILayout.EndHorizontal();
+    }
+
+    private void DrawFullDescription(View view)
+    {
+        view.Controls.Heading("Prefab description");
+        if (selectedEntry == null)
+        {
+            GUILayout.FlexibleSpace();
+            GUILayout.Label("Select a station in Open Prefab to view its description.", view.MutedCentered);
+            GUILayout.FlexibleSpace();
+        }
+        else
+        {
+            GUILayout.Label(selectedTitle, view.PrefabTitle);
+            if (selectedMetadata.Length > 0) GUILayout.Label(selectedMetadata, view.MutedLabel);
+            if (selectedStats.Length > 0) GUILayout.Label(selectedStats, view.MutedLabel);
+            GUILayout.Space(8f);
+            GUILayout.BeginVertical(view.WellBox, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            descriptionFullScroll = GUILayout.BeginScrollView(descriptionFullScroll, false, true, GUILayout.ExpandHeight(true));
+            GUILayout.Label(selectedDescription, view.RichWrappedLabel);
+            GUILayout.EndScrollView();
+            GUILayout.EndVertical();
+        }
+    }
+
+    private void ShowFullDescription()
+    {
+        descriptionFullScroll = Vector2.zero;
+        Show(Dialog.Description);
     }
 
     private void DrawPhotoStrip()
@@ -555,6 +602,7 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         selectedMetadata = "";
         selectedDescription = "";
         descriptionScroll = Vector2.zero;
+        descriptionFullScroll = Vector2.zero;
         photoStripScroll = Vector2.zero;
         LoadPhotos(entry.SourcePath);
         Run("Read prefab summary", () =>
@@ -627,6 +675,8 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         selectedStats = "";
         selectedMetadata = "";
         selectedDescription = "";
+        descriptionScroll = Vector2.zero;
+        descriptionFullScroll = Vector2.zero;
     }
 
     internal void RequestSave(string path, string name)

@@ -14,9 +14,11 @@ BepInEx/config/MapBuilder/Prefabs/
 
 **Open** lists local prefabs (including legacy flat files) and read-only
 [mod and API prefabs](modding-api.md). Select an entry to see its author, date, counts, photos,
-and description. Double-click or choose **Open** to load. **Samples** opens an unsaved copy
-with the same IDs. **New** starts a new station ID. **Save** updates the file. **Save As** makes
-a local copy with existing station and instance IDs.
+and description. The description stays readable below the preview and scrolls when it is longer
+than the panel. Choose **Full description** to read it in a larger dialog, then **Back to Open
+Prefab** to return to the same selection. Double-click or choose **Open** to load. **Samples**
+opens an unsaved copy with the same IDs. **New** starts a new station ID. **Save** updates the
+file. **Save As** makes a local copy with existing station and instance IDs.
 
 **Save** and **Save As** capture a 1280 × 720 exterior for prefabs with modules. **Open** captures
 it for a local prefab missing the photo. A failed refresh leaves the existing cover in place.

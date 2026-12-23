@@ -88,9 +88,9 @@ internal sealed class WorkspaceStyles : IDisposable
         RichWrappedLabelStyle = new GUIStyle(WrappedLabelStyle)
         {
             richText = true,
-            fontSize = 12,
+            fontSize = 14,
             padding = new RectOffset(4, 4, 2, 2),
-            normal = { textColor = new Color32(216, 216, 216, 255) }
+            normal = { textColor = new Color32(232, 232, 232, 255) }
         };
         PrefabTitleStyle = new GUIStyle(GUI.skin.label)
         {
