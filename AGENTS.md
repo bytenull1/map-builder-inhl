@@ -57,29 +57,34 @@ give the answer and the evidence it rests on.
 
 ## 3. Code conventions
 
-- Write idiomatic C# using language features and .NET APIs supported by the
-  target project. Prefer established C# patterns over direct translations
-  of C++, Java, or Python idioms.
-- Keep comments short. Link to the owning topic when the reason needs context. Use plain
-  capitalization in comments and documentation.
-- Use Allman braces, required for nested control flow and all branches when any branch uses braces.
-  A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
-- Reuse preallocated buffers and use NonAlloc overloads for repeated physics queries.
-- For null-forgiving operators, document the guard the compiler cannot see. On `UnityEngine.Object`
-  subclasses, always use `== null` / `!= null` so destroyed objects are handled correctly; never use
-  `?.`, `??`, `is null`, `is not null`, or `{ }` property patterns (which `UNT0029` misses).
-- Keep one-off tools local. Commit tools contributors will run again.
 - Use assemblies from the installed game. Prefer direct calls against the build-only publicized
   game assembly and typed HarmonyX injection. Keep the publicized DLL local to the build. Keep
   HarmonyX hooks and private game-member access in `Game/GameInternals*.cs`. Log missing members
   once with the affected feature.
 - Keep in-memory models and copies typed. Keep Newtonsoft.Json and JSON tokens at format
   boundaries that need them. Preserve existing saves, prefab schemas, and public APIs.
-- Keep nullable analysis and warnings as errors. Keep the plugin surface internal where BepInEx
-  permits it. Log failures at Unity boundaries and restore game state on exit, scene change, or error.
 - Keep draft data independent of Unity object lifetimes. Preserve station IDs, room ownership,
   and doorway sides through edits and file round trips. Keep editor and playtest state isolated
   from the campaign.
+- Keep nullable analysis and warnings as errors. Keep the plugin surface internal where BepInEx
+  permits it. Log failures at Unity boundaries and restore game state on exit, scene change, or error.
+- For null-forgiving operators, document the guard the compiler cannot see. On `UnityEngine.Object`
+  subclasses, always use `== null` / `!= null` so destroyed objects are handled correctly; never use
+  `?.`, `??`, `is null`, `is not null`, or `{ }` property patterns (which `UNT0029` misses).
+- Reuse preallocated buffers and use NonAlloc overloads for repeated physics queries.
+- Write idiomatic C# using features supported by the target project. Prefer
+  established C# patterns over direct translations from C++, Java, or Python;
+  use pattern matching, target-typed `new`, and collection expressions where clear.
+- Extract repeated logic into helper, extension, or generic methods. Avoid
+  abstractions that couple unrelated code or obscure a simple operation.
+- Use generics, delegates (`Func<>`, `Action<>`), and lambdas where they improve
+  readability. Avoid deeply nested lambdas and capturing lambdas or delegate
+  allocations in repeated or per-frame code.
+- Keep comments short. Link to the owning topic when the reason needs context. Use plain
+  capitalization in comments and documentation.
+- Use Allman braces, required for nested control flow and all branches when any branch uses braces.
+  A single simple guard such as `if (x) return;` can fit on one line within 120 columns.
+- Keep one-off tools local. Commit tools contributors will run again.
 - Preserve UTF-8 without BOM and LF when editing tracked text, and never use `Set-Content` because
   it can change the encoding.
 - Put long Python code in a script file to avoid shell quoting and heredoc parsing problems.
