@@ -118,6 +118,23 @@ public sealed class PrefabPackageTests
         Assert.Equal("github.com", Assert.Single(OnlinePrefabCatalog.Parse(releaseReader)).Download.Host);
     }
 
+    [Theory]
+    [InlineData("1.0.0", "1.1.0", true)]
+    [InlineData("1.1.0", "1.1.0", true)]
+    [InlineData("1.1.0.0", "1.1.0", true)]
+    [InlineData("1.1", "1.1.0", true)]
+    [InlineData("1.1.1", "1.1.0", false)]
+    [InlineData("1.2.0", "1.1.0", false)]
+    public void CatalogCompatibilityChecksNormalizedMapBuilderVersionOnly(string minimum, string plugin, bool expected)
+    {
+        var entry = new OnlinePrefabCatalog.Entry(Guid.NewGuid(), "Switchyard", "Author", new Version("1.0.0"),
+            "0.9.0.5", new Version(minimum), "Description",
+            new Uri("https://github.com/bytenull1/map-builder-inhl/releases/download/v1/switchyard.zip"),
+            null, new string('a', 64));
+
+        Assert.Equal(expected, OnlinePrefabCatalog.IsCompatible(entry, new Version(plugin)));
+    }
+
     [Fact]
     public void InvalidLaterModelRollsBackTheInstallation()
     {

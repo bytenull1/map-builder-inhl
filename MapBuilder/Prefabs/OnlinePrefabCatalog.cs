@@ -19,6 +19,12 @@ internal static class OnlinePrefabCatalog
     internal sealed record Entry(Guid StationId, string Name, string Author, Version Version, string GameBuild,
         Version MinimumMapBuilder, string Description, Uri Download, Uri? Screenshot, string Sha256);
 
+    internal static bool IsCompatible(Entry entry, Version pluginVersion) =>
+        NormalizeVersion(entry.MinimumMapBuilder) <= NormalizeVersion(pluginVersion);
+
+    private static Version NormalizeVersion(Version version) =>
+        new(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
+
     internal static async Task<Entry[]> FetchAsync(CancellationToken cancellation)
     {
         byte[] bytes = await DownloadAsync(Catalog, 512 * 1024, cancellation).ConfigureAwait(false);

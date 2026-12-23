@@ -17,7 +17,7 @@ Each catalog entry uses these fields.
 | `stationId` | Exact station GUID from the packaged prefab. Keep it stable between versions. |
 | `name`, `author`, `description` | Displayed in the browser. |
 | `version` | Dotted version of the prefab ZIP. |
-| `gameBuild`, `minMapBuilder` | Supported game build and minimum Map Builder version. |
+| `gameBuild`, `minMapBuilder` | Game build the prefab was authored on (informational) and minimum Map Builder version required to install. |
 | `download` | Relative path in the gallery or a public GitHub HTTPS download URL. |
 | `sha256` | Hex SHA-256 of the exact ZIP. Map Builder verifies it before installing. |
 | `screenshot` | Optional relative path or public GitHub HTTPS link to a preview within the [photo limits](../docs/station-prefabs.md). |
