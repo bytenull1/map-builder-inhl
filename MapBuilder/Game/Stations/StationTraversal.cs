@@ -45,6 +45,11 @@ internal static class StationTraversal
                 airlock.OnEnter.AddListener(() => asteroid.SetContentEnabled(false));
                 asteroidRooms.Add(asteroid);
             }
+            // Stock SpaceStation.OnStationExit enables every room when interiors are not culled.
+            airlock.OnExit.AddListener(() =>
+            {
+                if (!StationInteriors.CullInteriors) StationInteriors.LoadAll(rooms);
+            });
         }
         return (spaceRoom, spaceEnv, asteroidRooms);
     }

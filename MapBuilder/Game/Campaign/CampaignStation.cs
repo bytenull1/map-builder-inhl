@@ -81,9 +81,12 @@ internal sealed class CampaignStation : SpaceStation
         stageRooms = false;
         // Dock initialization skips the normal room setup. Keep the entry, occupied rooms,
         // and rooms without a transition trigger reachable after either docking path.
+        // Stock restores the rooms enabled when the exit airlock fired. A docked save loaded
+        // from outside therefore keeps the whole station interior visible when culling is off.
+        bool outsideView = !StationInteriors.CullInteriors && HasPlayerOutsideStation();
         foreach (Room room in Rooms)
         {
-            bool load = room == entry || !cullableRooms.Contains(room);
+            bool load = outsideView || room == entry || !cullableRooms.Contains(room);
             if (!load)
             {
                 foreach (Player player in Players.All)
@@ -110,6 +113,17 @@ internal sealed class CampaignStation : SpaceStation
             foreach (Room room in Rooms) states.Add(room.name + "=" + room.ContentEnabled);
             Log.LogDebug($"[campaign] '{name}' staged rooms: {string.Join(", ", states)}");
         }
+    }
+
+    private bool HasPlayerOutsideStation()
+    {
+        foreach (Player player in Players.All)
+        {
+            if (player == null) continue;
+            Room room = player.CurrentRoom;
+            if (room != null && (room == ExteriorSpace || AsteroidRooms.Contains(room))) return true;
+        }
+        return false;
     }
 
     private new void OnDestroy()

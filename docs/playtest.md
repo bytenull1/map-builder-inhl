@@ -23,9 +23,11 @@ It blocks and reports campaign commands such as `save`, `load`, `start_sequence`
 ## Enter and leave rooms
 
 Vacant rooms linked by gates or served by elevators start culled. On approach, the stock
-`EntryDetector` loads both rooms before the gate opens and both indicators turn green.
-After you clear the threshold, the gate closes, its indicators turn red, and the vacated room's
-contents deactivate. The shell stays active for the EVA seal. Rooms start at 24% oxygen and 22 °C.
+`EntryDetector` loads both rooms before the gate opens and both indicators turn green. After you
+clear the threshold, the gate closes, its indicators turn red, and the vacated room's contents
+deactivate. The shell stays active for the EVA seal. Rooms start at 24% oxygen and 22 °C. With
+**Disable interiors** off, exiting through an EVA airlock reloads every room, following the stock
+station behavior.
 
 Square panels get minimum shadow depth bias. A stock threshold between flush floor blocks uses a
 temporary mesh without its buried end faces to prevent a shadow across the opening. The visible

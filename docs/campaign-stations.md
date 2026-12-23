@@ -71,11 +71,16 @@ return, and reload use stock `SpaceObject.SetOptimizationLevel`. Map Builder own
 meshes from allocation and releases them on build failure or station destruction. The editor
 releases preview meshes on rebuild, failure, or close. Stock meshes and materials stay shared.
 
-When docking or reloading a docked save, Map Builder keeps the collar room and occupied rooms
-loaded. Vacant rooms served by linked gates, elevators, or an EVA airlock's inside room unload
-until approached through those transitions, matching stock docking. EVA airlocks lead to the
-unpressurised exterior space room, and Fuel's asteroid yard content is enabled on exit and hidden
-again on entry. Rooms without any such transition stay loaded so open passages remain usable.
+Map Builder follows the stock **Disable interiors** setting (`cullInteriors`) where the stock
+station does. When it is off, exiting through an EVA airlock re-enables every room, as
+`SpaceStation.OnStationExit` does, and loading a docked save with the player outside the station
+keeps every room loaded. Stock has no window test: all rooms, windowed or not, are enabled for
+that outside view. Docking and reloading while aboard still stage rooms like stock docking: keep
+the collar room, occupied rooms, and rooms without a transition trigger loaded. Vacant rooms
+served by linked gates, elevators, or an EVA airlock's inside room unload until approached through
+those transitions, regardless of the setting. EVA airlocks lead to the unpressurised exterior
+space room, and Fuel's asteroid yard content is enabled on exit and hidden again on entry. Closing
+a linked gate still runs the stock detector that unloads the room you left.
 
 ## Save and restore
 
