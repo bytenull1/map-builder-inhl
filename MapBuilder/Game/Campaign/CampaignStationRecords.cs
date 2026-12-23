@@ -149,7 +149,7 @@ internal static class CampaignStationRecords
         if (SavedPlacements(save) is not { } saved) return [];
         return saved.Stations
             .Where(record => record.RawFallback == null && record.Prefab?["stationId"] is JValue
-                { Type: JTokenType.String, Value: string raw } &&
+            { Type: JTokenType.String, Value: string raw } &&
                 Guid.TryParseExact(raw, "D", out Guid id) && id == prefabId)
             .Select(record => record.Name ?? "<unnamed>")
             .ToArray();

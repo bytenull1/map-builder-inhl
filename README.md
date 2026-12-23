@@ -140,20 +140,6 @@ same controls in-game.
 See the [project documentation](docs/README.md) for build and test instructions and detailed
 player guides.
 
-## Photos
-
-![Oxygen Conservatory in the top-down editor](docs/photos/editor-floor-plan.png)
-
-![Oxygen Conservatory in Clay mode](docs/photos/editor-clay.png)
-
-![Oxygen Conservatory in Wireframe mode](docs/photos/editor-wireframe.png)
-
-![Move tool and Inspector in Oxygen Conservatory](docs/photos/editor-move.png)
-
-![Switchyard Freight Depot in the prefab library](docs/photos/prefab-library.png)
-
-![Original Fuel Station in the editor with its docking airlock selected](docs/photos/fuel-station-original.png)
-
 ---
 
 ## Known Issues / Limitations
@@ -202,3 +188,19 @@ The project is an SDK-style class library targeting **.NET Standard 2.1**, so no
    points at an installation with BepInEx. See [CONTRIBUTING.md](CONTRIBUTING.md#build) for details.
 
 </details>
+
+---
+
+## Photos
+
+![Oxygen Conservatory in the top-down editor](docs/photos/editor-floor-plan.png)
+
+![Oxygen Conservatory in Clay mode](docs/photos/editor-clay.png)
+
+![Oxygen Conservatory in Wireframe mode](docs/photos/editor-wireframe.png)
+
+![Move tool and Inspector in Oxygen Conservatory](docs/photos/editor-move.png)
+
+![Switchyard Freight Depot in the prefab library](docs/photos/prefab-library.png)
+
+![Original Fuel Station in the editor with its docking airlock selected](docs/photos/fuel-station-original.png)
