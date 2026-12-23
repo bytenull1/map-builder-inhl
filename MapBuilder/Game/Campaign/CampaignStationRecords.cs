@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Space.Data;
 using UnityEngine;
@@ -62,7 +63,24 @@ internal static class CampaignStationRecords
     internal static CampaignSaveRecords? SavedPlacements(SaveData save) =>
         Records.TryGetValue(save, out CampaignSaveRecords data) ? data : null;
 
-    internal static void ReadPlacements(SaveData save, JToken? token)
+    internal static JToken? ReadPropertyToken(string json, string propertyName)
+    {
+        using var text = new StringReader(json);
+        using var reader = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None };
+        if (!reader.Read() || reader.TokenType != JsonToken.StartObject) return null;
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonToken.EndObject) return null;
+            if (reader.TokenType != JsonToken.PropertyName) continue;
+            bool match = string.Equals(reader.Value as string, propertyName, StringComparison.Ordinal);
+            if (!reader.Read()) return null;
+            if (match) return JToken.ReadFrom(reader);
+            reader.Skip();
+        }
+        return null;
+    }
+
+    internal static void ReadPlacements(SaveData save, JToken? token, bool cloneTokens = true)
     {
         if (token == null) return;
         if (token is not JObject data || (int?)data["version"] != Version || data["stations"] is not JArray stations)
@@ -70,7 +88,7 @@ internal static class CampaignStationRecords
 
         var records = new CampaignSaveRecords();
         foreach (JToken entry in stations)
-            records.Stations.Add(ReadRecord(entry));
+            records.Stations.Add(ReadRecord(entry, cloneTokens));
 
         if (data[RemovedPackStationsProperty] is JArray removed)
         {
@@ -165,7 +183,7 @@ internal static class CampaignStationRecords
 
     internal static (StationDraft Draft, Vector3 Position, float Yaw, Guid Airlock, uint Id, uint Atmosphere,
         Dictionary<Guid, uint> Rooms) ReadPlacement(GameManager game, SaveData save, CampaignPlacementRecord placement,
-        IReadOnlyList<StockAsset> catalog, StationDraft? prefab = null)
+        IReadOnlyList<StockAsset> catalog, StationDraft? prefab = null, Func<uint, bool>? sceneHasId = null)
     {
         if (placement.Prefab == null)
             throw new InvalidDataException("Missing campaign station prefab snapshot.");
@@ -181,15 +199,16 @@ internal static class CampaignStationRecords
         uint[] ids = [id, atmosphere, .. rooms.Values];
         if (rooms.Count != draft.Rooms.Count || draft.Rooms.Keys.Any(room => !rooms.ContainsKey(room)) ||
             ids.Distinct().Count() != ids.Length || ids.Any(value => value < 1000000 ||
-                game.FindObjectByID(value) != null || save.GetObjectData(value) != null))
+                (sceneHasId != null ? sceneHasId(value) : game.FindObjectByID(value) != null) ||
+                save.GetObjectData(value) != null))
             throw new InvalidDataException("Campaign station IDs conflict with this save.");
         return (draft, position, yaw, airlock, id, atmosphere, rooms);
     }
 
-    private static CampaignPlacementRecord ReadRecord(JToken token)
+    private static CampaignPlacementRecord ReadRecord(JToken token, bool cloneTokens)
     {
         if (token is not JObject obj)
-            return new CampaignPlacementRecord { RawFallback = token.DeepClone() };
+            return new CampaignPlacementRecord { RawFallback = cloneTokens ? token.DeepClone() : token };
 
         var record = new CampaignPlacementRecord
         {
@@ -251,9 +270,9 @@ internal static class CampaignStationRecords
 
         if (obj["prefab"] is { } prefabToken)
         {
-            if (prefabToken is JObject prefabObj) record.Prefab = (JObject)prefabObj.DeepClone();
+            if (prefabToken is JObject prefabObj) record.Prefab = cloneTokens ? (JObject)prefabObj.DeepClone() : prefabObj;
             else if (prefabToken.Type != JTokenType.Null)
-                return new CampaignPlacementRecord { RawFallback = obj.DeepClone() };
+                return new CampaignPlacementRecord { RawFallback = cloneTokens ? obj.DeepClone() : obj };
         }
 
         JToken? evaRoom = obj[CampaignEvaExterior.RoomProperty];

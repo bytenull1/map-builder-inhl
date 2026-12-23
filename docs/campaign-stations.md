@@ -101,15 +101,18 @@ in the snapshot. Restore a missing import before loading a save with it equipped
 game clears unresolved hand slots. A missing selected collar skips that station and preserves
 its snapshot. One failed station build leaves the others available.
 
-All saved placements restore during scene load before the player starts. Each station logs one
-`[campaign] Restored '<name>' ...` line; per-shell renderer counts and optimization-level state
-changes are debug-only to keep the normal console quiet. `MapBuilderApi` restore listeners run
-after all stations are built.
+All saved placements restore during scene load before the player starts. During restore,
+Map Builder indexes existing scene object IDs once, caches newly registered station and room
+objects in the native ID lookup table, shares resolved stock asset geometry across stations,
+and streams `MapBuilderStations` from the save file without reparsing the rest of the save JSON.
+Each station logs one `[campaign] Restored '<name>' ...` line; per-shell renderer counts and
+optimization-level state changes are debug-only to keep the normal console quiet. `MapBuilderApi`
+restore listeners run after all stations are built.
 
-**Known limitation:** loading time grows with the number of saved station placements. Each
-station's rooms, modules, wiring, and visual shells are assembled synchronously during scene
-load. Making loading faster without moving the work into gameplay requires profiling the build
-path and reducing or lazily constructing that work.
+**Known limitation:** loading time still grows linearly with the number and size of saved station
+placements because each station's rooms, modules, wiring, and visual shells are assembled
+synchronously during the single scene-load screen so gameplay does not inherit station-build
+stalls.
 
 ## Remove a placed station
 

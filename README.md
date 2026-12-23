@@ -153,3 +153,52 @@ player guides.
 ![Switchyard Freight Depot in the prefab library](docs/photos/prefab-library.png)
 
 ![Original Fuel Station in the editor with its docking airlock selected](docs/photos/fuel-station-original.png)
+
+---
+
+## Known Issues / Limitations
+
+- Existing stock stations cannot be edited in place; custom stations are placed alongside stock destinations.
+- Campaign load time grows linearly with the number and size of placed stations because each station is assembled during scene load.
+- Saves with placed stations require Map Builder to stay installed; loading without it drops station snapshots and leaves station rooms missing (see [Load without Map Builder](docs/campaign-stations.md#load-without-map-builder)).
+- Campaign quests, NPCs, and buying or selling ship rooms stay on stock stations. Several stock equipment consoles are preview-only in Playtest and scenery in Campaign.
+
+Found a bug? Report it on the [issue tracker](https://github.com/bytenull1/map-builder-inhl/issues) or the
+mod's discussion thread. Pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Technical docs
+are in [docs/](docs/README.md).
+
+---
+
+## Building from Source
+
+<details>
+<summary>Show build steps</summary>
+
+The project is an SDK-style class library targeting **.NET Standard 2.1**, so no Visual Studio project system or `.NET Framework` targeting pack is required - the .NET SDK is enough to build it.
+
+1. **Install required tools**
+   - [.NET SDK](https://dotnet.microsoft.com/en-us/download) (.NET 10 SDK)
+   - Optional: **Visual Studio**, **Rider**, or **Visual Studio Code** with the C# extension.
+
+2. **Clone the repository** (or extract the source archive).
+
+3. **Provide the reference assemblies**
+   Use your installed Mono build of Isolated Inhale with BepInEx 5 by setting `GameRoot` as described in
+   [CONTRIBUTING.md](CONTRIBUTING.md#build) (two directories above the repository by default), or copy the
+   fallback DLLs into `MapBuilder/lib/`. The list and where each one comes from is in
+   [`MapBuilder/lib/README.md`](MapBuilder/lib/README.md). They are not redistributed here and are not
+   copied into the build output.
+
+4. **Build the project**
+   - From the command line, in the repository root: `dotnet build MapBuilder/MapBuilder.slnx -c Release`
+   - In Visual Studio / Rider: open `MapBuilder/MapBuilder.slnx` and build `Release`. This builds both
+     `MapBuilder.dll` and the `INHL.EntrypointPatcher.dll` preloader patcher.
+   - To target a different game directory from the command line, pass `"-p:GameRoot=<game folder>"`.
+   - There is no framework/toolset mismatch to worry about - `netstandard2.1` builds the same way on any platform with the .NET SDK installed.
+
+5. **Output files**
+   Close the game before building. Successful builds automatically copy `MapBuilder.dll` into
+   `BepInEx/plugins/` and `INHL.EntrypointPatcher.dll` into `BepInEx/patchers/` when `GameRoot`
+   points at an installation with BepInEx. See [CONTRIBUTING.md](CONTRIBUTING.md#build) for details.
+
+</details>

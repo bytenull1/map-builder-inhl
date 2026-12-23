@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using BepInEx.Logging;
 using HarmonyLib;
 using Space;
+using Space.Data;
 using UnityEngine;
 using UnityEngine.Events;
 using Object = UnityEngine.Object;
@@ -150,10 +151,57 @@ internal static class CampaignGameBindings
         docker.oxygenRefiller = oxygen;
     }
 
-    internal static void RegisterStationIds(CampaignStation station, Environment atmosphere, IEnumerable<Room> rooms)
+    internal static void CacheSceneObject<T>(GameManager game, SaveObject<T> item) where T : SaveObjectData
     {
-        StationComponentBindings.RegisterTransient(station);
-        StationComponentBindings.RegisterTransient(atmosphere);
-        foreach (Room room in rooms) StationComponentBindings.RegisterTransient(room);
+        uint id = item.EditorID;
+        if (id != 0 && ReferenceEquals(item.GetComponent<ISavable>(), item))
+            game.foundObjects[id] = item.gameObject;
+    }
+
+    internal static void RegisterStationIds(GameManager game, CampaignStation station, Environment atmosphere,
+        IEnumerable<Room> rooms, CampaignSceneIds? sceneIds = null)
+    {
+        Register(station);
+        Register(atmosphere);
+        foreach (Room room in rooms) Register(room);
+
+        void Register<T>(SaveObject<T> item) where T : SaveObjectData
+        {
+            StationComponentBindings.RegisterTransient(item);
+            CacheSceneObject(game, item);
+            sceneIds?.Add(item.EditorID);
+        }
+    }
+}
+
+/// <summary>Single-pass index of existing scene ISavable IDs to avoid repeated full-scene walks during restore.</summary>
+internal sealed class CampaignSceneIds
+{
+    private readonly HashSet<uint> ids;
+
+    private CampaignSceneIds(HashSet<uint> ids) => this.ids = ids;
+
+    internal static CampaignSceneIds Capture(GameManager game)
+    {
+        var ids = new HashSet<uint>();
+        foreach (GameObject root in game.gameObject.scene.GetRootGameObjects())
+            Collect(root.transform, ids);
+        return new CampaignSceneIds(ids);
+    }
+
+    internal bool Contains(uint id) => ids.Contains(id);
+
+    internal void Add(uint id)
+    {
+        if (id != 0) ids.Add(id);
+    }
+
+    private static void Collect(Transform node, HashSet<uint> ids)
+    {
+        if (node.TryGetComponent(out ISavable savable) && savable.EditorID != 0)
+            ids.Add(savable.EditorID);
+        int count = node.childCount;
+        for (int index = 0; index < count; index++)
+            Collect(node.GetChild(index), ids);
     }
 }

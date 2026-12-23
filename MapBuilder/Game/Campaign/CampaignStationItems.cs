@@ -8,13 +8,15 @@ namespace MapBuilder;
 
 /// <summary>Maps authored placements to the native loose item records for one campaign station.</summary>
 internal sealed class CampaignStationItems(GameManager game, SaveData save, CampaignPlacementRecord placement, Transform layout,
-    HashSet<uint> ids)
+    HashSet<uint> ids, CampaignSceneIds? sceneIds = null)
 {
     private readonly Dictionary<Guid, uint> slots = new(placement.LooseItems);
     private readonly List<SaveObjectData> created = [];
     private readonly List<Grabbable> instances = [];
     private readonly List<Action> registerAttachments = [];
     private Room? exterior;
+
+    private bool HasSceneId(uint id) => sceneIds != null ? sceneIds.Contains(id) : game.FindObjectByID(id) != null;
 
     internal void RestoreExterior()
     {
@@ -26,7 +28,7 @@ internal sealed class CampaignStationItems(GameManager game, SaveData save, Camp
     {
         if (slots.TryGetValue(module.Id, out uint id))
         {
-            if (id < 1000000 || !ids.Add(id) || game.FindObjectByID(id) != null)
+            if (id < 1000000 || !ids.Add(id) || HasSceneId(id))
                 throw new InvalidDataException($"Station item {module.Id} conflicts with campaign object ID {id}.");
             SaveObjectData existing = save.GetObjectData(id);
             if (existing == null || existing is GrabbableData { isDestroyed: true })
@@ -56,7 +58,7 @@ internal sealed class CampaignStationItems(GameManager game, SaveData save, Camp
     {
         if (exterior != null) return exterior;
         uint id = placement.LooseItemExteriorId ?? save.NextFreeID;
-        if (id < 1000000 || !ids.Add(id) || game.FindObjectByID(id) != null || save.GetObjectData(id) != null)
+        if (id < 1000000 || !ids.Add(id) || HasSceneId(id) || save.GetObjectData(id) != null)
             throw new InvalidDataException($"Exterior item room conflicts with campaign object ID {id}.");
         exterior = StationAssembly.CreateRoom(layout, "Exterior items", default, id, []);
         return exterior;
@@ -94,9 +96,11 @@ internal sealed class CampaignStationItems(GameManager game, SaveData save, Camp
         if (exterior != null)
         {
             StationComponentBindings.RegisterTransient(exterior);
+            CampaignGameBindings.CacheSceneObject(game, exterior);
+            sceneIds?.Add(exterior.EditorID);
             placement.LooseItemExteriorId = exterior.EditorID;
         }
-        foreach (Grabbable item in instances) CampaignSaveBindings.RegisterCampaignItem(save, item);
+        foreach (Grabbable item in instances) CampaignSaveBindings.RegisterCampaignItem(game, save, item, sceneIds);
         foreach (Action register in registerAttachments) register();
         foreach (SaveObjectData data in created) save.SaveObjectData(data);
         if (slots.Count > 0)

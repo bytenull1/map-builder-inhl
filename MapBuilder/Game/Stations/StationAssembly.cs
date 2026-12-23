@@ -13,19 +13,30 @@ namespace MapBuilder;
 internal static class StationAssembly
 {
     internal static Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)> Resolve(
-        Scene gameScene, StationDraft draft, IReadOnlyList<StockAsset> catalog, bool allowMissing = false)
+        Scene gameScene, StationDraft draft, IReadOnlyList<StockAsset> catalog, bool allowMissing = false,
+        Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?>? cache = null)
     {
         var sources = new Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)>();
         foreach (string id in draft.Modules.Values.Select(module => module.AssetId).Distinct())
         {
+            if (cache != null && cache.TryGetValue(id, out var cached))
+            {
+                if (cached is { } hit) sources.Add(id, hit);
+                else if (!allowMissing)
+                    throw new InvalidDataException($"Asset '{id}' is unavailable. Resolve missing modules before using the station.");
+                continue;
+            }
             StockAsset? asset = StockCatalog.Find(catalog, id);
             Transform? source = asset == null ? null : StockCatalog.Resolve(gameScene, asset, StockStationDefaults.Find);
             if (asset == null || source == null || StockGeometry.Read(source, asset) is not { } geometry)
             {
+                if (cache != null) cache[id] = null;
                 if (allowMissing) continue;
                 throw new InvalidDataException($"Asset '{id}' is unavailable. Resolve missing modules before using the station.");
             }
-            sources.Add(id, (asset, source, geometry));
+            var resolved = (asset, source, geometry);
+            if (cache != null) cache[id] = resolved;
+            sources.Add(id, resolved);
         }
         return sources;
     }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using BepInEx.Logging;
@@ -43,12 +42,15 @@ internal static class CampaignSaveBindings
             CampaignMethod(typeof(SaveParser), method, parameter), transpiler: new HarmonyMethod(typeof(CampaignSaveBindings), hook));
     }
 
-    internal static void RegisterCampaignItem(SaveData save, Grabbable item)
+    internal static void RegisterCampaignItem(GameManager game, SaveData save, Grabbable item, CampaignSceneIds? sceneIds = null)
     {
         StationComponentBindings.RegisterTransient(item);
+        sceneIds?.Add(item.EditorID);
         // The game's search checks only the first ISavable on a GameObject. Some foods put
         // their serving data component ahead of the Grabbable used by the inventory.
-        if (!ReferenceEquals(item.GetComponent<ISavable>(), item))
+        if (ReferenceEquals(item.GetComponent<ISavable>(), item))
+            CampaignGameBindings.CacheSceneObject(game, item);
+        else
             CampaignItemLookup.GetOrCreateValue(save).Add(item.EditorID, item);
     }
 
@@ -113,10 +115,8 @@ internal static class CampaignSaveBindings
         SaveData? save = JsonConvert.DeserializeObject<SaveData>(json, settings);
         if (save != null && json.Contains(CampaignStationRecords.SaveProperty, StringComparison.Ordinal))
         {
-            using var text = new StringReader(json);
-            using var reader = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None };
-            JToken? token = JObject.Load(reader)[CampaignStationRecords.SaveProperty];
-            CampaignStationRecords.ReadPlacements(save, token);
+            JToken? token = CampaignStationRecords.ReadPropertyToken(json, CampaignStationRecords.SaveProperty);
+            CampaignStationRecords.ReadPlacements(save, token, cloneTokens: false);
             if (CampaignStationRecords.SavedPlacements(save) is { } records)
             {
                 CampaignEvaExterior.Migrate(save, records.Stations);

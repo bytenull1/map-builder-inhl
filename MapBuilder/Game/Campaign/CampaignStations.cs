@@ -43,12 +43,13 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
     }
 
     private void CommitPlacement(GameManager game, StationDraft draft, StationSources sources, Guid airlock, string name,
-        Vector3 position, float yaw, PackIdentity? pack)
+        Vector3 position, float yaw, PackIdentity? pack, CampaignSceneIds? sceneIds = null)
     {
         SaveData save = SceneLoader.Instance.SaveData;
         var (records, placement, stationId, atmosphereId, roomIds) =
             CampaignStationRecords.Prepare(save, draft, airlock, name, position, yaw, pack);
-        CampaignStationAssembly.Build(log, game, draft, sources, airlock, name, position, yaw, stationId, atmosphereId, roomIds, alignFlightPlane: true, placement);
+        CampaignStationAssembly.Build(log, game, draft, sources, airlock, name, position, yaw, stationId, atmosphereId, roomIds,
+            alignFlightPlane: true, placement, sceneIds: sceneIds);
         records.Stations.Add(placement);
         log.LogInfo($"[campaign] Placed '{name}' ({stationId}, prefab {draft.Id}) at {position.ToString("F3", CultureInfo.InvariantCulture)}, yaw {yaw.ToString(CultureInfo.InvariantCulture)}.");
         MapBuilderApi.NotifyPlaced(new CampaignStationPlacement(name, draft.Id, stationId, airlock,
@@ -66,26 +67,30 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
         var present = new HashSet<PackIdentity>(CampaignStationRemoval.SuppressedPacks(SavedPlacements(save)),
             PackIdentity.IgnoreCaseComparer);
         var restoredItems = new List<Grabbable>();
-        if (SavedPlacements(save) is { } records)
+        CampaignSceneIds? sceneIds = null;
+        var sourceCache = new Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?>(StringComparer.Ordinal);
+        if (SavedPlacements(save) is { Stations.Count: > 0 } records)
         {
+            sceneIds = CampaignSceneIds.Capture(game);
             foreach (CampaignPlacementRecord placement in records.Stations)
             {
                 if (placement.SourcePack is { } identity)
                     present.Add(identity);
-                RestoreSaved(game, save, placement, restoredItems);
+                RestoreSaved(game, save, placement, restoredItems, sceneIds, sourceCache);
             }
         }
 
         CampaignSaveBindings.RestoreCampaignItemParents(save, restoredItems);
         if (worldPacks != null)
         {
-            try { RestorePacks(game, save, present, worldPacks); }
+            try { RestorePacks(game, save, present, worldPacks, sceneIds, sourceCache); }
             catch (Exception error) { log.LogError($"[world packs] Could not discover World Packs: {error}"); }
         }
         MapBuilderApi.NotifyRestored(log);
     }
 
-    private void RestoreSaved(GameManager game, SaveData save, CampaignPlacementRecord placement, List<Grabbable> restoredItems)
+    private void RestoreSaved(GameManager game, SaveData save, CampaignPlacementRecord placement, List<Grabbable> restoredItems,
+        CampaignSceneIds sceneIds, Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?> sourceCache)
     {
         string? name = null;
         try
@@ -96,10 +101,10 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
             if (!CampaignPlacement.ValidName(name)) throw new InvalidDataException($"Invalid destination name '{name}'.");
             CheckName(game, name);
             var (draft, position, yaw, airlock, id, atmosphere, rooms) =
-                CampaignStationRecords.ReadPlacement(game, save, placement, catalog);
-            StationSources sources = Resolve(game.gameObject.scene, draft, catalog, allowMissing: true);
+                CampaignStationRecords.ReadPlacement(game, save, placement, catalog, sceneHasId: sceneIds.Contains);
+            StationSources sources = Resolve(game.gameObject.scene, draft, catalog, allowMissing: true, cache: sourceCache);
             CampaignStationAssembly.Build(log, game, draft, sources, airlock, name, position, yaw, id, atmosphere, rooms,
-                alignFlightPlane: placement.AlignFlightPlane, placement, restoredItems);
+                alignFlightPlane: placement.AlignFlightPlane, placement, restoredItems, sceneIds);
             ReportMissingModules(draft, sources, name);
             log.LogInfo($"[campaign] Restored '{name}' ({id}, prefab {draft.Id}) at {position.ToString("F3", CultureInfo.InvariantCulture)}, yaw {yaw.ToString(CultureInfo.InvariantCulture)}.");
         }
@@ -109,7 +114,8 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
         }
     }
 
-    private void RestorePacks(GameManager game, SaveData save, HashSet<PackIdentity> present, WorldPacks packs)
+    private void RestorePacks(GameManager game, SaveData save, HashSet<PackIdentity> present, WorldPacks packs,
+        CampaignSceneIds? sceneIds, Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?> sourceCache)
     {
         var stations = packs.Stations(catalog).OrderBy(station => station.Identity.PackId, StringComparer.OrdinalIgnoreCase)
             .ThenBy(station => station.Identity.StationKey, StringComparer.OrdinalIgnoreCase);
@@ -118,10 +124,11 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
             if (present.Contains(station.Identity)) continue;
             try
             {
+                sceneIds ??= CampaignSceneIds.Capture(game);
                 StationDraft draft = station.ReadPrefab();
                 Guid airlock = station.Airlock ?? FindAutomaticAirlock(draft);
                 var (dock, _) = FindAirlock(draft, airlock);
-                StationSources sources = Resolve(game.gameObject.scene, draft, catalog, allowMissing: true);
+                StationSources sources = Resolve(game.gameObject.scene, draft, catalog, allowMissing: true, cache: sourceCache);
                 float clearance = Radius(dock, Footprint(draft, id => sources.TryGetValue(id, out var entry) ? entry.Geometry : null));
                 string name = CampaignPlacement.AvailableName(station.Name, candidate =>
                     NameTaken(game, candidate) || SavedNameTaken(save, candidate));
@@ -129,7 +136,7 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
                 Vector2 resolved = CampaignPlacement.Resolve(preferred, station.Radius, station.Seed, station.Identity.PackId,
                     station.Identity.StationKey, clearance, ShipPosition(game), ReadMap(game));
                 Vector3 position = FlightPosition(resolved);
-                CommitPlacement(game, draft, sources, airlock, name, position, station.Yaw, station.Identity);
+                CommitPlacement(game, draft, sources, airlock, name, position, station.Yaw, station.Identity, sceneIds);
                 present.Add(station.Identity);
                 ReportMissingModules(draft, sources, name);
                 string moved = station.Position is { } requested && (requested.x != position.x || requested.z != position.z)

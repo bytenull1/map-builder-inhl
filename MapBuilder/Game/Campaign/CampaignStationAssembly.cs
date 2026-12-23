@@ -24,7 +24,7 @@ internal static class CampaignStationAssembly
 {
     internal static void Build(ManualLogSource log, GameManager game, StationDraft draft, StationSources sources, Guid airlock, string name, Vector3 position, float yaw,
         uint stationId, uint atmosphereId, Dictionary<Guid, uint> roomIds, bool alignFlightPlane, CampaignPlacementRecord placement,
-        List<Grabbable>? restoredItems = null)
+        List<Grabbable>? restoredItems = null, CampaignSceneIds? sceneIds = null)
     {
         var (dock, entry) = FindAirlock(draft, airlock);
         Scene scene = game.gameObject.scene;
@@ -67,7 +67,7 @@ internal static class CampaignStationAssembly
             HashSet<uint> usedIds = [stationId, atmosphereId, .. roomIds.Values];
             var evaIds = CampaignEvaExterior.ReadIds(placement);
             if (evaIds is { } storedEva) ReserveEvaIds(storedEva);
-            var items = new CampaignStationItems(game, save, placement, geometryRoot.transform, usedIds);
+            var items = new CampaignStationItems(game, save, placement, geometryRoot.transform, usedIds, sceneIds);
             items.RestoreExterior();
             Dictionary<Guid, uint>? lockerContents = draft.Modules.Values.Any(module => module.Suit != LockerSuit.None)
                 ? placement.LockerContents : null;
@@ -167,11 +167,15 @@ internal static class CampaignStationAssembly
                 refiller.gameObject.AddComponent<CampaignRefillTerminal>().Bind(refiller, docker);
             }
             root.SetActive(true);
-            CampaignGameBindings.RegisterStationIds(station, atmosphere, rooms.Values);
+            CampaignGameBindings.RegisterStationIds(game, station, atmosphere, rooms.Values, sceneIds);
             if (evaExterior is { } eva)
             {
                 StationComponentBindings.RegisterTransient(eva.Room);
+                CampaignGameBindings.CacheSceneObject(game, eva.Room);
+                sceneIds?.Add(eva.Room.EditorID);
                 StationComponentBindings.RegisterTransient(eva.Atmosphere);
+                CampaignGameBindings.CacheSceneObject(game, eva.Atmosphere);
+                sceneIds?.Add(eva.Atmosphere.EditorID);
                 CampaignEvaExterior.WriteIds(placement, (eva.Room.EditorID, eva.Atmosphere.EditorID));
             }
             items.Commit(restoredItems);
@@ -190,7 +194,8 @@ internal static class CampaignStationAssembly
                 ReadOnlySpan<uint> evaPair = [ids.Room, ids.Atmosphere];
                 foreach (uint id in evaPair)
                 {
-                    if (id < 1000000 || !usedIds.Add(id) || game.FindObjectByID(id) != null || save.GetObjectData(id) != null)
+                    bool existsInScene = sceneIds != null ? sceneIds.Contains(id) : game.FindObjectByID(id) != null;
+                    if (id < 1000000 || !usedIds.Add(id) || existsInScene || save.GetObjectData(id) != null)
                         throw new InvalidDataException($"EVA exterior ID {id} conflicts with this save.");
                 }
             }
