@@ -41,8 +41,9 @@ gates load both rooms before opening on approach, close after you clear the thre
 synced stock indicators on both faces. Crossing updates the pilot's room and atmosphere.
 
 [Native fixtures](stock-assets.md#gameplay-cloning-rules) retain their stock controls and 3D audio.
-Furniture resets to the prefab state on reload. Placed-station rooms resolve no owner, like stock
-station rooms, so interior-mode furniture can move between the station and the docked ship.
+Placed-station rooms resolve no owner, like stock station rooms, so interior-mode furniture can move
+between the station and the docked ship, and moved station furniture persists across save and reload
+with Map Builder installed.
 Original Shipyard cryo and paint terminals work
 on placed stations, and the construction terminal shows the docked ship schematic. Use the stock
 Shipyard to build or sell ship rooms. Campaign quest and NPC triggers stay on stock stations.
@@ -87,9 +88,11 @@ a linked gate still runs the stock detector that unloads the room you left.
 
 ## Save and restore
 
-Each save's `MapBuilderStations` stores the placement's prefab snapshot, name, pose, selected
-collar, and stable station, room, and atmosphere IDs, including EVA exterior IDs. Library edits
-affect future placements. Keep Map Builder installed to restore existing placements.
+Each save writes a `<save>.mapbuilder` sidecar beside `<save>.json` storing each placement's prefab
+snapshot, name, pose, selected collar, and stable station, room, and atmosphere IDs, including EVA
+exterior IDs. Older saves with inline `MapBuilderStations` still load and migrate to the sidecar on
+the next save. Sidecars are written atomically and deleted when their save is deleted or cleared.
+Library edits affect future placements. Keep Map Builder installed to restore existing placements.
 
 After scene objects awaken, Map Builder builds stations and registers rooms before the ship,
 pilot, and loose items finish loading. The native `DockedStation` name restores the latch and
@@ -112,7 +115,8 @@ its snapshot. One failed station build leaves the others available.
 All saved placements restore during scene load before the player starts. During restore,
 Map Builder indexes existing scene object IDs once, caches newly registered station and room
 objects in the native ID lookup table, shares resolved stock asset geometry across stations,
-and streams `MapBuilderStations` from the save file without reparsing the rest of the save JSON.
+and reads placement data from `<save>.mapbuilder` (or streams legacy `MapBuilderStations` from
+older saves) without reparsing the rest of the save JSON. Menu save previews skip sidecar loading.
 Each station logs one `[campaign] Restored '<name>' ...` line; per-shell renderer counts and
 optimization-level state changes are debug-only to keep the normal console quiet. `MapBuilderApi`
 restore listeners run after all stations are built.
@@ -131,10 +135,10 @@ item records will be deleted with the station.
 
 Removal runs once while an actual game load reads the save, before saved items spawn in
 `GameManager.Awake` and before the map and native objects initialize. Reading saves for menu
-previews or other non-load paths never applies removals. Removing a station deletes every saved
-loose-item record bound to its rooms or authored item slots, including attachments and
-references from equipment and inventories. Bring items you want to keep into another room and
-drop them there before scheduling removal.
+previews or other non-load paths never applies removals. Removing a station deletes every saved loose-item record bound to its rooms or authored item slots,
+including attachments and references from equipment and inventories, and clears `FurnitureData`
+records bound to its rooms so ship furniture left on the station resets to its ship room. Bring
+items you want to keep into another room and drop them there before scheduling removal.
 
 Removal keeps the station and logs a reason if the saved ship is docked there, a saved player
 still uses its rooms or atmosphere (including EVA), or an older save has ambiguous legacy EVA
@@ -150,17 +154,24 @@ their placements. Recover a removal from a save made before scheduling it.
 
 ### Load without Map Builder
 
-For a vanilla copy, bring needed items aboard, undock, and save in a new slot while on a ship
-floor. Keep the untouched modded save.
+Map Builder writes a vanilla-safe `<save>.json` alongside `<save>.mapbuilder` on every save:
 
-Without the mod, the player falls back to the first ship room and atmosphere at the saved world
-pose, which may be beyond its floor. Stock items with missing rooms can appear at scene root
-using old room-local coordinates. Equipped stock items can return to hand. Custom assets
-require the mod. Check the log for missing parent and item IDs. The BackgroundObjects warning
-also occurs in stock saves.
+- If docked at a custom station, `<save>.json` clears `DockedStation` and writes the ship's outer
+  airlock door closed so the airlock loads pressurized, unlocked, and able to dock at stock stations.
+- If a player is in a custom station room or atmosphere, `<save>.json` writes a ship-room fallback
+  pose so the player spawns aboard the ship.
+- Loose items in custom station rooms (such as locker suits) and furniture bound to custom station
+  rooms are stored in `<save>.mapbuilder` instead of `<save>.json`, preventing parentless-item
+  warnings and floating objects. Ship furniture moved onto a custom station resets to its home room
+  on the ship.
+- Stock loose items carried by the player, stored in ship containers, or dropped in ship rooms stay
+  in `<save>.json`. Station-origin furniture requires Map Builder because vanilla furniture is
+  preplaced in the scene and cannot spawn from `Resources`.
 
-A vanilla save drops station snapshots. Reinstall Map Builder and open the untouched modded save
-to recover them, their room references, and loose items.
+If you uninstall Map Builder, play and save in vanilla, and later reinstall Map Builder, the
+sidecar's vanilla fingerprint detects the divergence and restores placed stations and their
+station-bound items while keeping the newer vanilla ship, dock, furniture, and player state. When
+copying saves by hand, copy both `<save>.json` and `<save>.mapbuilder`.
 
 ## World Packs
 

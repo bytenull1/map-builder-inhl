@@ -24,7 +24,7 @@ internal static class CampaignStationAssembly
 {
     internal static void Build(ManualLogSource log, GameManager game, StationDraft draft, StationSources sources, Guid airlock, string name, Vector3 position, float yaw,
         uint stationId, uint atmosphereId, Dictionary<Guid, uint> roomIds, bool alignFlightPlane, CampaignPlacementRecord placement,
-        List<Grabbable>? restoredItems = null, CampaignSceneIds? sceneIds = null)
+        List<Grabbable>? restoredItems = null, CampaignSceneIds? sceneIds = null, List<Furniture>? restoredFurniture = null)
     {
         var (dock, entry) = FindAirlock(draft, airlock);
         Scene scene = game.gameObject.scene;
@@ -85,6 +85,7 @@ internal static class CampaignStationAssembly
                 GameObject module = CreateModule(owner != null ? owner.ContentParent : geometryRoot.transform,
                     record, asset, source, geometry, owner, lockerContents, itemData, stationEnvironment: atmosphere);
                 if (itemData != null) items.Add(module.GetComponent<Grabbable>(), asset);
+                StationPropBindings.BindCampaignFurniture(module, record.Id, owner, save, placement, restoredFurniture);
                 moduleObjects[record.Id] = module;
                 if (draft.Links.TryGetValue(record.Id, out DoorwayLink? link))
                 {

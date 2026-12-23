@@ -21,7 +21,9 @@ internal static class CampaignSaveBindings
     }
     private static readonly ConditionalWeakTable<SaveData, CampaignItemLoad> CampaignItemLoads = new();
     private static readonly ConditionalWeakTable<SaveData, Dictionary<uint, Grabbable>> CampaignItemLookup = new();
+    private static readonly Stack<string> ReadFileNames = new();
     private static int loadGameDepth;
+    private static (string SaveName, string? SidecarJson)? pendingSidecarWrite;
 
     private static ManualLogSource? campaignLog;
 
@@ -35,11 +37,18 @@ internal static class CampaignSaveBindings
         harmony.Patch(CampaignMethod(typeof(SceneLoader), nameof(SceneLoader.LoadGame), typeof(string)),
             prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(BeginLoadGame)),
             finalizer: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(EndLoadGame)));
-        Transpile(nameof(SaveParser.WriteSaveFile), typeof(SaveData), nameof(RouteSaveWrite));
-        Transpile(nameof(SaveParser.ReadSaveFile), typeof(string), nameof(RouteSaveRead));
-
-        void Transpile(string method, Type parameter, string hook) => harmony.Patch(
-            CampaignMethod(typeof(SaveParser), method, parameter), transpiler: new HarmonyMethod(typeof(CampaignSaveBindings), hook));
+        harmony.Patch(CampaignMethod(typeof(SaveParser), nameof(SaveParser.WriteSaveFile), typeof(SaveData)),
+            postfix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(CommitSidecarWrite)),
+            finalizer: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(ClearPendingSidecarWrite)),
+            transpiler: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(RouteSaveWrite)));
+        harmony.Patch(CampaignMethod(typeof(SaveParser), nameof(SaveParser.ReadSaveFile), typeof(string)),
+            prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(BeginReadSaveFile)),
+            finalizer: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(EndReadSaveFile)),
+            transpiler: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(RouteSaveRead)));
+        harmony.Patch(CampaignMethod(typeof(SaveParser), nameof(SaveParser.DeleteSaveFile), typeof(string)),
+            postfix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(DeleteSidecar)));
+        harmony.Patch(CampaignMethod(typeof(SaveParser), nameof(SaveParser.ClearSaveFiles)),
+            postfix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(ClearSidecars)));
     }
 
     internal static void RegisterCampaignItem(GameManager game, SaveData save, Grabbable item, CampaignSceneIds? sceneIds = null)
@@ -103,45 +112,147 @@ internal static class CampaignSaveBindings
 
     private static string SerializeStations(object value, Formatting formatting, JsonSerializerSettings settings)
     {
-        if (value is not SaveData save || CampaignStationRecords.SavedPlacements(save) is not { HasData: true } records)
+        if (value is not SaveData save)
             return JsonConvert.SerializeObject(value, formatting, settings);
-        JObject file = JObject.FromObject(save, JsonSerializer.Create(settings));
-        file[CampaignStationRecords.SaveProperty] = CampaignStationRecords.WritePlacements(records);
-        return file.ToString(formatting);
+        if (CampaignStationRecords.SavedPlacements(save) is not { HasData: true } records)
+        {
+            if (!string.IsNullOrEmpty(save.fileName))
+                pendingSidecarWrite = (save.fileName, null);
+            return JsonConvert.SerializeObject(value, formatting, settings);
+        }
+
+        var (vanillaJson, sidecarJson) = CampaignSaveSidecar.Partition(
+            save, records, formatting, settings, CaptureFallbackContext());
+        if (!string.IsNullOrEmpty(save.fileName))
+            pendingSidecarWrite = (save.fileName, sidecarJson);
+        return vanillaJson;
     }
+
+    private static VanillaFallbackContext CaptureFallbackContext()
+    {
+        GameManager game = GameManager.Instance;
+        if (game == null || game.PlayerShip == null)
+            return new VanillaFallbackContext(null, 0u, 0u, Vector3.zero, Quaternion.identity);
+        SpaceShip ship = game.PlayerShip;
+        Airlock airlock = ship.Airlock;
+        uint? outerDoorId = airlock != null && airlock.OuterDoor != null ? airlock.OuterDoor.EditorID : null;
+        CustomRoom[] rooms = ship.Rooms;
+        uint roomId = airlock != null && airlock.insideRoom != null ? airlock.insideRoom.EditorID
+            : rooms.Length > 0 && rooms[0] != null ? rooms[0].EditorID : 0u;
+        uint envId = ship.Environment != null ? ship.Environment.EditorID : 0u;
+        Vector3 position = ResolveShipFallbackPosition(ship, airlock);
+        return new VanillaFallbackContext(outerDoorId, roomId, envId, position, Quaternion.identity);
+    }
+
+    private static Vector3 ResolveShipFallbackPosition(SpaceShip ship, Airlock? airlock)
+    {
+        if (airlock != null)
+        {
+            if (airlock.objectDetector != null && airlock.objectDetector.DetectionBoxes.Count > 0)
+            {
+                DetectionBox box = airlock.objectDetector.DetectionBoxes[0];
+                return airlock.objectDetector.transform.TransformPoint(box.centerOffset);
+            }
+            if (airlock.InnerDoor != null && airlock.OuterDoor != null)
+                return (airlock.InnerDoor.transform.position + airlock.OuterDoor.transform.position) * 0.5f;
+            return airlock.transform.position;
+        }
+        return ship.transform.position;
+    }
+
+    private static void CommitSidecarWrite()
+    {
+        if (pendingSidecarWrite is not { } pending) return;
+        pendingSidecarWrite = null;
+        string saveName = pending.SaveName;
+        if (string.IsNullOrEmpty(saveName)) return;
+        string sidecarPath = CampaignSaveSidecar.PathFor(SaveParser.SaveFilesPath, saveName);
+        if (pending.SidecarJson == null)
+        {
+            CampaignSaveSidecar.TryDelete(sidecarPath);
+            return;
+        }
+        try { CampaignSaveSidecar.WriteAtomically(sidecarPath, pending.SidecarJson); }
+        catch (Exception error)
+        {
+            campaignLog?.LogError($"[campaign] Could not write sidecar '{sidecarPath}': {error}");
+        }
+    }
+
+    private static Exception? ClearPendingSidecarWrite(Exception? __exception)
+    {
+        pendingSidecarWrite = null;
+        return __exception;
+    }
+
+    private static void BeginReadSaveFile(string __0) => ReadFileNames.Push(__0 ?? string.Empty);
+
+    private static Exception? EndReadSaveFile(Exception? __exception)
+    {
+        if (ReadFileNames.Count > 0) ReadFileNames.Pop();
+        return __exception;
+    }
+
+    private static void DeleteSidecar(string __0)
+    {
+        if (string.IsNullOrEmpty(__0)) return;
+        CampaignSaveSidecar.TryDelete(CampaignSaveSidecar.PathFor(SaveParser.SaveFilesPath, __0));
+    }
+
+    private static void ClearSidecars() => CampaignSaveSidecar.DeleteAll(SaveParser.SaveFilesPath);
 
     private static SaveData? DeserializeStations(string json, JsonSerializerSettings settings)
     {
         SaveData? save = JsonConvert.DeserializeObject<SaveData>(json, settings);
-        if (save != null && json.Contains(CampaignStationRecords.SaveProperty, StringComparison.Ordinal))
+        if (save == null || loadGameDepth == 0) return save;
+
+        string saveName = ReadFileNames.Count > 0 && !string.IsNullOrEmpty(ReadFileNames.Peek())
+            ? ReadFileNames.Peek() : save.fileName;
+        bool loadedFromSidecar = false;
+        if (!string.IsNullOrEmpty(saveName))
+        {
+            string sidecarPath = CampaignSaveSidecar.PathFor(SaveParser.SaveFilesPath, saveName);
+            string? sidecarJson = null;
+            try { sidecarJson = CampaignSaveSidecar.ReadText(sidecarPath); }
+            catch (Exception error)
+            {
+                campaignLog?.LogWarning($"[campaign] Could not read sidecar '{sidecarPath}': {error.Message}");
+            }
+            if (sidecarJson != null)
+            {
+                loadedFromSidecar = CampaignSaveSidecar.Restore(save, json, sidecarJson, settings,
+                    message => campaignLog?.LogInfo(message),
+                    message => campaignLog?.LogWarning(message));
+            }
+        }
+
+        if (!loadedFromSidecar && json.Contains(CampaignStationRecords.SaveProperty, StringComparison.Ordinal))
         {
             JToken? token = CampaignStationRecords.ReadPropertyToken(json, CampaignStationRecords.SaveProperty);
             CampaignStationRecords.ReadPlacements(save, token, cloneTokens: false);
-            if (CampaignStationRecords.SavedPlacements(save) is { } records)
-            {
-                CampaignEvaExterior.Migrate(save, records.Stations);
-                if (loadGameDepth > 0)
-                {
-                    CampaignStationRemoval.FinishPending(save,
-                        message => campaignLog?.LogInfo(message),
-                        message => campaignLog?.LogWarning(message));
-                    records.PendingRemovalChecked = true;
-                }
-                var rooms = new HashSet<uint>();
-                foreach (CampaignPlacementRecord station in records.Stations)
-                {
-                    if (station.RawFallback != null) continue;
-                    AddRoom(station.LooseItemExteriorId);
-                    AddRoom(station.EvaExteriorIds?.Room);
-                    foreach (uint roomId in station.Rooms.Values)
-                        AddRoom(roomId);
-                }
-                if (rooms.Count > 0) CampaignItemLoads.Add(save, new CampaignItemLoad(rooms));
+        }
 
-                void AddRoom(uint? id)
-                {
-                    if (id is >= 1000000) rooms.Add(id.Value);
-                }
+        if (CampaignStationRecords.SavedPlacements(save) is { } records)
+        {
+            CampaignEvaExterior.Migrate(save, records.Stations);
+            CampaignStationRemoval.FinishPending(save,
+                message => campaignLog?.LogInfo(message),
+                message => campaignLog?.LogWarning(message));
+            records.PendingRemovalChecked = true;
+            var rooms = new HashSet<uint>();
+            foreach (CampaignPlacementRecord station in records.Stations)
+            {
+                if (station.RawFallback != null) continue;
+                AddRoom(station.LooseItemExteriorId);
+                AddRoom(station.EvaExteriorIds?.Room);
+                foreach (uint roomId in station.Rooms.Values)
+                    AddRoom(roomId);
+            }
+            if (rooms.Count > 0) CampaignItemLoads.Add(save, new CampaignItemLoad(rooms));
+
+            void AddRoom(uint? id)
+            {
+                if (id is >= 1000000) rooms.Add(id.Value);
             }
         }
         return save;

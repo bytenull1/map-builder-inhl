@@ -89,6 +89,30 @@ public sealed class CampaignStationRemovalTests
     }
 
     [Fact]
+    public void RemovesFurnitureBoundToRemovedStationRoomsWithoutTouchingOtherStations()
+    {
+        var (save, records) = Campaign(
+            Placement(1000010u, StockCatalog.DockId),
+            Placement(1000020u, StockCatalog.DockId));
+        records.Stations[1].PendingRemoval = false;
+        Guid potModule = Guid.NewGuid();
+        records.Stations[0].Furniture[potModule] = 1000500u;
+        var shipFurnitureOnRemoved = new FurnitureData(500u, 1000012u);
+        var stationFurnitureOnShip = new FurnitureData(1000500u, 4125u);
+        var shipFurnitureOnKept = new FurnitureData(501u, 1000022u);
+        save.SaveObjectData(shipFurnitureOnRemoved);
+        save.SaveObjectData(stationFurnitureOnShip);
+        save.SaveObjectData(shipFurnitureOnKept);
+
+        var warnings = FinishPending(save);
+
+        Assert.Empty(warnings);
+        Assert.Null(save.GetObjectData(shipFurnitureOnRemoved.ID));
+        Assert.Null(save.GetObjectData(stationFurnitureOnShip.ID));
+        Assert.NotNull(save.GetObjectData(shipFurnitureOnKept.ID));
+    }
+
+    [Fact]
     public void RemovedStationStaysRemovedAfterPlacementRoundTrip()
     {
         var (save, records) = Campaign(

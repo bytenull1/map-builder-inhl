@@ -40,6 +40,7 @@ internal sealed class CampaignPlacementRecord
     internal uint? LooseItemExteriorId { get; set; }
     internal Dictionary<Guid, uint> LooseItems { get; } = [];
     internal Dictionary<Guid, uint> LockerContents { get; } = [];
+    internal Dictionary<Guid, uint> Furniture { get; } = [];
     internal JToken? RawFallback { get; set; }
 
     internal bool HasEvaAirlock() =>
@@ -55,6 +56,7 @@ internal static class CampaignStationRecords
     internal const string LooseItemExteriorProperty = "looseItemExteriorId";
     internal const string LooseItemsProperty = "looseItems";
     internal const string LockerContentsProperty = "lockerContents";
+    internal const string FurnitureProperty = "furniture";
     internal const string PendingRemovalProperty = "pendingRemoval";
     internal const string RemovedPackStationsProperty = "removedPackStations";
     private const int Version = 1;
@@ -293,7 +295,8 @@ internal static class CampaignStationRecords
         }
 
         if (!TryReadGuidUIntMap(obj[LooseItemsProperty], record.LooseItems) ||
-            !TryReadGuidUIntMap(obj[LockerContentsProperty], record.LockerContents))
+            !TryReadGuidUIntMap(obj[LockerContentsProperty], record.LockerContents) ||
+            !TryReadGuidUIntMap(obj[FurnitureProperty], record.Furniture))
             return new CampaignPlacementRecord { RawFallback = obj.DeepClone() };
 
         return record;
@@ -332,6 +335,8 @@ internal static class CampaignStationRecords
             obj[LooseItemsProperty] = new JObject(record.LooseItems.Select(item => new JProperty(item.Key.ToString("D"), item.Value)));
         if (record.LockerContents.Count > 0)
             obj[LockerContentsProperty] = new JObject(record.LockerContents.Select(item => new JProperty(item.Key.ToString("D"), item.Value)));
+        if (record.Furniture.Count > 0)
+            obj[FurnitureProperty] = new JObject(record.Furniture.Select(item => new JProperty(item.Key.ToString("D"), item.Value)));
         return obj;
     }
 

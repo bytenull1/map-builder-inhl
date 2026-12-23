@@ -84,6 +84,63 @@ internal static class StationPropBindings
 
     private static bool ApplyStockFurnitureData(Furniture __instance) => !AuthoredFurniture.TryGetValue(__instance, out _);
 
+    internal static void BindCampaignFurniture(GameObject module, System.Guid moduleId, Room? room, SaveData save,
+        CampaignPlacementRecord placement, List<Furniture>? restoredFurniture)
+    {
+        Furniture[] items = module.GetComponentsInChildren<Furniture>(true);
+        if (items.Length != 1) return;
+        Furniture furniture = items[0];
+        if (furniture == null || furniture.moveObject == null) return;
+
+        if (placement.Furniture.TryGetValue(moduleId, out uint savedId) && savedId >= 1000000 &&
+            save.GetObjectData(savedId) is FurnitureData savedData)
+        {
+            AuthoredFurniture.Remove(furniture);
+            furniture.id = savedId;
+            furniture.homeRoom = room;
+            furniture.cachedParentRoom = room;
+            furniture.Data = savedData;
+            restoredFurniture?.Add(furniture);
+        }
+        else if (placement.Furniture.ContainsKey(moduleId))
+        {
+            placement.Furniture.Remove(moduleId);
+        }
+
+        void Persist()
+        {
+            if (furniture == null || furniture.moveObject == null || furniture.Data == null) return;
+            if (furniture.id == 0)
+            {
+                uint id = save.NextFreeID;
+                furniture.id = id;
+                furniture.Data.id = id;
+                placement.Furniture[moduleId] = id;
+                AuthoredFurniture.Remove(furniture);
+            }
+            furniture.Data.GameObjectData.Position = furniture.moveObject.transform.localPosition;
+            furniture.Data.GameObjectData.Rotation = furniture.moveObject.transform.localRotation;
+            save.SaveObjectData(furniture.Data);
+        }
+
+        furniture.OnMoved.AddListener(Persist);
+        furniture.OnParentChanged.AddListener(Persist);
+    }
+
+    internal static void ApplyCampaignFurniture(List<Furniture> restoredFurniture, BepInEx.Logging.ManualLogSource log)
+    {
+        foreach (Furniture furniture in restoredFurniture)
+        {
+            if (furniture == null || furniture.Data == null) continue;
+            try { furniture.ApplyData(); }
+            catch (System.Exception error)
+            {
+                log.LogError($"[campaign] Could not apply saved furniture '{furniture.name}' ({furniture.EditorID}) " +
+                    $"in room {furniture.Data.parentRoomID}: {error}");
+            }
+        }
+    }
+
     private static bool ApplyStockGrabbableData(Grabbable __instance, bool __runOriginal)
     {
         if (!__runOriginal || !AuthoredGrabbables.TryGetValue(__instance, out _)) return true;

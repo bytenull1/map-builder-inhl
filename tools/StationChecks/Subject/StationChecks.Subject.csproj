@@ -30,6 +30,7 @@
     <Compile Include="../../../MapBuilder/Api/*.cs" Link="Api/%(Filename)%(Extension)" />
     <Compile Include="../../../MapBuilder/Game/Stock/StockCatalog.cs" Link="StockCatalog.cs" />
     <Compile Include="../../../MapBuilder/Game/Campaign/CampaignEvaExterior.cs" Link="CampaignEvaExterior.cs" />
+    <Compile Include="../../../MapBuilder/Game/Campaign/CampaignSaveSidecar.cs" Link="CampaignSaveSidecar.cs" />
     <Compile Include="../../../MapBuilder/Game/Campaign/CampaignStationRecords.cs" Link="CampaignStationRecords.cs" />
     <Compile Include="../../../MapBuilder/Game/Campaign/CampaignStationRemoval.cs" Link="CampaignStationRemoval.cs" />
     <Compile Include="../../../MapBuilder/Game/GameInternals.PlaytestData.cs" Link="GameInternals.PlaytestData.cs" />

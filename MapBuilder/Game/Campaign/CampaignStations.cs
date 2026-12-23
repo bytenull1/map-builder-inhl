@@ -67,6 +67,7 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
         var present = new HashSet<PackIdentity>(CampaignStationRemoval.SuppressedPacks(SavedPlacements(save)),
             PackIdentity.IgnoreCaseComparer);
         var restoredItems = new List<Grabbable>();
+        var restoredFurniture = new List<Furniture>();
         CampaignSceneIds? sceneIds = null;
         var sourceCache = new Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?>(StringComparer.Ordinal);
         if (SavedPlacements(save) is { Stations.Count: > 0 } records)
@@ -76,11 +77,12 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
             {
                 if (placement.SourcePack is { } identity)
                     present.Add(identity);
-                RestoreSaved(game, save, placement, restoredItems, sceneIds, sourceCache);
+                RestoreSaved(game, save, placement, restoredItems, restoredFurniture, sceneIds, sourceCache);
             }
         }
 
         CampaignSaveBindings.RestoreCampaignItemParents(save, restoredItems);
+        StationPropBindings.ApplyCampaignFurniture(restoredFurniture, log);
         if (worldPacks != null)
         {
             try { RestorePacks(game, save, present, worldPacks, sceneIds, sourceCache); }
@@ -90,7 +92,8 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
     }
 
     private void RestoreSaved(GameManager game, SaveData save, CampaignPlacementRecord placement, List<Grabbable> restoredItems,
-        CampaignSceneIds sceneIds, Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?> sourceCache)
+        List<Furniture> restoredFurniture, CampaignSceneIds sceneIds,
+        Dictionary<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?> sourceCache)
     {
         string? name = null;
         try
@@ -104,7 +107,7 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
                 CampaignStationRecords.ReadPlacement(game, save, placement, catalog, sceneHasId: sceneIds.Contains);
             StationSources sources = Resolve(game.gameObject.scene, draft, catalog, allowMissing: true, cache: sourceCache);
             CampaignStationAssembly.Build(log, game, draft, sources, airlock, name, position, yaw, id, atmosphere, rooms,
-                alignFlightPlane: placement.AlignFlightPlane, placement, restoredItems, sceneIds);
+                alignFlightPlane: placement.AlignFlightPlane, placement, restoredItems, sceneIds, restoredFurniture);
             ReportMissingModules(draft, sources, name);
             log.LogInfo($"[campaign] Restored '{name}' ({id}, prefab {draft.Id}) at {position.ToString("F3", CultureInfo.InvariantCulture)}, yaw {yaw.ToString(CultureInfo.InvariantCulture)}.");
         }

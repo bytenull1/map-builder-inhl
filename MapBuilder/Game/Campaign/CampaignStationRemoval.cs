@@ -150,8 +150,15 @@ internal static class CampaignStationRemoval
         var owned = new HashSet<uint>();
         var removed = new HashSet<uint>();
         uint[] slots = [.. record.LooseItems.Values, .. record.LockerContents.Values];
+        HashSet<uint> stationFurniture = record.Furniture.Values.ToHashSet();
         foreach (SaveObjectData data in save.objectsData.ToArray())
         {
+            if (data is FurnitureData furniture &&
+                (rooms.Contains(furniture.parentRoomID) || stationFurniture.Contains(furniture.ID)))
+            {
+                removed.Add(furniture.ID);
+                continue;
+            }
             if (data is not GrabbableData item) continue;
             if (!rooms.Contains(item.parentRoomID) && !slots.Contains(item.ID)) continue;
             owned.Add(item.ID);

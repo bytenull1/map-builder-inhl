@@ -59,6 +59,7 @@ public sealed class CampaignStationRecordsTests
             sourceSave, draft, airlock, "Annex", new Vector3(1200f, 0f, -800f), 45f, new PackIdentity("pack.a", "annex"));
         placement.LooseItems[Guid.NewGuid()] = 1000500u;
         placement.LockerContents[Guid.NewGuid()] = 1000501u;
+        placement.Furniture[Guid.NewGuid()] = 1000502u;
         records.Stations.Add(placement);
         string saveJson = new JObject
         {
