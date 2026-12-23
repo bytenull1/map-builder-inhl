@@ -17,6 +17,11 @@ internal static class StationComponentBindings
             detectionBoxes.Select(box => new DetectionBox(box.size, box.center)).ToList();
         detector.detectionBoxes = boxes;
         room.Data = new RoomData(id) { enabled = true, contentEnabled = true };
+        // Stock station rooms sit outside their SpaceStation, so Room.OwnerRoot resolves null and
+        // SharesOwnerWith lets furniture move between a docked station and the ship. Placed stations
+        // nest rooms under CampaignStation; keep the stock null owner instead of that station transform.
+        room.ownerRoot = null;
+        room.ownerResolved = true;
     }
 
     /// <summary>

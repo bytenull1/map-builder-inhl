@@ -41,7 +41,9 @@ gates load both rooms before opening on approach, close after you clear the thre
 synced stock indicators on both faces. Crossing updates the pilot's room and atmosphere.
 
 [Native fixtures](stock-assets.md#gameplay-cloning-rules) retain their stock controls and 3D audio.
-Furniture resets to the prefab state on reload. Original Shipyard cryo and paint terminals work
+Furniture resets to the prefab state on reload. Placed-station rooms resolve no owner, like stock
+station rooms, so interior-mode furniture can move between the station and the docked ship.
+Original Shipyard cryo and paint terminals work
 on placed stations, and the construction terminal shows the docked ship schematic. Use the stock
 Shipyard to build or sell ship rooms. Campaign quest and NPC triggers stay on stock stations.
 
