@@ -28,8 +28,10 @@ internal sealed partial class Workspace
         foreach (CampaignStationRemoval.Entry station in campaignStationEntries)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(station.Pending ? $"{station.Name} (removal scheduled)" : station.Name, styles.WrappedLabelStyle);
-            gui.Button(station.Pending ? "Cancel removal" : "Remove", () => RequestCampaignRemoval(station));
+            GUILayout.Label(station.Pending ? $"{station.Name} (removal scheduled)" : station.Name,
+                styles.StationNameStyle, GUILayout.ExpandWidth(true));
+            gui.Button(station.Pending ? "Cancel removal" : "Remove", () => RequestCampaignRemoval(station),
+                true, GUILayout.Width(130f));
             GUILayout.EndHorizontal();
         }
         GUILayout.EndScrollView();
@@ -39,7 +41,10 @@ internal sealed partial class Workspace
     {
         if (station.Pending) SetCampaignRemoval(station, pending: false);
         else prefabPanel.Confirm($"Remove {station.Name} from this campaign on reload?", "Schedule removal",
-            () => SetCampaignRemoval(station, pending: true));
+            () => SetCampaignRemoval(station, pending: true),
+            station.LooseItemCount > 0
+                ? $"{station.LooseItemCount} saved loose item record(s) in its rooms will be deleted with the station when the removal is applied."
+                : null);
     }
 
     private void SetCampaignRemoval(CampaignStationRemoval.Entry station, bool pending)

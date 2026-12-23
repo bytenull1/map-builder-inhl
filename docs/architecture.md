@@ -8,7 +8,7 @@
 | `MapBuilder/Editor/Panels/` | Toolbar, inspector, hierarchy, asset browser, layout, styles, and deferred GUI actions. |
 | `MapBuilder/Editor/Library/` | Prefab library actions and dialogs. |
 | `MapBuilder/Editor/Campaign/` | Campaign placement dialog and editor-side campaign state. |
-| `MapBuilder/Prefabs/` | `StationDraft` holds station-local records and undo/redo. `StationFile` validates schema 1 and writes files atomically. `StationLibrary` manages bundled samples, save state, and recovery. |
+| `MapBuilder/Prefabs/` | `StationDraft` holds station-local records and undo/redo. `StationFile` validates schema 1 and writes files atomically. `StationLibrary` manages bundled samples, save state, local deletion, and recovery. |
 | `MapBuilder/Data/` | `StationPack` parses pack manifests. `WorldPacks` discovers manifests and writes global placements. `CampaignPlacement` applies flight-map clearance rules. |
 | `MapBuilder/Api/` | Public registration, version, and campaign event contracts for dependent mods. |
 | `MapBuilder/Game/` | Native game hooks and reflection bindings in `GameInternals*.cs`. |
@@ -20,7 +20,7 @@
 | `MapBuilder/Playtest/` | `PlaytestStationAssembly` builds the inert station layout. `StationPlaytest` owns activation and teardown. `PlaytestObjects` owns temporary object IDs, `PlaytestOccupancy` owns room transitions, and the native player bindings own the controller, equipment, and campaign snapshots. |
 | `MapBuilder/Resources/Catalog/` | Embedded stock kit with scene and Resources locators. |
 | `MapBuilder/Resources/Prefabs/` | Embedded original and custom stations. |
-| `tools/StationChecks/` | xUnit checks grouped under `Draft`, `Prefabs`, `Campaign`, `Packs`, `Playtest`, and `Stock`. `Support` holds shared helpers, `Fixtures` holds JSON fixtures, and `Subject` builds source-linked production code for tests and Stryker. |
+| `tools/StationChecks/` | xUnit checks grouped under `Draft`, `Prefabs`, `Campaign`, `Packs`, `Playtest`, and `Stock`, including prefab deletion and station removal round trips. `Support` holds shared helpers, `Fixtures` holds JSON fixtures, and `Subject` builds source-linked production code for tests and Stryker. |
 | `tools/GameCompat/` | Metadata preflight for game assembly references and hook targets. |
 
 The editor uses Unity application focus on all platforms. On Windows it also checks

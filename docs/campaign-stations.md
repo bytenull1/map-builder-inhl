@@ -101,16 +101,34 @@ in the snapshot. Restore a missing import before loading a save with it equipped
 game clears unresolved hand slots. A missing selected collar skips that station and preserves
 its snapshot. One failed station build leaves the others available.
 
+All saved placements restore during scene load before the player starts. Each station logs one
+`[campaign] Restored '<name>' ...` line; per-shell renderer counts and optimization-level state
+changes are debug-only to keep the normal console quiet. `MapBuilderApi` restore listeners run
+after all stations are built.
+
+**Known limitation:** loading time grows with the number of saved station placements. Each
+station's rooms, modules, wiring, and visual shells are assembled synchronously during scene
+load. Making loading faster without moving the work into gameplay requires profiling the build
+path and reducing or lazily constructing that work.
+
 ## Remove a placed station
 
 Board the ship and undock. In **Campaign stations**, choose **Remove** and confirm
 **Schedule removal**. Exit the editor, save, reload, then save the resulting world.
-**Cancel removal** is available before reload.
+**Cancel removal** is available before reload. The confirmation states how many saved loose
+item records will be deleted with the station.
 
-Removal runs before the map and native objects initialize. It keeps the station and logs a
-reason if the saved ship is docked there, a player or loose item still uses its rooms or
-atmosphere (including EVA), or a surviving station-owned item needs the prefab. Clear the
-references and reschedule.
+Removal runs once while an actual game load reads the save, before saved items spawn in
+`GameManager.Awake` and before the map and native objects initialize. Reading saves for menu
+previews or other non-load paths never applies removals. Removing a station deletes every saved
+loose-item record bound to its rooms or authored item slots, including attachments and
+references from equipment and inventories. Bring items you want to keep into another room and
+drop them there before scheduling removal.
+
+Removal keeps the station and logs a reason if the saved ship is docked there, a saved player
+still uses its rooms or atmosphere (including EVA), or an older save has ambiguous legacy EVA
+references. A kept removal remains scheduled and retries on the next load; the kept warning is
+followed by the normal restored-station log. Clear the blocker, save, and reload to retry.
 
 Older shared EVA IDs migrate when they have one possible station owner. Ambiguous references
 block removal of every possible owner until cleared. If a player or item cannot be recovered,

@@ -10,10 +10,9 @@ namespace MapBuilder;
 public sealed class CampaignStationRemovalTests
 {
     [Theory]
-    [InlineData(true, false, false)]
-    [InlineData(false, true, false)]
-    [InlineData(false, false, true)]
-    public void KeepsReferencedEvaPlacement(bool room, bool atmosphere, bool item)
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void KeepsPlacementWithSavedPlayerAndRetainsSchedule(bool room, bool atmosphere)
     {
         var (save, records) = Campaign(
             Placement(1000010u, StockCatalog.EvaAirlockId),
@@ -24,14 +23,96 @@ public sealed class CampaignStationRemovalTests
         CampaignEvaExterior.WriteIds(clear, (1000023u, 1000024u));
         if (room) save.PlayerData.currentRoomID = 1000013u;
         if (atmosphere) save.PlayerData.currentEnvironmentID = 1000014u;
-        if (item) save.SaveObjectData(new GrabbableData(1000030u, 1000013u, "item"));
 
         var warnings = FinishPending(save);
 
         Assert.Same(occupied, Assert.Single(records.Stations));
-        Assert.Contains(item ? "saved loose items" : "saved player", Assert.Single(warnings));
+        Assert.True(occupied.PendingRemoval);
+        Assert.Contains("saved player", Assert.Single(warnings));
         PackIdentity suppression = Assert.Single(CampaignStationRemoval.SuppressedPacks(CampaignStationRecords.SavedPlacements(save)));
         Assert.Equal("Station1000020", suppression.StationKey);
+    }
+
+    [Fact]
+    public void RemovesPlacementWithLooseItemsAndDeletesTheirRecordsAndReferences()
+    {
+        var (save, records) = Campaign(
+            Placement(1000010u, StockCatalog.DockId),
+            Placement(1000020u, StockCatalog.DockId));
+        CampaignPlacementRecord removed = records.Stations[0];
+        CampaignPlacementRecord kept = records.Stations[1];
+        kept.PendingRemoval = false;
+        var item = new GrabbableData(1000030u, 1000012u, "item") { attachedObjectID = 1000031u };
+        var attachment = new FoodData(1000031u);
+        var inventory = new ArrayInventoryData(1000032u, 4) { items = [1000030u, 1000099u, 0u, 0u] };
+        var list = new ListInventoryData(1000033u) { items = [1000030u, 1000099u] };
+        save.SaveObjectData(item);
+        save.SaveObjectData(attachment);
+        save.SaveObjectData(inventory);
+        save.SaveObjectData(list);
+        save.PlayerData.equipmentSystemData.rightHandItemID = item.ID;
+        CampaignStationRemoval.Entry entry = Assert.Single(CampaignStationRemoval.Entries(save),
+            candidate => candidate.Id == removed.ObjectId);
+        Assert.Equal(1, entry.LooseItemCount);
+
+        var removedMessages = new List<string>();
+        var warnings = new List<string>();
+        CampaignStationRemoval.FinishPending(save, removedMessages.Add, warnings.Add);
+
+        Assert.Empty(warnings);
+        Assert.Contains("Removed 'Station1000010' from this campaign", Assert.Single(removedMessages));
+        Assert.Contains("deleted 1 saved item record", removedMessages[0]);
+        Assert.Same(kept, Assert.Single(records.Stations));
+        Assert.Null(save.GetObjectData(item.ID));
+        Assert.Null(save.GetObjectData(attachment.ID));
+        Assert.Equal([0u, 1000099u, 0u, 0u], inventory.items);
+        Assert.Equal([1000099u], list.items);
+        Assert.Equal(0u, save.PlayerData.equipmentSystemData.rightHandItemID);
+    }
+
+    [Fact]
+    public void RemovesAuthoredStationItemEvenWhenItMovedToAnotherRoom()
+    {
+        var (save, records) = Campaign(Placement(1000010u, StockCatalog.DockId));
+        CampaignPlacementRecord record = records.Stations[0];
+        Guid slot = Guid.NewGuid();
+        record.LooseItems[slot] = 1000030u;
+        var item = new GrabbableData(1000030u, 1000099u, "item");
+        save.SaveObjectData(item);
+
+        var removedMessages = new List<string>();
+        CampaignStationRemoval.FinishPending(save, removedMessages.Add, _ => Assert.Fail("Unexpected warning."));
+
+        Assert.Empty(records.Stations);
+        Assert.Null(save.GetObjectData(item.ID));
+        Assert.Contains("deleted 1 saved item record", Assert.Single(removedMessages));
+    }
+
+    [Fact]
+    public void RemovedStationStaysRemovedAfterPlacementRoundTrip()
+    {
+        var (save, records) = Campaign(
+            Placement(1000010u, StockCatalog.DockId),
+            Placement(1000020u, StockCatalog.DockId));
+        records.Stations[1].PendingRemoval = false;
+        var item = new GrabbableData(1000030u, 1000012u, "item");
+        save.SaveObjectData(item);
+
+        CampaignStationRemoval.FinishPending(save, _ => { }, _ => Assert.Fail("Unexpected warning."));
+        var reloaded = new SaveData("Removal round trip", default, default);
+        CampaignStationRecords.ReadPlacements(reloaded,
+            JObject.Parse(CampaignStationRecords.WritePlacements(records).ToString()));
+        CampaignSaveRecords reloadedRecords = CampaignStationRecords.SavedPlacements(reloaded)!;
+
+        Assert.Equal(1000020u, Assert.Single(reloadedRecords.Stations).ObjectId);
+        Assert.DoesNotContain(reloadedRecords.Stations, station => station.PendingRemoval);
+        var removedMessages = new List<string>();
+        var warnings = new List<string>();
+        CampaignStationRemoval.FinishPending(reloaded, removedMessages.Add, warnings.Add);
+        Assert.Empty(removedMessages);
+        Assert.Empty(warnings);
+        Assert.Equal(1000020u, Assert.Single(reloadedRecords.Stations).ObjectId);
+        Assert.Null(save.GetObjectData(item.ID));
     }
 
     [Theory]

@@ -11,6 +11,14 @@ internal sealed partial class Workspace
     private Dictionary<Guid, List<string>> ReadPackageModelUsage() =>
         library.ModelUsage(SaveParser.SaveFilesPath, ActiveModelReferences());
 
+    private static string? PrefabUsage(Guid prefabId)
+    {
+        if (SceneLoader.Instance == null || SceneLoader.Instance.SaveData is not { } save) return null;
+        string[] names = CampaignStationRecords.StationNamesUsingPrefab(save, prefabId);
+        return names.Length == 0 ? null :
+            $"This prefab is placed in the active campaign as {string.Join(", ", names.Select(name => $"'{name}'"))}. Remove those stations first.";
+    }
+
     private static IEnumerable<(string Id, string Label)> ActiveModelReferences()
     {
         if (SceneLoader.Instance == null || SceneLoader.Instance.SaveData is not { } save)

@@ -77,6 +77,14 @@ From **Open**, select an installed entry and choose **Uninstall** to move its li
 `BepInEx/config/MapBuilder/RemovedPrefabs/`. A placed campaign station or a saved editable copy
 can still use its models. See [model ownership and cleanup](custom-models.md#manage-prefab-models).
 
+Select a local saved prefab and choose **Delete prefab** to remove it after confirmation.
+Deletion removes the station file, its description fallback, linked preview photos, and a
+recovery snapshot with the same station ID and name. The open draft stays in memory and becomes
+an unsaved draft. Custom models stay installed until archived from **Prefab Models** because
+other prefabs and saves can share them. The active campaign blocks deletion with the names of
+placements that still use the prefab; other saves keep their embedded prefab snapshots.
+Installed ZIP entries use **Uninstall** instead, and mod or API entries are read-only.
+
 ## Starter layouts
 
 | Original station | Custom counterpart | Custom layout |

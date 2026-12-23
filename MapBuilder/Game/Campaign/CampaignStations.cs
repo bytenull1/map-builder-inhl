@@ -58,7 +58,11 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
     internal void Restore(GameManager game)
     {
         SaveData save = SceneLoader.Instance.SaveData;
-        CampaignStationRemoval.FinishPending(save, message => log.LogInfo(message), message => log.LogWarning(message));
+        if (SavedPlacements(save) is { PendingRemovalChecked: false } pendingRecords)
+        {
+            CampaignStationRemoval.FinishPending(save, message => log.LogInfo(message), message => log.LogWarning(message));
+            pendingRecords.PendingRemovalChecked = true;
+        }
         var present = new HashSet<PackIdentity>(CampaignStationRemoval.SuppressedPacks(SavedPlacements(save)),
             PackIdentity.IgnoreCaseComparer);
         var restoredItems = new List<Grabbable>();

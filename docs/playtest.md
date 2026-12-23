@@ -87,6 +87,10 @@ Empty packages stay empty. Desk chip racks accept and eject chips. The Cell load
 disposable canisters and reads the remaining contents on reinsertion. A new test resets item
 poses, contents, and storage slots.
 
+Removing a campaign station deletes the saved loose items bound to its rooms and authored item
+slots. Drop items you want to keep in another room before scheduling a
+[campaign station removal](campaign-stations.md#remove-a-placed-station).
+
 The **Desk radio** supports play/pause and volume. Track selection, autoplay, replay, and shuffle
 use CustomMusic. Without tracks it uses the stock audio event. Playback ends with the test.
 

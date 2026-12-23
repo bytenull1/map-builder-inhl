@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using BepInEx.Logging;
 using MapBuilder.Api;
+using Newtonsoft.Json.Linq;
 
 namespace MapBuilder;
 
@@ -13,6 +14,9 @@ namespace MapBuilder;
 internal sealed partial class StationLibrary(string directory, string sourceBuild, IReadOnlyList<StockAsset> catalog,
     ManualLogSource log, string? pluginsDirectory = null)
 {
+    private static readonly StringComparer PathComparer =
+        Path.DirectorySeparatorChar == '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
     internal sealed record PrefabEntry(string Label, Func<StationDraft> Read, string? WritablePath = null,
         string? SourcePath = null, Guid? PackageId = null);
     internal sealed record PrefabImport(StationDraft Draft, string Destination, Action Write);
@@ -44,6 +48,119 @@ internal sealed partial class StationLibrary(string directory, string sourceBuil
         if (readOnlyPrefab?.PackageId != id) return;
         readOnlyPrefab = null;
         unsavedDraft = true;
+    }
+
+    internal Guid? PrefabId(PrefabEntry entry)
+    {
+        string? path = entry.SourcePath ?? entry.WritablePath;
+        if (path == null) return null;
+        try
+        {
+            using var reader = File.OpenText(path);
+            return ReadStationId(StationFile.ReadJson(reader));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or
+            InvalidDataException or Newtonsoft.Json.JsonException)
+        {
+            log.LogWarning($"Could not read the station ID of prefab '{path}': {error.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Delete a local saved prefab and its library-owned companion files. Installed ZIP prefabs use
+    /// <see cref="UninstallPackage"/>; mod and API prefabs are read-only. The active draft stays in
+    /// memory and becomes unsaved when its source file is deleted.
+    /// </summary>
+    internal void DeleteLocalPrefab(PrefabEntry entry)
+    {
+        if (entry.WritablePath is not { } writable)
+            throw new InvalidDataException("Only local saved prefabs can be deleted. Use Uninstall for an installed ZIP prefab.");
+        string path = Path.GetFullPath(writable);
+        string root = Path.GetFullPath(PrefabDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        StringComparison comparison = Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison) || !File.Exists(path))
+            throw new InvalidDataException("This prefab file is no longer in the local prefab library.");
+
+        JObject? file = null;
+        try
+        {
+            using var reader = File.OpenText(path);
+            file = StationFile.ReadJson(reader);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or
+            InvalidDataException or Newtonsoft.Json.JsonException)
+        {
+            log.LogWarning($"Could not read prefab metadata of '{path}': {error.Message}");
+        }
+        string stem = FileLabel(path);
+        string siblingFolder = Path.Combine(root, stem);
+        string? parent = Path.GetDirectoryName(path);
+        bool perStationFolder = parent != null &&
+            PathComparer.Equals(Path.GetFileName(parent), stem) &&
+            PathComparer.Equals(parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), root);
+        if (perStationFolder && parent != null)
+        {
+            Directory.Delete(parent, recursive: true);
+        }
+        else
+        {
+            PrefabSummary.PhotoItem[] photos = PrefabSummary.FindPhotos(path);
+            File.Delete(path);
+            string fallback = Path.Combine(root, stem + ".description.md");
+            if (File.Exists(fallback)) File.Delete(fallback);
+            foreach (PrefabSummary.PhotoItem photo in photos)
+            {
+                string full = Path.GetFullPath(photo.Path);
+                if (full.StartsWith(root + Path.DirectorySeparatorChar, comparison) && File.Exists(full))
+                    File.Delete(full);
+            }
+            if (Directory.Exists(siblingFolder)) Directory.Delete(siblingFolder, recursive: true);
+        }
+
+        if (file != null && ReadStationId(file) is { } stationId &&
+            file["name"] is JValue { Type: JTokenType.String, Value: string prefabName })
+            DeleteMatchingRecovery(stationId, prefabName);
+        bool activeFile = CurrentPath != null && SamePath(CurrentPath, path);
+        bool activeSource = readOnlyPrefab?.SourcePath != null && SamePath(readOnlyPrefab.SourcePath, path);
+        if (activeFile || activeSource)
+        {
+            CurrentPath = null;
+            readOnlyPrefab = null;
+            unsavedDraft = true;
+        }
+    }
+
+    private void DeleteMatchingRecovery(Guid stationId, string prefabName)
+    {
+        if (!File.Exists(RecoveryPath)) return;
+        try
+        {
+            using var reader = File.OpenText(RecoveryPath);
+            JObject file = StationFile.ReadJson(reader);
+            if (file["stationId"] is not JValue
+                { Type: JTokenType.String, Value: string raw } ||
+                !Guid.TryParseExact(raw, "D", out Guid recoveryId) || recoveryId != stationId ||
+                file["name"] is not JValue { Type: JTokenType.String, Value: string recoveryName } ||
+                !string.Equals(recoveryName, prefabName, StringComparison.OrdinalIgnoreCase)) return;
+            File.Delete(RecoveryPath);
+            snapshotDraft = null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or
+            Newtonsoft.Json.JsonException or InvalidDataException)
+        {
+            log.LogWarning($"Deleted the prefab, but could not check recovery snapshot '{RecoveryPath}': {error.Message}");
+        }
+    }
+
+    private static Guid? ReadStationId(JObject file) =>
+        file["stationId"] is JValue { Type: JTokenType.String, Value: string raw } &&
+        Guid.TryParseExact(raw, "D", out Guid id) ? id : null;
+
+    private static bool SamePath(string left, string right)
+    {
+        StringComparison comparison = Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), comparison);
     }
 
     internal PrefabImport PrepareImport(string source, string name)

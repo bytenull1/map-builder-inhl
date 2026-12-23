@@ -142,7 +142,7 @@ internal static class CampaignStationAssembly
             ShipyardBindings.Wire(geometryRoot.transform, docker, playtest: false);
             GameObject optimizedParent = OptimizedStationShell.Build(root.transform, station, draft, sources, layoutLocalPos, layoutLocalRot);
             GameObject lodParent = DistantStationLod.Build(root.transform, station, draft, sources, stock.Owner, game, layoutLocalPos, layoutLocalRot);
-            log.LogInfo($"[campaign] '{name}' shells: content {contentParent.GetComponentsInChildren<Renderer>(true).Length} renderers, " +
+            log.LogDebug($"[campaign] '{name}' shells: content {contentParent.GetComponentsInChildren<Renderer>(true).Length} renderers, " +
                 $"optimized {optimizedParent.GetComponentsInChildren<Renderer>(true).Length}, lod {lodParent.GetComponentsInChildren<Renderer>(true).Length}.");
             Transform teleport = Child(root.transform, "Station entry").transform;
             Vector3 teleportLocal = dock.Pose.position - dock.Pose.forward * (StockCatalog.DockInsideOffset + 0.75f) + Vector3.up * 0.1f;

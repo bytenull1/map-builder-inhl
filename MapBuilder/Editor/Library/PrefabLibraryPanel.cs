@@ -14,7 +14,8 @@ namespace MapBuilder;
 internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualLogSource log,
     PrefabLibraryPanel.ActivateDraft activate, Action opened, Action closed, Action<string> setStatus,
     Action<string>? onSaved = null, Action<Guid?>? modelsChanged = null,
-    Func<Dictionary<Guid, List<string>>>? modelUsage = null) : IDisposable
+    Func<Dictionary<Guid, List<string>>>? modelUsage = null,
+    Func<Guid, string?>? prefabUsage = null) : IDisposable
 {
     private sealed record LoadedPhoto(string Path, string Caption, Texture2D Texture);
 
@@ -46,6 +47,7 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
     private string importName = "";
     private string confirmation = "";
     private string confirmationButton = "";
+    private string confirmationDetail = "";
     private Action? confirmed;
     private readonly string[] entryPosition = new string[3];
     private readonly string[] entryRotation = new string[3];
@@ -170,6 +172,8 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
                 break;
             case Dialog.Confirm:
                 view.Controls.Heading(confirmation);
+                if (confirmationDetail.Length > 0)
+                    GUILayout.Label(confirmationDetail, view.WrappedLabel);
                 view.Controls.Button(confirmationButton, () =>
                 {
                     Action? action = confirmed;
@@ -330,9 +334,20 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         view.Controls.Button("Browse Online", ShowOnline);
         view.Controls.Button("Prefab Models", ShowPackageModels);
         GUILayout.FlexibleSpace();
-        if (selectedEntry?.PackageId is { } id)
+        if (selectedEntry?.WritablePath != null)
+            view.Controls.Button("Delete prefab", RequestDeleteSelectedPrefab);
+        else if (selectedEntry?.PackageId is { } id)
             view.Controls.Button("Uninstall", () => Confirm($"Uninstall {selectedTitle}?", "Uninstall", () =>
-                Run("Uninstall prefab", () => { library.UninstallPackage(id); OpenLibrary(); })));
+                Run("Uninstall prefab", () =>
+                {
+                    string label = selectedTitle;
+                    library.UninstallPackage(id);
+                    log.LogInfo($"Uninstalled prefab '{label}'.");
+                    OpenLibrary();
+                }),
+                "The installed ZIP is moved to RemovedPrefabs. Placed campaign stations keep their saved prefab snapshots."));
+        else if (selectedEntry != null)
+            GUILayout.Label("Read-only", view.MutedLabel, GUILayout.Width(76f));
         view.Controls.Button("Open", () =>
         {
             if (selectedEntry != null) RequestLibraryOpen(selectedEntry);
@@ -421,6 +436,7 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         CancelOnline();
         Current = Dialog.None;
         confirmed = null;
+        confirmationDetail = "";
         ClearSelection();
         closed();
     }
@@ -463,11 +479,12 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
         setStatus($"Exported {Path.GetFileName(path)}.");
     });
 
-    internal void Confirm(string question, string button, Action action)
+    internal void Confirm(string question, string button, Action action, string? detail = null)
     {
         Show(Dialog.Confirm);
         confirmation = question;
         confirmationButton = button;
+        confirmationDetail = detail ?? "";
         confirmed = action;
     }
 
@@ -497,6 +514,35 @@ internal sealed partial class PrefabLibraryPanel(StationLibrary library, ManualL
             ConfirmDiscard(() => Run("Open prefab", () => activate(loaded, null, source: entry)),
                 "open this prefab");
         });
+    }
+
+    private void RequestDeleteSelectedPrefab()
+    {
+        if (selectedEntry is not { WritablePath: not null } entry) return;
+        string label = selectedTitle;
+        bool blocked = false;
+        Guid? prefabId = null;
+        Run("Check prefab references", () =>
+        {
+            prefabId = library.PrefabId(entry);
+            if (prefabId is { } id && prefabUsage?.Invoke(id) is { Length: > 0 } usage)
+            {
+                blocked = true;
+                log.LogWarning($"Kept prefab '{label}' because the active campaign still uses it: {usage}");
+                setStatus(usage);
+            }
+        });
+        if (blocked) return;
+        Confirm($"Delete {label} and its library files?", "Delete prefab", () =>
+            Run("Delete prefab", () =>
+            {
+                library.DeleteLocalPrefab(entry);
+                prefabScroll = Vector2.zero;
+                OpenLibrary();
+                log.LogInfo($"Deleted prefab '{label}' and its library files.");
+                setStatus($"Deleted prefab {label}.");
+            }),
+            "Removes the station file, description fallback, photos, and matching recovery snapshot. Custom models stay available until archived from Prefab Models.");
     }
 
     private void SelectEntry(StationLibrary.PrefabEntry entry)

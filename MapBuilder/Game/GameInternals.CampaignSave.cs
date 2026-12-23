@@ -22,6 +22,7 @@ internal static class CampaignSaveBindings
     }
     private static readonly ConditionalWeakTable<SaveData, CampaignItemLoad> CampaignItemLoads = new();
     private static readonly ConditionalWeakTable<SaveData, Dictionary<uint, Grabbable>> CampaignItemLookup = new();
+    private static int loadGameDepth;
 
     private static ManualLogSource? campaignLog;
 
@@ -32,6 +33,9 @@ internal static class CampaignSaveBindings
             prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(DeferCampaignItemParent)));
         harmony.Patch(CampaignMethod(typeof(GameManager), nameof(GameManager.FindObjectByID), typeof(uint)),
             prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(FindCampaignItem)));
+        harmony.Patch(CampaignMethod(typeof(SceneLoader), nameof(SceneLoader.LoadGame), typeof(string)),
+            prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(BeginLoadGame)),
+            finalizer: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(EndLoadGame)));
         Transpile(nameof(SaveParser.WriteSaveFile), typeof(SaveData), nameof(RouteSaveWrite));
         Transpile(nameof(SaveParser.ReadSaveFile), typeof(string), nameof(RouteSaveRead));
 
@@ -116,6 +120,13 @@ internal static class CampaignSaveBindings
             if (CampaignStationRecords.SavedPlacements(save) is { } records)
             {
                 CampaignEvaExterior.Migrate(save, records.Stations);
+                if (loadGameDepth > 0)
+                {
+                    CampaignStationRemoval.FinishPending(save,
+                        message => campaignLog?.LogInfo(message),
+                        message => campaignLog?.LogWarning(message));
+                    records.PendingRemovalChecked = true;
+                }
                 var rooms = new HashSet<uint>();
                 foreach (CampaignPlacementRecord station in records.Stations)
                 {
@@ -134,6 +145,14 @@ internal static class CampaignSaveBindings
             }
         }
         return save;
+    }
+
+    private static void BeginLoadGame() => loadGameDepth++;
+
+    private static Exception? EndLoadGame(Exception? __exception)
+    {
+        if (loadGameDepth > 0) loadGameDepth--;
+        return __exception;
     }
 
     [HarmonyPriority(Priority.Low)]

@@ -31,6 +31,7 @@ internal sealed class WorkspaceStyles : IDisposable
     internal GUIStyle AssetFunctionStyle { get; private set; } = null!;
     internal GUIStyle AssetLabelStyle { get; private set; } = null!;
     internal GUIStyle WrappedLabelStyle { get; private set; } = null!;
+    internal GUIStyle StationNameStyle { get; private set; } = null!;
     internal GUIStyle RichWrappedLabelStyle { get; private set; } = null!;
     internal GUIStyle PrefabTitleStyle { get; private set; } = null!;
     internal GUIStyle MutedCenteredStyle { get; private set; } = null!;
@@ -77,6 +78,13 @@ internal sealed class WorkspaceStyles : IDisposable
         HeadingStyle = new GUIStyle(GUI.skin.label)
         { fontStyle = FontStyle.Bold, fontSize = 13, fixedHeight = 24f, clipping = TextClipping.Clip };
         WrappedLabelStyle = new GUIStyle(GUI.skin.label) { wordWrap = true };
+        StationNameStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleLeft,
+            wordWrap = false,
+            clipping = TextClipping.Ellipsis,
+            fixedHeight = 24f
+        };
         RichWrappedLabelStyle = new GUIStyle(WrappedLabelStyle)
         {
             richText = true,

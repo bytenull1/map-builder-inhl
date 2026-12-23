@@ -4,7 +4,8 @@
 
 From the repository root, run the source-linked xUnit suite against the same managed
 assemblies as the plugin. It covers draft edits, ownership, samples, sharing, schema 1
-validation and round trips, recovery, World Packs, and campaign registration and placement.
+validation and round trips, recovery, prefab deletion, World Packs, and campaign registration,
+placement, and removal with item cleanup and placement round trips.
 
 ```powershell
 dotnet test tools/StationChecks/StationChecks.csproj -c Release
@@ -49,6 +50,13 @@ relevant interactions. On exit verify the original room, equipment, and campaign
 For changes to campaign placement or persistence, dock, board, undock, and reload a save
 with a placed station. Verify room ownership and item state. Record the game build, candidate
 DLL, scenarios, and any BepInEx warnings or errors. The game-dependent verification runs locally.
+
+For prefab deletion, verify local **Delete prefab** confirmation removes the folder and
+refresh-selects the next entry, **Uninstall** handles an installed ZIP, and read-only entries
+have no delete action. A prefab used by the active campaign must report the placement names and
+remain on disk. For campaign removal, include loose items, attachments, equipped items, and
+inventory items in a placed station, remove it, save, reload, and confirm the station and item
+records stay gone. Check fixed remove-button alignment with a long station name.
 
 ## Compatibility preflight
 

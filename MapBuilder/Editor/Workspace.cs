@@ -74,7 +74,7 @@ internal sealed partial class Workspace : IDisposable
         this.blockbenchAssets = blockbenchAssets;
         this.library = library;
         prefabPanel = new PrefabLibraryPanel(library, log, ReplaceDraft, OnDialogOpened, OnDialogClosed,
-            value => status = value, CaptureExteriorPhoto, RefreshPackageAssets, ReadPackageModelUsage);
+            value => status = value, CaptureExteriorPhoto, RefreshPackageAssets, ReadPackageModelUsage, PrefabUsage);
         this.log = log;
         selectionOutline = new ViewportSelectionOutline(log);
         projection = new DraftSceneProjection(gameScene, catalog, log, CreateChild, StyleInstance);

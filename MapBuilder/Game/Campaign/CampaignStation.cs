@@ -62,7 +62,7 @@ internal sealed class CampaignStation : SpaceStation
     private void LogState(string source)
     {
         if (Log == null) return;
-        Log.LogInfo($"[campaign] '{name}' {source}: level={(Optimized ? DockedLevel() : OptimizationLevel.Loaded)} " +
+        Log.LogDebug($"[campaign] '{name}' {source}: level={(Optimized ? DockedLevel() : OptimizationLevel.Loaded)} " +
             $"content={ContentParent != null && ContentParent.activeSelf} " +
             $"optimized={optimizedParent != null && optimizedParent.activeSelf} " +
             $"lod={LODParent != null && LODParent.activeSelf} docked={Docker != null && Docker.IsDocked}");
@@ -108,7 +108,7 @@ internal sealed class CampaignStation : SpaceStation
         {
             var states = new List<string>(Rooms.Count);
             foreach (Room room in Rooms) states.Add(room.name + "=" + room.ContentEnabled);
-            Log.LogInfo($"[campaign] '{name}' staged rooms: {string.Join(", ", states)}");
+            Log.LogDebug($"[campaign] '{name}' staged rooms: {string.Join(", ", states)}");
         }
     }
 

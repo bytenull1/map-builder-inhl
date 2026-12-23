@@ -14,6 +14,7 @@ internal sealed class CampaignSaveRecords
 {
     internal List<CampaignPlacementRecord> Stations { get; } = [];
     internal List<PackIdentity> RemovedPackStations { get; } = [];
+    internal bool PendingRemovalChecked { get; set; }
     internal bool HasData => Stations.Count > 0 || RemovedPackStations.Count > 0;
 }
 
@@ -125,6 +126,17 @@ internal static class CampaignStationRecords
         saved.Stations.Any(record => record.Name != null &&
             string.Equals(record.Name, name, StringComparison.OrdinalIgnoreCase));
 
+    internal static string[] StationNamesUsingPrefab(SaveData save, Guid prefabId)
+    {
+        if (SavedPlacements(save) is not { } saved) return [];
+        return saved.Stations
+            .Where(record => record.RawFallback == null && record.Prefab?["stationId"] is JValue
+                { Type: JTokenType.String, Value: string raw } &&
+                Guid.TryParseExact(raw, "D", out Guid id) && id == prefabId)
+            .Select(record => record.Name ?? "<unnamed>")
+            .ToArray();
+    }
+
     internal static (CampaignSaveRecords Records, CampaignPlacementRecord Placement, uint StationId, uint AtmosphereId,
         Dictionary<Guid, uint> RoomIds)
         Prepare(SaveData save, StationDraft draft, Guid airlock, string name, Vector3 position, float yaw, PackIdentity? pack)
@@ -153,11 +165,11 @@ internal static class CampaignStationRecords
 
     internal static (StationDraft Draft, Vector3 Position, float Yaw, Guid Airlock, uint Id, uint Atmosphere,
         Dictionary<Guid, uint> Rooms) ReadPlacement(GameManager game, SaveData save, CampaignPlacementRecord placement,
-        IReadOnlyList<StockAsset> catalog)
+        IReadOnlyList<StockAsset> catalog, StationDraft? prefab = null)
     {
         if (placement.Prefab == null)
             throw new InvalidDataException("Missing campaign station prefab snapshot.");
-        var draft = StationFile.Read(placement.Prefab, catalog);
+        StationDraft draft = prefab ?? StationFile.Read(placement.Prefab, catalog);
         if (placement.Position is not { } position || placement.Yaw is not { } yaw ||
             !float.IsFinite(position.x) || !float.IsFinite(position.y) || !float.IsFinite(position.z) ||
             !float.IsFinite(yaw) || position == Vector3.zero)
