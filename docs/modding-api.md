@@ -107,8 +107,15 @@ public sealed class ExampleStations : BaseUnityPlugin
 }
 ```
 
-- `ApiVersion` reports the public contract version (`1.0.0`). `CatalogRevision` reports the
+- `ApiVersion` reports the public contract version (`1.1.0`). `CatalogRevision` reports the
   embedded stock catalog revision.
+- `TryVisitCampaignModulesV1(station, visit)` reads the current campaign placement on the
+  Unity thread. The callback receives the module GUID, asset ID, live transform and linked
+  doorway gate. Missing modules have a null transform. Modules without a doorway link have
+  a null gate. Treat scene objects as borrowed and read-only. Query again after each refresh.
+  The method returns false for stock stations, stale or ambiguous records, pending removals
+  and missing linked doors. Scope module GUIDs to the save and placement. Multiple placements
+  may use one prefab. Draft changes do not revise an existing campaign snapshot.
 - `RegisterPrefab(prefabId, prefabFile)` reads immediately. `RegisterPrefabJson(prefabId, json)`
   handles embedded or generated schema 1. Both validate, keep a process-lifetime snapshot,
   expose it read-only in **Open**, and reject duplicate IDs. Use a namespaced ID with pack ID

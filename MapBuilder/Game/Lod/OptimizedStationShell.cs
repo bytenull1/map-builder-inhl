@@ -8,11 +8,25 @@ namespace MapBuilder;
 internal static class OptimizedStationShell
 {
     // Ship hulls are static scenery like trim, so they stay in the approach shell.
-    private static bool IsExteriorModule(StationModule record, StockAsset asset) =>
-        asset.Category is StockCategory.Wall or StockCategory.Window or StockCategory.Dock or
+    private static bool IsExteriorModule(StationModule record, StockAsset asset)
+    {
+        if (asset.Category is StockCategory.Wall or StockCategory.Window or StockCategory.Dock or
             StockCategory.Floor or StockCategory.Ceiling or StockCategory.Trim or
-            StockCategory.Ships or StockCategory.Room ||
-        (record.RoomId == null && asset.Category == StockCategory.Prop);
+            StockCategory.Ships or StockCategory.Room) return true;
+        if (record.RoomId != null || asset.Category != StockCategory.Prop) return false;
+        // Stock SimplifiedParts holds the static exterior only. Original natives (fence gates)
+        // and lights stay with the loaded Content; the shell renders them as unowned props.
+        return !OriginalStationVisuals.IsOriginal(asset) || IsStaticExterior(asset);
+    }
+
+    private static bool IsStaticExterior(StockAsset asset)
+    {
+        if (asset.NativeOriginal || asset.Native) return false;
+        if (OriginalStationVisuals.Category(asset) == StockCategory.Lighting) return false;
+        return !asset.Name.StartsWith("Light", System.StringComparison.Ordinal) &&
+            !asset.Name.StartsWith("Wire", System.StringComparison.Ordinal) &&
+            !asset.Name.StartsWith("ThinWire", System.StringComparison.Ordinal);
+    }
 
     /// <summary>
     /// Build the near-approach exterior shell for SpaceObject OptimizationLevel.Optimized:

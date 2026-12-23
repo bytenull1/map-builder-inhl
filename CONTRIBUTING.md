@@ -38,9 +38,9 @@ dotnet build MapBuilder/MapBuilder.slnx -c Release "-p:GameRoot=C:\Games\Isolate
 ```
 
 Set the `GameRoot` environment variable before launching Visual Studio to use the same
-installation for IDE builds. With no valid installation, automatic deployment is skipped.
-Pass `-p:DeployToBepInEx=true` to require deployment or `-p:DeployToBepInEx=false` to build
-without installing either DLL. Remove any older duplicate plugin DLL from the development
+installation for IDE builds. A successful build always copies the DLLs into
+`BepInEx/plugins/` and `BepInEx/patchers/` when the installation has BepInEx; without a valid
+installation, deployment is skipped. Remove any older duplicate plugin DLL from the development
 installation. See the [player installation steps](README.md#installation) for preloader configuration.
 
 ## Check and package

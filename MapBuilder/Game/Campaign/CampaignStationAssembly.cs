@@ -124,6 +124,14 @@ internal static class CampaignStationAssembly
             var evaExterior = WireEvaAirlocks(geometryRoot.transform, rooms.Values, atmosphere, GetEvaIds,
                 restoreExterior: evaIds.HasValue);
             HashSet<Room> cullableRooms = WireElevators(geometryRoot.transform, rooms.Values);
+            // Stock disables every room at dock; native airlocks enable their inside rooms
+            // when used. Stage those rooms like gate/elevator rooms so the interior does not
+            // stay visible from the ship while docked.
+            foreach (Airlock evaAirlock in geometryRoot.GetComponentsInChildren<Airlock>(true))
+            {
+                if (evaAirlock.insideRoom != null) cullableRooms.Add(evaAirlock.insideRoom);
+            }
+            if (evaExterior is { } exterior) cullableRooms.UnionWith(exterior.AsteroidRooms);
             foreach (var (id, link) in draft.Links)
             {
                 if (!moduleGates.ContainsKey(id)) continue;
@@ -134,12 +142,24 @@ internal static class CampaignStationAssembly
             ShipyardBindings.Wire(geometryRoot.transform, docker, playtest: false);
             GameObject optimizedParent = OptimizedStationShell.Build(root.transform, station, draft, sources, layoutLocalPos, layoutLocalRot);
             GameObject lodParent = DistantStationLod.Build(root.transform, station, draft, sources, stock.Owner, game, layoutLocalPos, layoutLocalRot);
+            log.LogInfo($"[campaign] '{name}' shells: content {contentParent.GetComponentsInChildren<Renderer>(true).Length} renderers, " +
+                $"optimized {optimizedParent.GetComponentsInChildren<Renderer>(true).Length}, lod {lodParent.GetComponentsInChildren<Renderer>(true).Length}.");
             Transform teleport = Child(root.transform, "Station entry").transform;
             Vector3 teleportLocal = dock.Pose.position - dock.Pose.forward * (StockCatalog.DockInsideOffset + 0.75f) + Vector3.up * 0.1f;
             teleport.localPosition = layoutLocalPos + layoutLocalRot * teleportLocal;
             Room entryRoom = rooms[entry.Id];
             CampaignGameBindings.PrepareCampaignStation(station, stock.Owner, docker, rooms.Values.ToArray(), atmosphere, teleport,
                 contentParent, optimizedParent, lodParent);
+            station.Log = log;
+            station.Placement = placement;
+            station.Modules = draft.Modules.Values.Select(module =>
+                (module.Id, module.AssetId, (GameObject?)moduleObjects.GetValueOrDefault(module.Id),
+                    (Gate?)moduleGates.GetValueOrDefault(module.Id), draft.Links.ContainsKey(module.Id))).ToArray();
+            if (evaExterior is { } evaRooms)
+            {
+                station.ExteriorSpace = evaRooms.Room;
+                station.AsteroidRooms.UnionWith(evaRooms.AsteroidRooms);
+            }
             station.Prepare(entryRoom, cullableRooms);
             foreach (Refiller refiller in geometryRoot.GetComponentsInChildren<Refiller>(true))
             {

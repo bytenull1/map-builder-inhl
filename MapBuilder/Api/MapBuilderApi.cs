@@ -7,14 +7,14 @@ using BepInEx.Logging;
 namespace MapBuilder.Api;
 
 /// <summary>Registers schema 1 prefab snapshots and campaign stations for the current process.</summary>
-public static class MapBuilderApi
+public static partial class MapBuilderApi
 {
     private static readonly Lazy<StockAsset[]> Catalog = new(StockCatalog.Read);
     private static readonly object Sync = new();
     private static readonly Dictionary<string, RegisteredPrefab> Prefabs = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, Dictionary<string, CampaignStationSpec>> Packs = new(StringComparer.OrdinalIgnoreCase);
 
-    public static Version ApiVersion { get; } = new(1, 0, 0);
+    public static Version ApiVersion { get; } = new(1, 1, 0);
     public static int CatalogRevision => StockCatalog.Revision;
 
     /// <summary>Runs on the Unity thread after saved stations and enabled World Packs have been processed.</summary>

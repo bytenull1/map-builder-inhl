@@ -338,9 +338,11 @@ internal static class StationPropBindings
         foreach (ResourceManufacturer manufacturer in clone.GetComponentsInChildren<ResourceManufacturer>(true))
         {
             manufacturer.id = 0u;
-            // Oxygen manufacturers start empty so their output depends on planted crops.
-            byte cells = manufacturer.name.Contains("Oxygen", System.StringComparison.OrdinalIgnoreCase) ? (byte)0 : (byte)2;
-            manufacturer.Data = new ManufacturerData(1u) { chargedCells = cells };
+            // Oxygen and fuel manufacturers start empty, as a new stock station does. Oxygen output
+            // depends on planted crops; the fuel furnace waits for ore.
+            bool empty = manufacturer.name.Contains("Oxygen", System.StringComparison.OrdinalIgnoreCase) ||
+                manufacturer.name.Contains("Fuel", System.StringComparison.OrdinalIgnoreCase);
+            manufacturer.Data = new ManufacturerData(1u) { chargedCells = empty ? (byte)0 : (byte)2 };
         }
         foreach (ChipDispenser dispenser in clone.GetComponentsInChildren<ChipDispenser>(true))
         {

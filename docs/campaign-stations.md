@@ -61,14 +61,21 @@ LOD uses `WallsOutsideLOD` for hulls and merged decks or shafts, `AirlockLOD` fo
 collars, airlocks, and solar supports, `PilesLOD` for bay slabs and supports, `SolarPanelLOD`
 for 0.20 m solar slabs, and `BarrelsLOD` for tanks.
 
+Original stations use the same three levels as stock stations. The optimized shell holds only
+static exterior geometry: original native fixtures (the Fuel fence gates) and lights stay with
+the loaded `Content` instead of appearing as unowned props. The LOD silhouette omits room
+contents as it does for stock. The editor's LOD preview still rebuilds original boxes.
+
 On undock, the hatch closes before content deactivates. Approach, docking, boarding, departure,
 return, and reload use stock `SpaceObject.SetOptimizationLevel`. Map Builder owns generated
 meshes from allocation and releases them on build failure or station destruction. The editor
 releases preview meshes on rebuild, failure, or close. Stock meshes and materials stay shared.
 
 When docking or reloading a docked save, Map Builder keeps the collar room and occupied rooms
-loaded. Vacant rooms served by linked gates or elevators unload until approached through those
-transitions. Rooms without either transition stay loaded so open passages remain usable.
+loaded. Vacant rooms served by linked gates, elevators, or an EVA airlock's inside room unload
+until approached through those transitions, matching stock docking. EVA airlocks lead to the
+unpressurised exterior space room, and Fuel's asteroid yard content is enabled on exit and hidden
+again on entry. Rooms without any such transition stay loaded so open passages remain usable.
 
 ## Save and restore
 

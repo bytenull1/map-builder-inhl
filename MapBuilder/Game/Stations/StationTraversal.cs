@@ -10,7 +10,7 @@ namespace MapBuilder;
 
 internal static class StationTraversal
 {
-    internal static (Room Room, Environment Atmosphere)? WireEvaAirlocks(Transform root, IReadOnlyCollection<Room> rooms,
+    internal static (Room Room, Environment Atmosphere, HashSet<Room> AsteroidRooms)? WireEvaAirlocks(Transform root, IReadOnlyCollection<Room> rooms,
         Environment? stationAtmosphere, Func<(uint Room, uint Atmosphere)> nextIds, bool restoreExterior = false)
     {
         Airlock[] airlocks = root.GetComponentsInChildren<Airlock>(true);
@@ -21,6 +21,7 @@ internal static class StationTraversal
         GameObject atmosphere = stationAtmosphere != null ? Child(spaceRoom.transform, "Atmosphere") : spaceRoom.gameObject;
         Environment spaceEnv = atmosphere.AddComponent<Environment>();
         spaceEnv.Data = new EnvironmentData(ids.Atmosphere) { Oxygen = 0, Temperature = 0 };
+        var asteroidRooms = new HashSet<Room>();
         foreach (Airlock airlock in airlocks)
         {
             bool refinery = airlock.name == "AirlockRefinery";
@@ -34,10 +35,18 @@ internal static class StationTraversal
                 : inside.TryGetComponent(out Environment roomEnv) ? roomEnv : spaceEnv;
             Room? backyard = airlock.name is "AirlockMain" or "AirlockRefinery"
                 ? rooms.FirstOrDefault(r => r.name == "FuelBackyard") : null;
-            Room outside = backyard != null ? backyard : spaceRoom;
-            StationTraversalBindings.PrepareEvaAirlock(airlock, inside, insideEnv, outside, spaceEnv, refinery);
+            // Stock EVA airlocks face the vacuum SpaceEnvironment room, not the asteroid yard.
+            StationTraversalBindings.PrepareEvaAirlock(airlock, inside, insideEnv, spaceRoom, spaceEnv, refinery);
+            if (backyard != null)
+            {
+                // Stock FuelStation enables the asteroid yard on EVA exit and hides it on EVA entry.
+                Room asteroid = backyard;
+                airlock.OnExit.AddListener(() => asteroid.SetContentEnabled(true));
+                airlock.OnEnter.AddListener(() => asteroid.SetContentEnabled(false));
+                asteroidRooms.Add(asteroid);
+            }
         }
-        return (spaceRoom, spaceEnv);
+        return (spaceRoom, spaceEnv, asteroidRooms);
     }
 
     internal static HashSet<Room> WireElevators(Transform root, IReadOnlyCollection<Room> rooms)

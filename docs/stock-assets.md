@@ -119,7 +119,9 @@ Other rows are **Interactive (fake)**.
 - **Campaign only:** Fuel and oxygen refillers under Furniture serve the attached ship.
 - **Interactive:** Solar controller sets angle/output for station energy canister production.
   Furnace processes ore at its inlet. Dispensers and vending make disposable items in Playtest.
-  Crew station chair works as a seat and can route steering input in a stock ship.
+  The Fuel refinery furnace's manufacturer starts unprocessed (0 cells, 0 progress) like a new
+  stock station; oxygen starts empty too. Crew station chair works as a seat and can route
+  steering input in a stock ship.
 - **Interactive (fake):** Data bench diagnostics use a red/green lamp and a scenery chip slot.
   Skin changer, Code lock (`PinCodeChanger`), and cryo capsule use local equipment previews.
 - **Static:** Holo status monitor is a stock cryo/ship image assembly. Fuel gauge uses the
@@ -249,9 +251,11 @@ cards with other trim and props.
 ### Gameplay cloning rules
 
 - Catalogs select sub-pieces. Editor previews are inert. Gameplay clones native scripts,
-  mounts, leaves, colliders, triggers, audio, and lights. It seeds temporary `SaveObject`
+  mounts, leaves, colliders, triggers, audio, and lights. Mirrored native `Door` leaves (the
+  Fuel fence gates) keep the mirror on the leaf transform, so both leaves swing to the same
+  side as in stock; their pivot carries only position and rotation. It seeds temporary `SaveObject`
   `id = 0` and synthetic `Data` (`GrabbableData`, loot `StateData`, consumable/cleanable
-  `ByteData`, `FoodData`, and `ChipDispenserData`), resets nested `Gate` anchors, staggers
+  `ByteData`, `FoodData`, `ManufacturerData`, and `ChipDispenserData`), resets nested `Gate` anchors, staggers
   WorldSpace `Canvas` panels along −Z, clears pre-spawned shop items before `Shop.Start`, and
   assigns authored rooms to avoid stock IDs and power connections.
 - **Hanging bay wire** (`stock.prop.hanging-bay-wire`) draws the source line at

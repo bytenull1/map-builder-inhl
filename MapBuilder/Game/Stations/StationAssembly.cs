@@ -67,7 +67,9 @@ internal static class StationAssembly
                 pivot.transform.SetLocalPositionAndRotation(
                     record.Pose.position + record.Pose.rotation * pivotOffset,
                     record.Pose.rotation * asset.Orientation);
-                pivot.transform.localScale = scale;
+                // The mirror belongs to the Door's own transform: stock swings the scaled leaf
+                // (R * S * angle), while a mirrored parent would negate the swing instead.
+                pivot.transform.localScale = asset.OriginalParentLevels > 0 ? scale : Vector3.one;
                 spawnParent = pivot.transform;
                 if (asset.OriginalParentLevels > 0)
                 {
@@ -103,7 +105,7 @@ internal static class StationAssembly
             else if (pivot != null)
             {
                 native.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                native.transform.localScale = Vector3.one;
+                native.transform.localScale = scale;
             }
             else
             {

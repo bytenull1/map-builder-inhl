@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BepInEx.Logging;
 using Space;
 using Space.Enums;
 using UnityEngine;
@@ -11,6 +12,11 @@ internal sealed class CampaignStation : SpaceStation
     private Room? entry;
     private HashSet<Room> cullableRooms = [];
     private bool stageRooms;
+    internal CampaignPlacementRecord? Placement { get; set; }
+    internal (System.Guid Id, string Asset, GameObject? Module, Gate? Door, bool Linked)[] Modules { get; set; } = [];
+    internal ManualLogSource? Log { get; set; }
+    internal Room? ExteriorSpace { get; set; }
+    internal HashSet<Room> AsteroidRooms { get; } = [];
 
     internal GeneratedMeshes ShellMeshes { get; } = new();
 
@@ -24,6 +30,7 @@ internal sealed class CampaignStation : SpaceStation
         {
             Docker.Door.Unlock();
             stageRooms = true;
+            LogState("dock");
         });
         Docker.OnUndock.AddListener(_ =>
         {
@@ -31,9 +38,11 @@ internal sealed class CampaignStation : SpaceStation
             Docker.Door.CloseInstantly();
             Docker.Door.Lock();
             foreach (Room room in Rooms) room.SetContentEnabled(true);
+            LogState("undock");
         });
         OnOptimizationLevelChanged.AddListener(level =>
         {
+            LogState(level.ToString());
             if (level == OptimizationLevel.Loaded && !Docker.IsDocked)
             {
                 Docker.Door.CloseInstantly();
@@ -43,6 +52,28 @@ internal sealed class CampaignStation : SpaceStation
     }
 
     public override void DockRefresh() { }
+
+    public override void ApplyData()
+    {
+        base.ApplyData();
+        LogState("ApplyData");
+    }
+
+    private void LogState(string source)
+    {
+        if (Log == null) return;
+        Log.LogInfo($"[campaign] '{name}' {source}: level={(Optimized ? DockedLevel() : OptimizationLevel.Loaded)} " +
+            $"content={ContentParent != null && ContentParent.activeSelf} " +
+            $"optimized={optimizedParent != null && optimizedParent.activeSelf} " +
+            $"lod={LODParent != null && LODParent.activeSelf} docked={Docker != null && Docker.IsDocked}");
+
+        OptimizationLevel DockedLevel()
+        {
+            if (LODParent != null && LODParent.activeSelf) return OptimizationLevel.LOD;
+            if (optimizedParent != null && optimizedParent.activeSelf) return OptimizationLevel.Optimized;
+            return OptimizationLevel.Loaded;
+        }
+    }
 
     private void LateUpdate()
     {
@@ -61,8 +92,23 @@ internal sealed class CampaignStation : SpaceStation
                     load = true;
                     break;
                 }
+                if (!load && ExteriorSpace != null && AsteroidRooms.Contains(room))
+                {
+                    foreach (Player player in Players.All)
+                    {
+                        if (player == null || player.CurrentRoom != ExteriorSpace) continue;
+                        load = true;
+                        break;
+                    }
+                }
             }
             if (room.ContentEnabled != load) room.SetContentEnabled(load);
+        }
+        if (Log != null)
+        {
+            var states = new List<string>(Rooms.Count);
+            foreach (Room room in Rooms) states.Add(room.name + "=" + room.ContentEnabled);
+            Log.LogInfo($"[campaign] '{name}' staged rooms: {string.Join(", ", states)}");
         }
     }
 

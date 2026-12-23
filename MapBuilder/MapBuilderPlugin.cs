@@ -20,7 +20,7 @@ namespace MapBuilder;
 public sealed class MapBuilderPlugin : BaseUnityPlugin
 {
     internal const string Id = "com.bytenull1.mapbuilder";
-    internal const string PluginVersion = "1.0.0";
+    internal const string PluginVersion = "1.1.0";
     private ConfigEntry<Key>? toggleKey;
     private ConfigEntry<ViewportBackground>? viewportBackground;
     private AssetLibraryHistory? assetHistory;
