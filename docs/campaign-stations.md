@@ -63,8 +63,9 @@ for 0.20 m solar slabs, and `BarrelsLOD` for tanks.
 
 Original stations use the same three levels as stock stations. The optimized shell holds only
 static exterior geometry: original native fixtures (the Fuel fence gates) and lights stay with
-the loaded `Content` instead of appearing as unowned props. The LOD silhouette omits room
-contents as it does for stock. The editor's LOD preview still rebuilds original boxes.
+the loaded `Content` instead of appearing as unowned props. Both in-game LOD and the editor's LOD
+preview build the same simplified cuboid silhouette and omit room contents; original terrain meshes
+render in-game and stay hidden in the editor preview.
 
 On undock, the hatch closes before content deactivates. Approach, docking, boarding, departure,
 return, and reload use stock `SpaceObject.SetOptimizationLevel`. Map Builder owns generated

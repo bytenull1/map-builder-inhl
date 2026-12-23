@@ -69,11 +69,10 @@ internal static class DistantStationLod
 
         var output = new StationLodMeshBatches(silhouette, layer);
         var rooms = new StationLodRooms();
-        rooms.Build(draft, resolveModule, editorPreview, showRoofs, wallsMat, output);
+        rooms.Build(draft, resolveModule, showRoofs, wallsMat, output);
         var docks = new StationLodDocks(output, airlockMat);
         var solar = new StationLodSolar(output, solarMat, airlockMat, rooms.Boxes);
-        var originals = new OriginalStationLod(output, rooms, wallsMat, pilesMat, solarMat, barrelsMat,
-            editorPreview, showRoofs);
+        var originals = new OriginalStationLod(output, rooms, wallsMat, pilesMat, solarMat, barrelsMat, showRoofs);
         var bayPieces = new List<(string Role, StationModule Record, StockGeometry Geometry, Vector3 Center, Vector3 Size, Bounds WorldBounds)>();
         var uncoveredStructural = new List<Bounds>();
 
@@ -180,7 +179,7 @@ internal static class DistantStationLod
         }
 
         solar.EmitBeams();
-        docks.Emit(editorPreview);
+        docks.Emit();
         if (uncoveredStructural.Count > 0)
         {
             CoalesceAxisAlignedBoxes(uncoveredStructural);

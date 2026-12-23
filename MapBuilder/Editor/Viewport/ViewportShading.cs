@@ -13,7 +13,6 @@ internal sealed class ViewportShading(GameManager game, Scene gameScene, DraftSc
 {
     private ViewportViewMode viewMode = ViewportViewMode.Normal;
     private GameObject? lodPreview;
-    private Material? lodTankMaterial;
     private readonly GeneratedMeshes lodPreviewMeshes = new();
     private readonly HashSet<Renderer> lodHiddenRenderers = [];
     private Guid lodPreviewDraftId;
@@ -103,12 +102,6 @@ internal sealed class ViewportShading(GameManager game, Scene gameScene, DraftSc
     internal void BuildLodPreview(Transform parent, StationDraft layout, GeneratedMeshes meshes, bool showRoofs)
     {
         CampaignLodBindings.LodPalette palette = CampaignLodBindings.ReadLodMaterials(game, null);
-        if (palette.Barrels != null)
-        {
-            if (lodTankMaterial == null)
-                lodTankMaterial = new Material(palette.Barrels) { name = "Map Builder Tank LOD", color = new Color(0.44f, 0.43f, 0.42f) };
-            palette = palette with { Barrels = lodTankMaterial };
-        }
         var sources = new Dictionary<string, (StockAsset, Transform, StockGeometry)?>();
         DistantStationLod.BuildVisual(parent, layout.Name, Workspace.Layer, layout, id =>
         {
@@ -206,7 +199,6 @@ internal sealed class ViewportShading(GameManager game, Scene gameScene, DraftSc
     public void Dispose()
     {
         ClearLodPreview();
-        if (lodTankMaterial != null) Object.Destroy(lodTankMaterial);
         RestoreLodRenderers();
         wireframe.Dispose();
         clay.Dispose();

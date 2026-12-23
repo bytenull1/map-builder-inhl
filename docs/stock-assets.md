@@ -232,7 +232,7 @@ cards with other trim and props.
   restore renderers and clear `GL.wireframe`.
 - **Originals:** LOD rebuilds cuboids as edits change. Hulls follow room bounds and omit
   contents. Braces merge into slabs, rods keep bounds, antennas become masts, pipes and
-  stairs form boxes, tanks turn gray, and each joined solar array becomes one slab. Edited
+  stairs form boxes, tanks use `BarrelsLOD`, and each joined solar array becomes one slab. Edited
   pieces outside assemblies get their own proxy. Touching sleeves merge with their glass.
   LOD and Wireframe omit original terrain and retain picking shapes. Wireframe draws fixture
   and furniture edges but filters fine wiring and debris decals.

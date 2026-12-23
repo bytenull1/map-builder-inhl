@@ -8,7 +8,7 @@ namespace MapBuilder;
 
 internal sealed class OriginalStationLod(StationLodMeshBatches output, StationLodRooms rooms,
     Material? wallsMat, Material? pilesMat, Material? solarMat, Material? barrelsMat,
-    bool editorPreview, bool showRoofs)
+    bool showRoofs)
 {
     private sealed record BoxRun(Material? Material, Quaternion Rotation, Vector3 Gap, List<Bounds> Parts);
 
@@ -18,23 +18,8 @@ internal sealed class OriginalStationLod(StationLodMeshBatches output, StationLo
     internal void Add(StationModule record, StockAsset asset, StockGeometry geometry,
         Vector3 center, Vector3 size, List<Bounds> uncoveredStructural)
     {
-        StockCategory category = editorPreview
-            ? OriginalStationVisuals.Category(asset) : OriginalStationVisuals.StructuralCategory(asset);
+        StockCategory category = OriginalStationVisuals.Category(asset);
         bool structural = category is StockCategory.Floor or StockCategory.Ceiling or StockCategory.Wall or StockCategory.Window;
-        if (!editorPreview)
-        {
-            if (structural) output.AddMesh(record, asset, geometry, wallsMat);
-            else if (category == StockCategory.Trim)
-            {
-                Material? material = pilesMat;
-                if (asset.Name.StartsWith("SolarPanel", StringComparison.Ordinal)) material = solarMat;
-                else if (asset.Name.StartsWith("HugeFuelTank", StringComparison.Ordinal)) material = barrelsMat;
-                else if (asset.Name.StartsWith("AntennasArray", StringComparison.Ordinal)) material = wallsMat;
-                output.AddMesh(record, asset, geometry, material);
-            }
-            return;
-        }
-
         string name = asset.Name;
         string source = asset.Source;
         if (source.Contains("/IndoorEnvironment[", StringComparison.Ordinal) ||

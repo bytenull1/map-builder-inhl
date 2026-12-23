@@ -13,7 +13,7 @@ internal sealed class StationLodRooms
 
     internal void Build(StationDraft draft,
         Func<string, (StockAsset Asset, Transform Source, StockGeometry Geometry)?> resolveModule,
-        bool editorPreview, bool showRoofs, Material? wallsMat, StationLodMeshBatches output)
+        bool showRoofs, Material? wallsMat, StationLodMeshBatches output)
     {
         var dockSleeveRooms = new HashSet<Guid>();
         var originalRooms = new HashSet<Guid>();
@@ -49,7 +49,7 @@ internal sealed class StationLodRooms
             if (dockSleeveRooms.Contains(room.Id)) continue;
             if (originalRooms.Contains(room.Id))
             {
-                if (!editorPreview || openOriginalRooms.Contains(room.Id)) continue;
+                if (openOriginalRooms.Contains(room.Id)) continue;
                 foreach (Bounds detectionBox in room.DetectionBoxes ?? [room.Bounds])
                 {
                     Bounds body = detectionBox;

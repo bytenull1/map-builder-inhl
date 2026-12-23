@@ -41,7 +41,7 @@ internal sealed class StationLodDocks(StationLodMeshBatches output, Material? ai
             output.AddBox(airlockMat, center, size, record.Pose.rotation);
     }
 
-    internal void Emit(bool editorPreview)
+    internal void Emit()
     {
         if (dockSleeveBoxes.Count > 0) CoalesceAxisAlignedBoxes(dockSleeveBoxes);
         foreach (Bounds collar in dockCollarBoxes)
@@ -81,14 +81,7 @@ internal sealed class StationLodDocks(StationLodMeshBatches output, Material? ai
                     StationGeometryBounds.TransformBounds(geometry.Bounds, relative, record.Scale), 0.06f);
             }))
             {
-                if (editorPreview)
-                {
-                    output.AddBox(airlockMat, bounds.center, Vector3.Scale(geometry.Bounds.size, record.Scale), record.Pose.rotation);
-                }
-                else
-                {
-                    output.AddMesh(record, asset, geometry, overrideMaterial: null);
-                }
+                output.AddBox(airlockMat, bounds.center, Vector3.Scale(geometry.Bounds.size, record.Scale), record.Pose.rotation);
             }
         }
     }
