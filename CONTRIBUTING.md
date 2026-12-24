@@ -49,6 +49,9 @@ Follow [testing](docs/testing.md) for xUnit, Stryker, and in-game verification. 
 `python tools/doccheck.py` after editing docs and [GameCompat](tools/GameCompat/README.md)
 after changing hooks or targeting a game update. CI checks documentation and the preloader patcher, and builds GameCompat.
 
+Enable the formatting hook once per clone with `git config core.hooksPath .githooks`. It checks
+staged C# files before commit; run `git hook run pre-commit` to run it on demand.
+
 For a release, package the same managed DLL for Windows, Linux, and macOS. Match the
 archive's plugin, patcher, and sample files against the verified builds and source bytes. Keep local
 packaging scripts, release output, and test evidence out of source commits.
