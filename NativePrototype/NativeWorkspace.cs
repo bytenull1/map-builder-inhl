@@ -26,6 +26,8 @@ internal sealed class NativeWorkspace : IDisposable
     private readonly CharacterController walker;
     private readonly TextMeshProUGUI status;
     private readonly Guid[] furniture;
+    private readonly RaycastHit[] interactionHits = new RaycastHit[32];
+    private readonly HashSet<Guid> walkthroughEdits = [];
     private int selected;
     private bool suspended;
     private bool paused;
@@ -59,8 +61,13 @@ internal sealed class NativeWorkspace : IDisposable
             camera.farClipPlane = 180f;
             camera.gameObject.AddComponent<Light>().intensity = 3f;
             walker = Child("Preview Controller").AddComponent<CharacterController>();
-            walker.gameObject.layer = Players.Local.GetComponent<CharacterController>().gameObject.layer;
-            walker.height = 1.65f;
+            CharacterController campaignController = Players.Local.GetComponent<CharacterController>();
+            walker.gameObject.layer = campaignController.gameObject.layer;
+            // Stock exposes a radius getter but no setter. Match the campaign capsule through scale.
+            Vector3 playerScale = campaignController.transform.lossyScale;
+            float scale = campaignController.radius * Mathf.Max(playerScale.x, playerScale.z) / walker.radius;
+            walker.transform.localScale = Vector3.one * scale;
+            walker.height = campaignController.height * playerScale.y / scale;
             status = CreateStatus();
             ShowOverview();
 
@@ -151,6 +158,8 @@ internal sealed class NativeWorkspace : IDisposable
     {
         walking = false;
         walker.enabled = false;
+        ResetWalkthroughEdits();
+        projection.OpenGates();
         Vector3 center = furniture.Length == 0 ? draft.EntryPoint.position : draft.Modules[furniture[selected]].Pose.position;
         camera.transform.SetLocalPositionAndRotation(center + new Vector3(2.2f, 1.65f, -2.5f),
             Quaternion.LookRotation(new Vector3(-2.2f, -1.3f, 2.5f)));
@@ -159,16 +168,18 @@ internal sealed class NativeWorkspace : IDisposable
 
     private void BeginWalk()
     {
+        ResetWalkthroughEdits();
         Pose entry = draft.EntryPoint;
-        walker.transform.localPosition = entry.position + Vector3.up * (walker.height * 0.5f - walker.center.y + 0.08f);
+        walker.transform.localPosition = entry.position + Vector3.up * (WalkerHalfHeight + 0.08f);
         walker.enabled = true;
         Physics.SyncTransforms();
+        projection.UpdateGates(walker.transform.position);
         walking = true;
         fallSpeed = 0f;
         Vector3 forward = entry.rotation * Vector3.forward;
         yaw = Mathf.Atan2(forward.x, forward.z) * (180f / (float)Math.PI);
         pitch = 0f;
-        UpdateStatus("Geometry walkthrough");
+        UpdateStatus("Walkthrough");
     }
 
     private void Walk(InputKeyboard keys)
@@ -184,14 +195,48 @@ internal sealed class NativeWorkspace : IDisposable
         float dt = Time.unscaledDeltaTime;
         fallSpeed = walker.isGrounded ? 1f : Mathf.Min(12f, fallSpeed + 9.81f * dt);
         Vector3 step = horizontal * motion.normalized * (3f * dt);
-        Vector3 feet = walker.transform.localPosition + step +
-            Vector3.up * (walker.center.y - walker.height * 0.5f);
+        Vector3 feet = walker.transform.localPosition + step - Vector3.up * WalkerHalfHeight;
         float floor = FloorUnder(feet);
         step.y = Mathf.Max(-fallSpeed * dt, floor - feet.y);
         walker.Move(step);
+        projection.UpdateGates(walker.transform.position);
         if (walker.transform.localPosition.y < draft.EntryPoint.position.y - 12f) BeginWalk();
-        camera.transform.SetLocalPositionAndRotation(walker.transform.localPosition + Vector3.up * 0.65f,
+        float eyeOffset = walker.height * walker.transform.localScale.y * 0.4f;
+        camera.transform.SetLocalPositionAndRotation(walker.transform.localPosition + Vector3.up * eyeOffset,
             Quaternion.Euler(pitch, yaw, 0f));
+        if (keys[Key.E].wasPressedThisFrame) Interact();
+    }
+
+    private float WalkerHalfHeight => (walker.height * 0.5f - walker.center.y) * walker.transform.localScale.y;
+
+    private void Interact()
+    {
+        Transform view = camera.transform;
+        const float reach = 2.5f;
+        int count = Physics.RaycastNonAlloc(view.position, view.forward, interactionHits, reach, ~0,
+            QueryTriggerInteraction.Ignore);
+        Collider? target = null;
+        float distance = reach;
+        // A full buffer can omit the closest hit.
+        if (count < interactionHits.Length)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = interactionHits[i];
+                if (hit.distance >= distance || hit.collider == walker) continue;
+                distance = hit.distance;
+                target = hit.collider;
+            }
+        }
+
+        string? title = target == null ? null : projection.RotateFurniture(target, walkthroughEdits);
+        UpdateStatus(title == null ? "Aim at nearby furniture" : $"Rotated {title} in walkthrough");
+    }
+
+    private void ResetWalkthroughEdits()
+    {
+        foreach (Guid id in walkthroughEdits) projection.Apply(draft.Modules[id]);
+        walkthroughEdits.Clear();
     }
 
     private float FloorUnder(Vector3 feet)
@@ -218,7 +263,7 @@ internal sealed class NativeWorkspace : IDisposable
 
     private void UpdateStatus(string title)
     {
-        string controls = walking ? "WASD move · Mouse look · F2 workspace · F1 return to campaign"
+        string controls = walking ? "WASD move · Mouse look · E rotate furniture · F2 workspace · F1 return to campaign"
             : "Tab select furniture · Arrows move · R rotate · Ctrl+S save prefab · F2 walkthrough · F1 return to campaign";
         string module = !walking && furniture.Length > 0 ? System.Environment.NewLine + draft.Modules[furniture[selected]].AssetId : "";
         status.text = $"{draft.Name} · {title}{module}{System.Environment.NewLine}{controls}";

@@ -8,6 +8,8 @@ namespace MapBuilder;
 internal sealed class NativeStationProjection
 {
     private readonly Dictionary<Guid, Transform> modules = [];
+    private readonly Dictionary<Collider, (Guid Id, string Title)> furniture = [];
+    private readonly List<NativePreviewGate> gates = [];
     internal int Renderers { get; private set; }
 
     internal NativeStationProjection(Scene scene, Transform root, StationDraft draft, IReadOnlyList<StockAsset> catalog,
@@ -41,8 +43,23 @@ internal sealed class NativeStationProjection
                 Mathf.Abs(scale.y), Mathf.Abs(scale.z));
             Material? finish = found.Material != null ? Resources.Load<Material>(found.Material) : null;
             int before = Renderers;
-            CopyMeshes(entry.Source, geometry, finish, found, rootNode: true);
+            bool isGate = module.AssetId is StockCatalog.DoorId or StockCatalog.BoardingHatchId;
+            Dictionary<Transform, Transform>? copies = isGate ? [] : null;
+            CopyMeshes(entry.Source, geometry, finish, found, copies, rootNode: true);
             if (Renderers == before) missing.Add(module.AssetId);
+            if (isGate)
+            {
+                Gate? stock = FindGate(entry.Source);
+                if (stock != null && copies != null && NativePreviewGate.Copy(stock, copies) is { } gate)
+                    gates.Add(gate);
+                else
+                    missing.Add(found.Id + " (moving leaves)");
+            }
+            if (found.Category is StockCategory.Furniture or StockCategory.Storage)
+            {
+                foreach (Collider collider in geometry.GetComponentsInChildren<Collider>(true))
+                    furniture.Add(collider, (module.Id, found.Name));
+            }
         }
 
         foreach (StationRoom room in draft.Rooms.Values)
@@ -75,8 +92,39 @@ internal sealed class NativeStationProjection
         target.localScale = module.Scale;
     }
 
-    private void CopyMeshes(Transform source, GameObject target, Material? finish, StockAsset asset, bool rootNode)
+    private static Gate? FindGate(Transform source)
     {
+        if (source.TryGetComponent(out Docker docker)) return docker.Door;
+        EntryDetector detector = source.GetComponentInChildren<EntryDetector>(true);
+        return detector == null ? null : detector.Door;
+    }
+
+    internal void UpdateGates(Vector3 walker)
+    {
+        bool moved = false;
+        foreach (NativePreviewGate gate in gates) moved |= gate.Update(walker);
+        if (moved) Physics.SyncTransforms();
+    }
+
+    internal void OpenGates()
+    {
+        foreach (NativePreviewGate gate in gates) gate.SetOpen(true);
+    }
+
+    internal string? RotateFurniture(Collider collider, HashSet<Guid> edited)
+    {
+        if (!furniture.TryGetValue(collider, out var item) ||
+            !modules.TryGetValue(item.Id, out Transform target)) return null;
+        target.localRotation = Quaternion.Euler(0f, 15f, 0f) * target.localRotation;
+        edited.Add(item.Id);
+        Physics.SyncTransforms();
+        return item.Title;
+    }
+
+    private void CopyMeshes(Transform source, GameObject target, Material? finish, StockAsset asset,
+        Dictionary<Transform, Transform>? copies, bool rootNode)
+    {
+        copies?.Add(source, target.transform);
         if (source.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
             source.TryGetComponent(out MeshRenderer renderer))
         {
@@ -84,7 +132,14 @@ internal sealed class NativeStationProjection
             target.AddComponent<MeshFilter>().sharedMesh = mesh;
             target.AddComponent<MeshRenderer>().sharedMaterials = finish != null ? [finish] : renderer.sharedMaterials;
             Renderers++;
-            if (asset.Category is StockCategory.Floor or StockCategory.Wall or StockCategory.Furniture
+            if (asset.Category is StockCategory.Wall or StockCategory.Window or StockCategory.Doorway &&
+                asset.Collision is StockCollision.OpenMesh or StockCollision.Compound &&
+                copies == null)
+            {
+                // A box over an airlock shell blocks the opening.
+                target.AddComponent<MeshCollider>().sharedMesh = mesh;
+            }
+            else if (asset.Category is StockCategory.Floor or StockCategory.Wall or StockCategory.Furniture
                 or StockCategory.Storage or StockCategory.Window)
             {
                 var box = target.AddComponent<BoxCollider>();
@@ -102,7 +157,7 @@ internal sealed class NativeStationProjection
             part.transform.SetParent(target.transform, false);
             part.transform.SetLocalPositionAndRotation(child.localPosition, child.localRotation);
             part.transform.localScale = child.localScale;
-            CopyMeshes(child, part, finish, asset, rootNode: false);
+            CopyMeshes(child, part, finish, asset, copies, rootNode: false);
         }
     }
 }

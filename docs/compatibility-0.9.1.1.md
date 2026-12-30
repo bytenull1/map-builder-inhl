@@ -51,21 +51,30 @@ for rendering and scene management, and PhysicsModule APIs for selection
 and gameplay. Stock is missing members on all three paths, including
 `GUI.Button`, `SceneManager.CreateScene`, and `PhysicsSceneExtensions.GetPhysicsScene`.
 
-Playtest intercepts campaign saves, object IDs and lookups, gravity,
+Legacy Playtest intercepts campaign saves, object IDs and lookups, gravity,
 and gameplay commands while the pilot is in the disposable scene.
-The built-in loader's `OnGameLoaded` and `OnUpdate` callbacks can drive
-a workspace, but provide no cancellable save or disposable gameplay context.
-See [Playtest](playtest.md) for the campaign isolation requirements.
+The built-in loader provides no cancellable save, object lookup override,
+or disposable gameplay context. The native walkthrough uses mesh copies
+and a separate controller to test doorway clearance and furniture poses.
+See [Playtest](playtest.md) for the full campaign isolation requirements.
 
 ## Campaign saves
 
-Campaign loading currently reads the `.mapbuilder` sidecar alongside the
-base save before scene initialization. This makes authored objects and IDs
-available at the right stage of gameplay initialization. Save serialization
-keeps authored records in the sidecar so the base save retains its fallback.
-The built-in loader exposes `OnSave` for mod data and `OnGameLoaded` after
-game initialization. A native version preserving existing saves needs a
-pre-initialization restore path and a way to partition the serialized save.
+Legacy campaign loading reads the `.mapbuilder` sidecar when
+`SceneLoader.LoadGame` reads the base save. `GameManager.Awake` uses those
+records to spawn loose items. The legacy hooks defer their station-room
+bindings until the station and its saved IDs register at scene load.
+`GameManager.Start` initializes the ship and player with those IDs.
+The built-in loader's `OnGameLoaded` runs after all of these steps.
+
+Legacy save serialization partitions the authored records into the sidecar
+and writes vanilla fallback records in the base save. The stock loader
+offers `OnSave` and `ModContext.SetSaveData` for mod-owned data. Stock
+`SaveParser.WriteSaveFile` subsequently serializes the game's `SaveData`
+directly. Its save events cannot substitute a fallback snapshot or veto
+a save. Full native placement needs lifecycle hooks for the pre-spawn
+restore, station and room registration, save partitioning, and
+transition cleanup before it can safely use existing campaign saves.
 The station JSON and sidecar formats are described in
 [Station prefabs](station-prefabs.md) and [Campaign stations](campaign-stations.md).
 The [native prototype](../NativePrototype/README.md) can import a sidecar
