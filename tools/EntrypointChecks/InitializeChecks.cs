@@ -26,6 +26,7 @@ public sealed partial class Checks
         Assert.Equal("Assembly-CSharp.dll", assembly.Value);
         Assert.Equal("SceneLoader", type.Value);
         Assert.Equal("Awake", method.Value);
+        Assert.Equal("Assembly-CSharp.dll", Assert.Single(EntrypointPatcher.TargetDLLs));
         ConfigFile saved = new(config.ConfigFilePath, saveOnInit: false);
         Assert.Equal("Assembly-CSharp.dll", saved.Bind(section, "Assembly", "").Value);
         Assert.Equal("SceneLoader", saved.Bind(section, "Type", "").Value);
@@ -46,6 +47,7 @@ public sealed partial class Checks
         EntrypointPatcher.Initialize();
 
         Assert.Empty(config.Keys);
+        Assert.Empty(EntrypointPatcher.TargetDLLs);
         Assert.Equal(before, File.ReadAllText(config.ConfigFilePath));
         LogEventArgs warning = Assert.Single(log.Events);
         Assert.Equal(LogLevel.Warning, warning.Level);

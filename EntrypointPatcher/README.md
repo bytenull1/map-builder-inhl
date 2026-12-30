@@ -11,8 +11,17 @@ By default, generic BepInEx 5 installations (including Thunderstore's `BepInExPa
 Before BepInEx selects its entrypoint assembly, `INHL.EntrypointPatcher.dll` inspects `BepInEx/config/BepInEx.cfg`:
 
 - If `[Preloader.Entrypoint]` is still at the default Unity entrypoint (`UnityEngine.CoreModule.dll` or `UnityEngine.dll` / `Application`), it updates it to `Assembly-CSharp.dll` / `SceneLoader.Awake` and saves `BepInEx.cfg`.
-- If `[Preloader.Entrypoint]` is already configured to `SceneLoader.Awake`, it does nothing.
+- If `[Preloader.Entrypoint]` is already configured to `SceneLoader.Awake`, it leaves the configuration alone.
 - If you manually set a different custom entrypoint, it preserves your setting without overwriting it.
+
+With `SceneLoader.Awake` selected, the patcher adds the location of
+`Assembly-CSharp.dll` and BepInEx's DLL search paths to Cecil's assembly
+resolver. This lets Cecil resolve game dependencies such as `FMODUnity`
+when BepInEx writes the patched assembly to memory.
+
+This patcher runs after BepInEx platform detection. See the
+[Windows 0.9.1.1 compatibility notes](../docs/windows-0.9.1.1.md)
+for the stock runtime startup failure.
 
 ## Installation
 

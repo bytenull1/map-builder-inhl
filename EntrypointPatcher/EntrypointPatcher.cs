@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using Mono.Cecil;
@@ -30,16 +32,28 @@ public static class EntrypointPatcher
     internal const string TargetMethod = "Awake";
 
     private static ManualLogSource? _logSource;
+    private static bool _resolvesGameAssembly;
 
-    /// <summary>Requests no assembly rewrites because initialization configures the entrypoint.</summary>
-    public static IEnumerable<string> TargetDLLs { get; } = Array.Empty<string>();
+    /// <summary>Requests the game assembly when BepInEx uses the game's standard entrypoint.</summary>
+    public static IEnumerable<string> TargetDLLs => _resolvesGameAssembly ? [TargetAssembly] : [];
 
-    /// <summary>Provides the callback required by BepInEx even with an empty target list.</summary>
-    public static void Patch(AssemblyDefinition assembly) { }
+    /// <summary>Lets Cecil resolve dependencies when BepInEx serializes the in-memory patch.</summary>
+    public static void Patch(AssemblyDefinition assembly)
+    {
+        ModuleDefinition module = assembly.MainModule;
+        if (module.AssemblyResolver is not BaseAssemblyResolver resolver ||
+            Path.GetDirectoryName(module.FileName) is not { Length: > 0 } managedDirectory)
+            return;
+
+        resolver.AddSearchDirectory(managedDirectory);
+        foreach (string path in Paths.DllSearchPaths)
+            resolver.AddSearchDirectory(path);
+    }
 
     /// <summary>Configures the entrypoint before BepInEx selects its target assembly.</summary>
     public static void Initialize()
     {
+        _resolvesGameAssembly = false;
         try
         {
             if (ConfigFile.CoreConfig is not ConfigFile coreConfig)
@@ -48,10 +62,11 @@ public static class EntrypointPatcher
                 return;
             }
 
-            ConfigureCoreConfig(
+            EntrypointConfigResult result = ConfigureCoreConfig(
                 coreConfig,
                 message => LogMessage(LogLevel.Info, message),
                 message => LogMessage(LogLevel.Warning, message));
+            _resolvesGameAssembly = result is EntrypointConfigResult.Updated or EntrypointConfigResult.AlreadyConfigured;
         }
         catch (Exception ex)
         {
