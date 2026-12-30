@@ -242,7 +242,9 @@ internal static class StationPropBindings
         // Resource prefabs keep their local interactable events, colliders, mounts and door leaves.
         // Seed save components before Awake so none can read or write an installed instance's data.
         uint roomId = room == null ? 0u : room.Data.ID;
-        SeedSaveObjects<Furniture, FurnitureData>(clone, _ => new FurnitureData(1, roomId), furniture =>
+        // The campaign rebuilds this furniture from its station module before applying the saved data.
+        // Leave PrefabName unset so the stock loader does not spawn a second copy from Resources.
+        SeedSaveObjects<Furniture, FurnitureData>(clone, _ => new FurnitureData(1, roomId, prefabName: null), furniture =>
         {
             furniture.cachedParentRoom = room;
             AuthoredFurniture.Add(furniture, clone);
