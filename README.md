@@ -29,10 +29,11 @@ Feel free to create and share your stations publicly, I'll add them to the offic
 
 ## Installation
 
-For Windows Isolated Inhale 0.9.1.1, apply the
-[matching Unity library override](docs/windows-0.9.1.1.md) with the BepInEx
-installation below. The [built-in loader prototype](NativePrototype/README.md)
-has a smaller prefab workspace and geometry walkthrough.
+Map Builder supports BepInEx on Windows, Linux, and macOS. For Isolated Inhale
+0.9.1.1, see the [runtime compatibility notes](docs/windows-0.9.1.1.md) for
+choosing Unity libraries for your platform. The
+[built-in loader prototype](NativePrototype/README.md) currently targets
+Windows and provides a smaller prefab workspace and geometry walkthrough.
 
 You can install the mod via a mod manager (such as Thunderstore Mod Manager or r2modman), which installs `BepInExPack` and `INHL_EntrypointPatcher` automatically, or manually:
 

@@ -1,11 +1,22 @@
-# Windows 0.9.1.1 compatibility
+# Isolated Inhale 0.9.1.1 compatibility
 
 The full Map Builder editor requires BepInEx and HarmonyX for its Unity API
 and game hooks. The native prototype uses the game's built-in loader.
 Stock Windows 0.9.1.1 fails before any BepInEx patcher runs because platform
 detection calls the absent `System.Reflection.Module.GetPEKind`.
 
-## BepInEx installation for Windows x64
+## Unity libraries by platform
+
+Use the BepInEx package for your game platform. If your build needs a DLL
+override, use the matching Unity version and Mono player libraries for that
+platform. Unity 6000.6.5f1 provides `unityjit-win32`, `unityjit-linux`, and
+`unityjit-macos` corlib profiles under `Editor/Data/MonoBleedingEdge/lib/mono`.
+The platform's Standalone Support module supplies the engine assemblies.
+For Linux and macOS, configure the Mono DLL search path in the supplied
+`run_bepinex.sh` launcher. The exact override and gameplay route below
+were verified on Windows x64. Linux and macOS runtime checks are pending.
+
+## Tested Windows x64 override
 
 Install BepInEx 5.4.23.6 and the bundled EntrypointPatcher. Use DLLs from
 Unity **6000.6.5f1** for the Windows Mono player. Create `unstripped_libs`
