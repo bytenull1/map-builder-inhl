@@ -66,6 +66,8 @@ public sealed partial class Checks(Checks.CoreConfigFixture core) : IClassFixtur
             m => m.Name.Equals("Initialize", StringComparison.OrdinalIgnoreCase) &&
                  m.IsStatic && m.Parameters.Count == 0 && m.ReturnType.FullName == "System.Void");
         Assert.NotNull(initMethod);
+
+        Assert.Empty(EntrypointPatcher.TargetDLLs);
     }
 
     [Fact]
