@@ -1,13 +1,20 @@
 # Map Builder native prototype
 
-Build against the stock Windows v0.9.1.1 game:
+From the repository root, build against the stock v0.9.1.1 managed
+assemblies. Set `GameManagedDir` to the directory containing
+`Assembly-CSharp.dll`:
 
 ```powershell
-dotnet build NativePrototype/MapBuilder.NativePrototype.csproj -c Release -t:PackageNative "-p:GameRoot=C:\Games\Isolated Inhale"
+dotnet build NativePrototype/MapBuilder.NativePrototype.csproj -c Release -t:PackageNative "-p:GameManagedDir=<path to Managed>"
 ```
 
-Extract `dist/MapBuilder-0.1.0-native-prototype.zip` beside the stock game
-executable and enable **Map Builder Native Prototype** in the Mods menu.
+1. **Windows:** Extract `dist/MapBuilder-0.1.0-native-prototype.zip` beside
+   `Isolated Inhale.exe`. The prototype uses a Windows file operation to
+   save prefabs atomically.
+2. Enable **Map Builder Native Prototype** in the Mods menu.
+
+For Linux or macOS, use the [BepInEx installation instructions](../README.md#installation).
+
 In a campaign, press F1 to open **Shipyard Workshop** or run
 `mapbuilder_open` with a prefab name in the game console. The workspace
 pauses the campaign and uses a separate camera. Tab selects furniture,

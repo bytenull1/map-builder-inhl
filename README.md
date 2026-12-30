@@ -29,12 +29,6 @@ Feel free to create and share your stations publicly, I'll add them to the offic
 
 ## Installation
 
-Map Builder supports BepInEx on Windows, Linux, and macOS. For Isolated Inhale
-0.9.1.1, see the [runtime compatibility notes](docs/windows-0.9.1.1.md) for
-choosing Unity libraries for your platform. The
-[built-in loader prototype](NativePrototype/README.md) currently targets
-Windows and provides a smaller prefab workspace and geometry walkthrough.
-
 You can install the mod via a mod manager (such as Thunderstore Mod Manager or r2modman), which installs `BepInExPack` and `INHL_EntrypointPatcher` automatically, or manually:
 
 1. Extract the matching [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/) archive into the game folder:
@@ -42,7 +36,11 @@ You can install the mod via a mod manager (such as Thunderstore Mod Manager or r
    - **Linux/macOS:** `BepInEx_linux_x64_5.4.23.6.zip` or `BepInEx_macos_universal_5.4.23.6.zip`, launch the game through `run_bepinex.sh`, setting `executable_name` to the `.x86_64` file or the `.app` folder.
 2. Extract the [Map Builder](https://github.com/bytenull1/map-builder-inhl/releases/)
    directly into the same game folder. The DLL embeds the asset catalog and template stations.
-3. Launch the game.
+3. On v0.9.1.1, consult the [Unity DLL override instructions](docs/windows-0.9.1.1.md)
+   if BepInEx reports missing runtime members. Then launch the game.
+
+For installation through the game's Mods menu, see the
+[native prototype instructions](NativePrototype/README.md).
 
 > To see the log while playing, set `Enabled = true` under `[Logging.Console]` in `BepInEx/config/BepInEx.cfg`.
 
