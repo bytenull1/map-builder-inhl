@@ -32,4 +32,4 @@ room belongs to that station. Ctrl+S exports a separate prefab with
 This prototype copies stock meshes and uses approximate collision in the
 walkthrough. The full editor, stock device interactions, campaign station
 placement, and `.mapbuilder` campaign persistence are available through
-[the BepInEx edition](../docs/windows-0.9.1.1.md).
+[the BepInEx edition](../docs/compatibility-0.9.1.1.md).

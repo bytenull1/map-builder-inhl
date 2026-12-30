@@ -20,7 +20,7 @@ resolver. This lets Cecil resolve game dependencies such as `FMODUnity`
 when BepInEx writes the patched assembly to memory.
 
 This patcher runs after BepInEx platform detection. See the
-[0.9.1.1 compatibility notes](../docs/windows-0.9.1.1.md)
+[0.9.1.1 compatibility notes](../docs/compatibility-0.9.1.1.md)
 for the stock runtime startup failure.
 
 ## Installation

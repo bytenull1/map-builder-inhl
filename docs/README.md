@@ -7,7 +7,7 @@
 | [Architecture](architecture.md) | Source layout and milestone scope |
 | [Testing](testing.md) | xUnit, Stryker, and manual in-game verification |
 | [Game compatibility](../tools/GameCompat/README.md) | Check the compiled plugin and patch targets against the installed assemblies |
-| [0.9.1.1 compatibility](windows-0.9.1.1.md) | Runtime, loader and save-hook requirements |
+| [0.9.1.1 compatibility](compatibility-0.9.1.1.md) | Runtime, loader and save-hook requirements |
 | [Stock assets](stock-assets.md) | Stock locators, dimensions, snapping, doors, and docking |
 | [Custom models](custom-models.md) | Import Blockbench models and share their asset files |
 | [Station building guide](station-building-guide.md) | Practical layout, sealing, orientation, gate, and lighting habits |

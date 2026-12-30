@@ -36,8 +36,10 @@ You can install the mod via a mod manager (such as Thunderstore Mod Manager or r
    - **Linux/macOS:** `BepInEx_linux_x64_5.4.23.6.zip` or `BepInEx_macos_universal_5.4.23.6.zip`, launch the game through `run_bepinex.sh`, setting `executable_name` to the `.x86_64` file or the `.app` folder.
 2. Extract the [Map Builder](https://github.com/bytenull1/map-builder-inhl/releases/)
    directly into the same game folder. The DLL embeds the asset catalog and template stations.
-3. On v0.9.1.1, consult the [Unity DLL override instructions](docs/windows-0.9.1.1.md)
-   if BepInEx reports missing runtime members. Then launch the game.
+3. Launch the game.
+
+If BepInEx reports missing runtime members on v0.9.1.1, see the
+[Unity DLL override instructions](docs/compatibility-0.9.1.1.md).
 
 For installation through the game's Mods menu, see the
 [native prototype instructions](NativePrototype/README.md).
