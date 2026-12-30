@@ -1,9 +1,36 @@
 # Windows 0.9.1.1 compatibility
 
-Map Builder currently requires BepInEx and HarmonyX. A manifest for the game's
-built-in loader cannot supply the Unity APIs and game hooks the editor uses.
+The full Map Builder editor requires BepInEx and HarmonyX for its Unity API
+and game hooks. The native prototype uses the game's built-in loader.
 Stock Windows 0.9.1.1 fails before any BepInEx patcher runs because platform
 detection calls the absent `System.Reflection.Module.GetPEKind`.
+
+## BepInEx installation for Windows x64
+
+Install BepInEx 5.4.23.6 and the bundled EntrypointPatcher. Use DLLs from
+Unity **6000.6.5f1** for the Windows Mono player. Create `unstripped_libs`
+beside `Isolated Inhale.exe` and copy these files into it:
+
+- From `Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32`, copy
+  `mscorlib.dll`, `System.Core.dll`, and `System.dll`. Copy `netstandard.dll`
+  from that profile's `Facades` directory into the same destination.
+- From `Editor/Data/PlaybackEngines/windowsstandalonesupport/Variations/mono/Managed`,
+  copy `UnityEngine.CoreModule.dll`, `UnityEngine.IMGUIModule.dll`,
+  `UnityEngine.PhysicsModule.dll`, and `UnityEngine.AnimationModule.dll`.
+  The latter is used by NPC.Core and YourBuddy in a combined install.
+
+Set the existing option under `[UnityMono]` in the Doorstop configuration
+shipped with BepInEx 5.4.23.6:
+
+```ini
+dll_search_path_override = unstripped_libs
+```
+
+Older Doorstop configurations spell the option `dllSearchPathOverride`.
+Use the spelling in the configuration shipped with your loader. The
+override keeps the original files in `Isolated Inhale_Data/Managed` on
+disk and applies only when starting with Doorstop. Unity profiles are
+platform-specific. This setup covers Windows x64.
 
 ## Editor and playtest
 
@@ -30,6 +57,8 @@ game initialization. A native version preserving existing saves needs a
 pre-initialization restore path and a way to partition the serialized save.
 The station JSON and sidecar formats are described in
 [Station prefabs](station-prefabs.md) and [Campaign stations](campaign-stations.md).
+The [native prototype](../NativePrototype/README.md) can import a sidecar
+station as an editable prefab copy.
 
 The v0.9.1.1 game API constructs `FurnitureData` with three arguments.
 Map Builder supplies a null prefab name so the game does not spawn an

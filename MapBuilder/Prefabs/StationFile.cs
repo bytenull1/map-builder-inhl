@@ -105,7 +105,9 @@ internal static class StationFile
 
         JArray records = Array(file, "modules");
         var modules = new Dictionary<Guid, StationModule>(records.Count);
+#if !MAP_BUILDER_NATIVE
         ids.EnsureCapacity(ids.Count + records.Count);
+#endif
         foreach (JToken item in records)
         {
             JObject module = Object(item, "module");
@@ -179,7 +181,8 @@ internal static class StationFile
                 throw new InvalidDataException($"Doorway {doorway} needs a shared module.");
             StockAsset? asset = StockCatalog.Find(catalog, frame.AssetId);
             Require(asset == null || StockCatalog.IsLinkableDoor(asset.Id), $"Module {doorway} is not a linkable doorway.");
-            Require(links.TryAdd(doorway, new DoorwayLink(doorway, back, front)), $"Duplicate link for doorway {doorway}.");
+            Require(!links.ContainsKey(doorway), $"Duplicate link for doorway {doorway}.");
+            links.Add(doorway, new DoorwayLink(doorway, back, front));
         }
 
         return new StationDraft(stationId, name, sourceBuild, settings, entry, rooms, modules, links)
@@ -214,10 +217,10 @@ internal static class StationFile
     {
         WriteAtomic(path, replace, stream =>
         {
-            using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false), 4096, leaveOpen: true) { NewLine = "\n" };
+            using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false), 4096, leaveOpen: true);
             using var json = new JsonTextWriter(writer) { Formatting = formatting };
             file.WriteTo(json);
-            writer.WriteLine();
+            writer.Write('\n');
         });
     }
 
@@ -309,10 +312,18 @@ internal static class StationFile
             {
                 created = true;
                 write(stream);
+#if MAP_BUILDER_NATIVE
+                stream.Flush();
+#else
                 stream.Flush(flushToDisk: true);
+#endif
             }
+#if MAP_BUILDER_NATIVE
+            NativePrefabFile.Commit(temporary, path, replace);
+#else
             if (replace) File.Replace(temporary, path, null);
             else File.Move(temporary, path);
+#endif
             created = false;
         }
         finally
@@ -393,7 +404,7 @@ internal static class StationFile
         if (token?.Type is JTokenType.Integer or JTokenType.Float)
         {
             float value = (float)token;
-            if (float.IsFinite(value)) return value;
+            if (Finite(value)) return value;
         }
         throw new InvalidDataException($"'{field}' needs finite numeric components.");
     }
@@ -413,7 +424,8 @@ internal static class StationFile
             $"Room {id} needs finite, positive bounds.");
 
     private static bool Positive(Vector3 v) => v.x > 0f && v.y > 0f && v.z > 0f;
-    private static bool Finite(Vector3 v) => float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+    private static bool Finite(Vector3 v) => Finite(v.x) && Finite(v.y) && Finite(v.z);
+    private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
     private static void Require(bool condition, string message)
     {

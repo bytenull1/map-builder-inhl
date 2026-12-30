@@ -192,7 +192,7 @@ internal static class StockCatalog
         // Samples and offline templates use unit scale to request the native prefab's stock scale.
         return asset.Native && moduleScale == Vector3.one;
 
-        static bool IsPositiveFinite(float value) => float.IsFinite(value) && value > 0f;
+        static bool IsPositiveFinite(float value) => value > 0f && !float.IsInfinity(value);
     }
     private static readonly HashSet<string> InteractiveIds = new(StringComparer.Ordinal)
     {
@@ -261,6 +261,7 @@ internal static class StockCatalog
 
     private const string OriginalPrefix = "original:";
     private const string NativeOriginalPrefix = "original-native:";
+    private static readonly char[] LocatorSigns = ['+', '-'];
 
     internal static string NativeOriginalId(string locator, bool active, bool item, bool locker,
         int parentLevels = 0, bool mirrored = false, string? itemFallback = null, bool plant = false,
@@ -289,14 +290,18 @@ internal static class StockCatalog
         sign = parents = fallback = -1;
         if (id.Length <= start + 4 || id[start] is not ('a' or 'i') ||
             id[start + 1] is not ('g' or 'l' or 'p' or 'f' or 'a')) return false;
-        ReadOnlySpan<char> suffix = id.AsSpan(start + 2);
-        int offset = suffix.IndexOfAny('+', '-');
-        if (offset < 0 || !int.TryParse(suffix[..offset], out parents) || parents is < 0 or > 64) return false;
-        sign = start + 2 + offset;
+        int levelStart = start + 2;
+        sign = id.IndexOfAny(LocatorSigns, levelStart);
+        if (sign < 0 || !int.TryParse(id.Substring(levelStart, sign - levelStart), out parents) ||
+            parents is < 0 or > 64) return false;
         fallback = id.IndexOf('|', sign + 1);
         if (fallback >= 0 && (id[start + 1] != 'g' || parents != 0)) return false;
-        ReadOnlySpan<char> locator = id.AsSpan(sign + 1, (fallback < 0 ? id.Length : fallback) - sign - 1);
-        return locator.LastIndexOf('[') > locator.LastIndexOf('/') + 1 && locator[^1] == ']';
+        int end = fallback < 0 ? id.Length - 1 : fallback - 1;
+        if (end <= sign || id[end] != ']') return false;
+        int length = end - sign;
+        int bracket = id.LastIndexOf('[', end, length);
+        int slash = id.LastIndexOf('/', end, length);
+        return bracket > Math.Max(slash, sign) + 1;
     }
 
     private static StockAsset? ReadOriginalAsset(string id)
@@ -305,7 +310,8 @@ internal static class StockCatalog
         {
             int start = NativeOriginalPrefix.Length;
             if (!TryNativeLocator(id, out int sign, out int parents, out int fallbackIndex)) return null;
-            string locator = fallbackIndex < 0 ? id[(sign + 1)..] : id[(sign + 1)..fallbackIndex];
+            int end = fallbackIndex < 0 ? id.Length : fallbackIndex;
+            string locator = id.Substring(sign + 1, end - sign - 1);
             int slash = locator.LastIndexOf('/');
             int bracket = locator.LastIndexOf('[');
             return new StockAsset
@@ -313,7 +319,7 @@ internal static class StockCatalog
                 Id = id,
                 Source = locator,
                 Name = id == OxygenRobotId ? "Oxygen station robot" :
-                    Uri.UnescapeDataString(locator[(slash + 1)..bracket]),
+                    Uri.UnescapeDataString(locator.Substring(slash + 1, bracket - slash - 1)),
                 Collision = StockCollision.Source,
                 Native = true,
                 NativeOriginal = true,
@@ -323,7 +329,7 @@ internal static class StockCatalog
                 OriginalItem = id[start + 1] == 'g',
                 OriginalLocker = id[start + 1] == 'l',
                 OriginalPlant = id[start + 1] == 'f',
-                OriginalItemFallback = fallbackIndex < 0 ? null : id[(fallbackIndex + 1)..],
+                OriginalItemFallback = fallbackIndex < 0 ? null : id.Substring(fallbackIndex + 1),
                 Category = id[start + 1] == 'a' ? StockCategory.Dock : StockCategory.Prop,
                 TileConnectors = false
             };
@@ -332,18 +338,17 @@ internal static class StockCatalog
         int levelStart = OriginalPrefix.Length;
         bool windowGlass = id.Length > levelStart && id[levelStart] == 'g';
         if (windowGlass) levelStart++;
-        ReadOnlySpan<char> suffix = id.AsSpan(levelStart);
-        int offset = suffix.IndexOfAny('+', '-');
-        if (offset < 0 || !int.TryParse(suffix[..offset], out int levels) || levels is < 0 or > 64) return null;
-        int separator = levelStart + offset;
-        string path = id[(separator + 1)..];
+        int separator = id.IndexOfAny(LocatorSigns, levelStart);
+        if (separator < 0 || !int.TryParse(id.Substring(levelStart, separator - levelStart), out int levels) ||
+            levels is < 0 or > 64) return null;
+        string path = id.Substring(separator + 1);
         int last = path.LastIndexOf('/');
         int ordinal = path.LastIndexOf('[');
         if (ordinal <= last + 1 || !path.EndsWith("]", StringComparison.Ordinal)) return null;
         var asset = new StockAsset
         {
             Id = id,
-            Name = Uri.UnescapeDataString(path[(last + 1)..ordinal]),
+            Name = Uri.UnescapeDataString(path.Substring(last + 1, ordinal - last - 1)),
             Source = path,
             Category = StockCategory.Prop,
             Collision = StockCollision.Source,
@@ -360,7 +365,7 @@ internal static class StockCatalog
     {
         using Stream stream = typeof(StockCatalog).Assembly.GetManifestResourceStream("MapBuilder.Resources.Catalog.StockAssets.json")
             ?? throw new InvalidDataException("Missing stock asset catalog.");
-        using StreamReader reader = new(stream);
+        using StreamReader reader = new(stream, System.Text.Encoding.UTF8);
         return JsonConvert.DeserializeObject<StockAsset[]>(reader.ReadToEnd())
             ?? throw new InvalidDataException("Empty stock asset catalog.");
     }
@@ -389,7 +394,7 @@ internal static class StockCatalog
         const string resourcePrefix = "Resources:";
         if (path.StartsWith(resourcePrefix, StringComparison.Ordinal))
         {
-            GameObject prefab = Resources.Load<GameObject>(path[resourcePrefix.Length..]);
+            GameObject prefab = Resources.Load<GameObject>(path.Substring(resourcePrefix.Length));
             return prefab != null ? prefab.transform : null;
         }
 
@@ -397,10 +402,10 @@ internal static class StockCatalog
         foreach (string segment in path.Split('/'))
         {
             int bracket = segment.LastIndexOf('[');
-            string name = bracket < 0 ? segment : segment[..bracket];
+            string name = bracket < 0 ? segment : segment.Substring(0, bracket);
             int ordinal = 0;
             if (bracket >= 0 && (!segment.EndsWith("]", StringComparison.Ordinal) ||
-                !int.TryParse(segment.AsSpan()[(bracket + 1)..^1], out ordinal) || ordinal < 0)) return null;
+                !int.TryParse(segment.Substring(bracket + 1, segment.Length - bracket - 2), out ordinal) || ordinal < 0)) return null;
             if (escaped) name = Uri.UnescapeDataString(name);
             Transform? match = null;
             if (parent == null)
@@ -428,9 +433,11 @@ internal static class StockCatalog
         return parent;
     }
 
+#if !MAP_BUILDER_NATIVE
     internal static MeshFilter? SourceMesh(Transform source)
     {
         return source.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
             source.TryGetComponent(out MeshRenderer renderer) && !renderer.isPartOfStaticBatch ? filter : null;
     }
+#endif
 }

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../GameReferencePaths.props" />
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>MapBuilder.NativePrototype</AssemblyName>
+    <Version>0.1.0</Version>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefineConstants>$(DefineConstants);MAP_BUILDER_NATIVE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../MapBuilder/Prefabs/StationDraft.cs;../MapBuilder/Prefabs/StationFile.cs;../MapBuilder/Prefabs/StationWiring.cs;../MapBuilder/Game/Stock/StockCatalog.cs" />
+    <Reference Include="$(GameManagedDir)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(GameManagedDir)/Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(GameManagedDir)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(GameManagedDir)/UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(GameManagedDir)/UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(GameManagedDir)/UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="$(GameManagedDir)/Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(GameManagedDir)/Unity.TextMeshPro.dll" Private="false" />
+    <EmbeddedResource Include="../MapBuilder/Resources/Catalog/StockAssets.json" LogicalName="MapBuilder.Resources.Catalog.StockAssets.json" />
+    <EmbeddedResource Include="../MapBuilder/Resources/Prefabs/Samples/*.station.json" LogicalName="MapBuilder.Samples.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="PackageNative" DependsOnTargets="Build">
+    <PropertyGroup>
+      <Stage>$(IntermediateOutputPath)native-package</Stage>
+      <ModFolder>$(Stage)/Mods/MapBuilderNativePrototype</ModFolder>
+    </PropertyGroup>
+    <RemoveDir Directories="$(Stage)" />
+    <MakeDir Directories="$(ModFolder);../dist" />
+    <Copy SourceFiles="$(TargetPath);mod.json" DestinationFolder="$(ModFolder)" />
+    <ZipDirectory SourceDirectory="$(Stage)" DestinationFile="../dist/MapBuilder-$(Version)-native-prototype.zip" Overwrite="true" />
+  </Target>
+</Project>

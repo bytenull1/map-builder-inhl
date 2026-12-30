@@ -1,0 +1,240 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Space;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using InputKeyboard = UnityEngine.InputSystem.Keyboard;
+using Object = UnityEngine.Object;
+
+namespace MapBuilder;
+
+internal sealed class NativeWorkspace : IDisposable
+{
+    private const TimeScaleSource TimeSource = (TimeScaleSource)913110;
+    private readonly GameObject root = new("Map Builder native workspace");
+    private readonly GameManager game;
+    private readonly Camera campaignCamera;
+    private readonly bool cameraWasEnabled;
+    private readonly NativeStationProjection projection;
+    private readonly StationDraft draft;
+    private readonly IReadOnlyList<StockAsset> catalog;
+    private readonly string path;
+    private readonly Camera camera;
+    private readonly CharacterController walker;
+    private readonly TextMeshProUGUI status;
+    private readonly Guid[] furniture;
+    private int selected;
+    private bool suspended;
+    private bool paused;
+    private bool walking;
+    private float yaw;
+    private float pitch;
+    private float fallSpeed;
+    private bool disposed;
+
+    internal NativeWorkspace(GameManager game, StationDraft draft, IReadOnlyList<StockAsset> catalog, string path,
+        Action<string> log)
+    {
+        this.game = game;
+        this.draft = draft;
+        this.catalog = catalog;
+        this.path = path;
+        try
+        {
+            campaignCamera = Players.Local.Controller.CameraAnimator.GetComponent<Camera>();
+            if (campaignCamera == null) throw new InvalidOperationException("The campaign camera is unavailable.");
+            cameraWasEnabled = campaignCamera.enabled;
+            root.SetActive(false);
+            root.transform.position = game.WorldAnchor.position + new Vector3(0f, 4096f, 0f);
+            projection = new NativeStationProjection(game.gameObject.scene, root.transform, draft, catalog, log);
+            furniture = draft.Modules.Values.Where(module =>
+                StockCatalog.Find(catalog, module.AssetId)?.Category is StockCategory.Furniture or StockCategory.Storage)
+                .Select(module => module.Id).ToArray();
+            camera = Child("Preview Camera").AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.07f, 0.10f, 0.13f);
+            camera.farClipPlane = 180f;
+            camera.gameObject.AddComponent<Light>().intensity = 3f;
+            walker = Child("Preview Controller").AddComponent<CharacterController>();
+            walker.gameObject.layer = Players.Local.GetComponent<CharacterController>().gameObject.layer;
+            walker.height = 1.65f;
+            status = CreateStatus();
+            ShowOverview();
+
+            game.InputHandler.Suspend();
+            suspended = true;
+            GameTime.Set(TimeSource, 0f);
+            paused = true;
+            campaignCamera.enabled = false;
+            root.SetActive(true);
+            Physics.SyncTransforms();
+            log($"Preview assembled {projection.Renderers} mesh renderers for '{draft.Name}'.");
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
+    }
+
+    internal void Update(InputKeyboard keys)
+    {
+        if (keys[Key.F2].wasPressedThisFrame)
+        {
+            if (walking) ShowOverview();
+            else BeginWalk();
+        }
+        if (walking)
+        {
+            Walk(keys);
+            return;
+        }
+        if (keys[Key.Tab].wasPressedThisFrame && furniture.Length > 0)
+        {
+            selected = (selected + 1) % furniture.Length;
+            ShowOverview();
+        }
+        if (keys[Key.S].wasPressedThisFrame && keys[Key.LeftCtrl].isPressed)
+        {
+            StationFile.Write(path, draft, draft.Name, File.Exists(path), catalog);
+            UpdateStatus("Saved prefab");
+        }
+        if (furniture.Length == 0) return;
+        Vector3 shift = Vector3.right * (Press(keys, Key.RightArrow) - Press(keys, Key.LeftArrow)) +
+            Vector3.forward * (Press(keys, Key.UpArrow) - Press(keys, Key.DownArrow));
+        bool turn = keys[Key.R].wasPressedThisFrame;
+        if (shift.Equals(Vector3.zero) && !turn) return;
+        Guid id = furniture[selected];
+        Pose pose = draft.Modules[id].Pose;
+        draft.SetPose(id, new Pose(pose.position + shift * 0.25f,
+            turn ? Quaternion.Euler(0f, 15f, 0f) * pose.rotation : pose.rotation));
+        projection.Apply(draft.Modules[id]);
+        ShowOverview();
+    }
+
+    private static int Press(InputKeyboard keys, Key key) => keys[key].wasPressedThisFrame ? 1 : 0;
+    private static int Held(InputKeyboard keys, Key key) => keys[key].isPressed ? 1 : 0;
+
+    private GameObject Child(string name)
+    {
+        var child = new GameObject(name);
+        child.transform.SetParent(root.transform, false);
+        return child;
+    }
+
+    private TextMeshProUGUI CreateStatus()
+    {
+        var hud = new GameObject("Map Builder Controls", typeof(RectTransform), typeof(Canvas));
+        hud.transform.SetParent(root.transform, false);
+        Canvas canvas = hud.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 1000;
+        var label = new GameObject("Workspace status", typeof(RectTransform), typeof(TextMeshProUGUI));
+        label.transform.SetParent(hud.transform, false);
+        RectTransform rect = label.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.sizeDelta = new Vector2(-24f, 114f);
+        rect.anchoredPosition = new Vector2(18f, -12f);
+        var text = label.GetComponent<TextMeshProUGUI>();
+        text.fontSize = 24f;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        return text;
+    }
+
+    private void ShowOverview()
+    {
+        walking = false;
+        walker.enabled = false;
+        Vector3 center = furniture.Length == 0 ? draft.EntryPoint.position : draft.Modules[furniture[selected]].Pose.position;
+        camera.transform.SetLocalPositionAndRotation(center + new Vector3(2.2f, 1.65f, -2.5f),
+            Quaternion.LookRotation(new Vector3(-2.2f, -1.3f, 2.5f)));
+        UpdateStatus("Prefab workspace");
+    }
+
+    private void BeginWalk()
+    {
+        Pose entry = draft.EntryPoint;
+        walker.transform.localPosition = entry.position + Vector3.up * (walker.height * 0.5f - walker.center.y + 0.08f);
+        walker.enabled = true;
+        Physics.SyncTransforms();
+        walking = true;
+        fallSpeed = 0f;
+        Vector3 forward = entry.rotation * Vector3.forward;
+        yaw = Mathf.Atan2(forward.x, forward.z) * (180f / (float)Math.PI);
+        pitch = 0f;
+        UpdateStatus("Geometry walkthrough");
+    }
+
+    private void Walk(InputKeyboard keys)
+    {
+        if (Mouse.current is { } mouse)
+        {
+            Vector2 delta = mouse.delta.ReadValue();
+            yaw += delta.x * 0.16f;
+            pitch = Mathf.Clamp(pitch - delta.y * 0.16f, -80f, 80f);
+        }
+        Quaternion horizontal = Quaternion.Euler(0f, yaw, 0f);
+        Vector3 motion = new(Held(keys, Key.D) - Held(keys, Key.A), 0f, Held(keys, Key.W) - Held(keys, Key.S));
+        float dt = Time.unscaledDeltaTime;
+        fallSpeed = walker.isGrounded ? 1f : Mathf.Min(12f, fallSpeed + 9.81f * dt);
+        Vector3 step = horizontal * motion.normalized * (3f * dt);
+        Vector3 feet = walker.transform.localPosition + step +
+            Vector3.up * (walker.center.y - walker.height * 0.5f);
+        float floor = FloorUnder(feet);
+        step.y = Mathf.Max(-fallSpeed * dt, floor - feet.y);
+        walker.Move(step);
+        if (walker.transform.localPosition.y < draft.EntryPoint.position.y - 12f) BeginWalk();
+        camera.transform.SetLocalPositionAndRotation(walker.transform.localPosition + Vector3.up * 0.65f,
+            Quaternion.Euler(pitch, yaw, 0f));
+    }
+
+    private float FloorUnder(Vector3 feet)
+    {
+        float floor = float.NegativeInfinity;
+        foreach (StationRoom room in draft.Rooms.Values)
+        {
+            if (room.DetectionBoxes is { Count: > 0 } boxes)
+            {
+                foreach (Bounds box in boxes) Consider(box);
+            }
+            else Consider(room.Bounds);
+        }
+        return floor;
+
+        void Consider(Bounds bounds)
+        {
+            Vector3 min = bounds.min;
+            Vector3 max = bounds.max;
+            if (feet.x >= min.x && feet.x <= max.x && feet.z >= min.z && feet.z <= max.z && feet.y + 0.15f >= min.y)
+                floor = Mathf.Max(floor, min.y);
+        }
+    }
+
+    private void UpdateStatus(string title)
+    {
+        string controls = walking ? "WASD move · Mouse look · F2 workspace · F1 return to campaign"
+            : "Tab select furniture · Arrows move · R rotate · Ctrl+S save prefab · F2 walkthrough · F1 return to campaign";
+        string module = !walking && furniture.Length > 0 ? System.Environment.NewLine + draft.Modules[furniture[selected]].AssetId : "";
+        status.text = $"{draft.Name} · {title}{module}{System.Environment.NewLine}{controls}";
+    }
+
+    public void Dispose()
+    {
+        if (disposed) return;
+        disposed = true;
+        if (root != null)
+        {
+            root.SetActive(false);
+            Object.Destroy(root);
+        }
+        if (campaignCamera != null) campaignCamera.enabled = cameraWasEnabled;
+        if (paused) GameTime.Clear(TimeSource);
+        if (suspended && game != null) game.InputHandler.Resume();
+    }
+}

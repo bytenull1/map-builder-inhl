@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace MapBuilder;
+
+internal sealed class NativeStationProjection
+{
+    private readonly Dictionary<Guid, Transform> modules = [];
+    internal int Renderers { get; private set; }
+
+    internal NativeStationProjection(Scene scene, Transform root, StationDraft draft, IReadOnlyList<StockAsset> catalog,
+        Action<string> log)
+    {
+        var sources = new Dictionary<string, (StockAsset? Asset, Transform? Source)>(StringComparer.Ordinal);
+        var missing = new HashSet<string>(StringComparer.Ordinal);
+        foreach (StationModule module in draft.Modules.Values)
+        {
+            if (!sources.TryGetValue(module.AssetId, out var entry))
+            {
+                StockAsset? asset = StockCatalog.Find(catalog, module.AssetId);
+                entry = (asset, asset == null ? null : StockCatalog.Resolve(scene, asset));
+                sources.Add(module.AssetId, entry);
+            }
+            if (entry.Asset is not { } found || entry.Source == null)
+            {
+                missing.Add(module.AssetId);
+                continue;
+            }
+
+            var placement = new GameObject(found.Name);
+            placement.transform.SetParent(root, false);
+            modules.Add(module.Id, placement.transform);
+            Apply(module);
+            var geometry = new GameObject("Geometry");
+            geometry.transform.SetParent(placement.transform, false);
+            geometry.transform.SetLocalPositionAndRotation(found.Offset, found.Orientation);
+            Vector3 scale = entry.Source.lossyScale;
+            geometry.transform.localScale = new Vector3(Mathf.Abs(scale.x) * (found.MirrorX ? -1f : 1f),
+                Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+            Material? finish = found.Material != null ? Resources.Load<Material>(found.Material) : null;
+            int before = Renderers;
+            CopyMeshes(entry.Source, geometry, finish, found, rootNode: true);
+            if (Renderers == before) missing.Add(module.AssetId);
+        }
+
+        foreach (StationRoom room in draft.Rooms.Values)
+        {
+            if (room.DetectionBoxes is { Count: > 0 } boxes)
+            {
+                foreach (Bounds box in boxes) AddFloor(box);
+            }
+            else AddFloor(room.Bounds);
+        }
+        if (missing.Count > 0) log($"Preview asset unavailable: {string.Join(", ", missing)}");
+        if (Renderers == 0) throw new InvalidOperationException("No stock geometry was resolved for this station.");
+
+        void AddFloor(Bounds bounds)
+        {
+            // The catalog includes hollow dock sections. Use room detection bounds for a walkable base.
+            const float thickness = 0.1f;
+            var floor = new GameObject("Walkthrough room floor");
+            floor.transform.SetParent(root, false);
+            var collider = floor.AddComponent<BoxCollider>();
+            collider.center = new Vector3(bounds.center.x, bounds.min.y - thickness / 2f, bounds.center.z);
+            collider.size = new Vector3(bounds.size.x, thickness, bounds.size.z);
+        }
+    }
+
+    internal void Apply(StationModule module)
+    {
+        if (!modules.TryGetValue(module.Id, out Transform target)) return;
+        target.SetLocalPositionAndRotation(module.Pose.position, module.Pose.rotation);
+        target.localScale = module.Scale;
+    }
+
+    private void CopyMeshes(Transform source, GameObject target, Material? finish, StockAsset asset, bool rootNode)
+    {
+        if (source.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null &&
+            source.TryGetComponent(out MeshRenderer renderer))
+        {
+            Mesh mesh = filter.sharedMesh;
+            target.AddComponent<MeshFilter>().sharedMesh = mesh;
+            target.AddComponent<MeshRenderer>().sharedMaterials = finish != null ? [finish] : renderer.sharedMaterials;
+            Renderers++;
+            if (asset.Category is StockCategory.Floor or StockCategory.Wall or StockCategory.Furniture
+                or StockCategory.Storage or StockCategory.Window)
+            {
+                var box = target.AddComponent<BoxCollider>();
+                box.center = mesh.bounds.center;
+                box.size = mesh.bounds.size;
+            }
+        }
+        if (rootNode && asset.Collision == StockCollision.Source && !asset.NativeOriginal) return;
+
+        for (int i = 0; i < source.childCount; i++)
+        {
+            Transform child = source.GetChild(i);
+            if (!child.gameObject.activeSelf) continue;
+            var part = new GameObject(child.name);
+            part.transform.SetParent(target.transform, false);
+            part.transform.SetLocalPositionAndRotation(child.localPosition, child.localRotation);
+            part.transform.localScale = child.localScale;
+            CopyMeshes(child, part, finish, asset, rootNode: false);
+        }
+    }
+}

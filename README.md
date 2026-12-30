@@ -29,9 +29,10 @@ Feel free to create and share your stations publicly, I'll add them to the offic
 
 ## Installation
 
-Stock Windows Isolated Inhale 0.9.1.1 is incompatible with this installation.
-See [Windows 0.9.1.1 compatibility](docs/windows-0.9.1.1.md) for the editor,
-playtest, and campaign save dependencies.
+For Windows Isolated Inhale 0.9.1.1, apply the
+[matching Unity library override](docs/windows-0.9.1.1.md) with the BepInEx
+installation below. The [built-in loader prototype](NativePrototype/README.md)
+has a smaller prefab workspace and geometry walkthrough.
 
 You can install the mod via a mod manager (such as Thunderstore Mod Manager or r2modman), which installs `BepInExPack` and `INHL_EntrypointPatcher` automatically, or manually:
 
