@@ -34,11 +34,12 @@ also import when there is no sidecar. The workspace imports furniture poses
 whose saved room belongs to that station. Ctrl+S exports a separate prefab
 with ` (imported)` appended to the station name. The campaign files stay intact.
 
-In an imported placement with a valid saved collar, press **F3** to start
-on the ship side of that collar. Walk across the temporary approach floor
-and through its open hatch. **F2** returns to the workspace. The selected
-collar comes from the placement, so this control is available when opening
-the placement itself.
+Press **F3** to start on the ship side of a docking collar. Walk across the
+temporary approach floor and through its open hatch. **F2** returns to the
+workspace. An imported placement uses its saved collar when it has one.
+Other prefabs, including reopened exports, use the first valid collar in
+module ID order. A collar must be upright, open into exactly one room, and
+have a stock hatch the workspace can copy.
 
 The walkthrough uses stock mesh copies and approximate collision.
 The full editor, stock device interactions, campaign station

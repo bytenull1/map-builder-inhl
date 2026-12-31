@@ -56,22 +56,26 @@ internal sealed class NativeWorkspace : IDisposable
             cameraWasEnabled = campaignCamera.enabled;
             root.SetActive(false);
             root.transform.position = game.WorldAnchor.position + new Vector3(0f, 4096f, 0f);
-            projection = new NativeStationProjection(game.gameObject.scene, root.transform, draft, catalog, airlock, log);
-            if (airlock is { } collar)
+            StationModule? dock = null;
+            try
             {
-                try
-                {
-                    var (dock, _) = CampaignDocking.FindAirlock(draft, collar);
-                    if (!projection.HasCollarGate)
-                        throw new InvalidDataException("The selected collar's stock hatch is unavailable.");
-                    approachEntry = CampaignDocking.ApproachEntry(dock.Pose);
-                    approachFloor = CreateApproachFloor(dock.Pose);
-                }
-                catch (InvalidDataException error)
-                {
-                    approachUnavailable = error.Message;
-                    log(error.Message);
-                }
+                Guid collar = airlock ?? CampaignDocking.FindAutomaticAirlock(draft);
+                (dock, _) = CampaignDocking.FindAirlock(draft, collar);
+            }
+            catch (InvalidDataException error)
+            {
+                approachUnavailable = error.Message;
+            }
+
+            projection = new NativeStationProjection(game.gameObject.scene, root.transform, draft, catalog, dock?.Id, log);
+            if (dock != null && projection.HasCollarGate)
+            {
+                approachEntry = CampaignDocking.ApproachEntry(dock.Pose);
+                approachFloor = CreateApproachFloor(dock.Pose);
+            }
+            else if (dock != null)
+            {
+                approachUnavailable = "The selected collar's stock hatch is unavailable.";
             }
             furniture = draft.Modules.Values.Where(module =>
                 StockCatalog.Find(catalog, module.AssetId)?.Category is StockCategory.Furniture or StockCategory.Storage)
@@ -118,7 +122,7 @@ internal sealed class NativeWorkspace : IDisposable
         if (!walking && keys[Key.F3].wasPressedThisFrame)
         {
             if (approachEntry is { } entry) BeginWalk(entry, latched: true);
-            else UpdateStatus(approachUnavailable ?? "Import a campaign placement with a selected collar to test its approach");
+            else UpdateStatus(approachUnavailable ?? "Dock approach unavailable");
         }
         if (walking)
         {
