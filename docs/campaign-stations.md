@@ -169,6 +169,9 @@ Map Builder writes a vanilla-safe `<save>.json` alongside `<save>.mapbuilder` on
   applies the saved furniture state by ID. These records leave `PrefabName` unset to prevent the
   game from spawning a second copy. Older records without that field load the same way.
 
+Map Builder updates or removes the sidecar after the base JSON write
+succeeds. If the base write fails, the previous sidecar stays in place.
+
 If you uninstall Map Builder, play and save in vanilla, and later reinstall Map Builder, the
 sidecar's vanilla fingerprint detects the divergence and restores placed stations and their
 station-bound items while keeping the newer vanilla ship, dock, furniture, and player state. When
