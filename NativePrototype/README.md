@@ -18,7 +18,8 @@ For Linux or macOS, use the [BepInEx installation instructions](../README.md#ins
 In a campaign, press F1 to open **Shipyard Workshop** or run
 `mapbuilder_open` with a prefab name in the game console. The workspace
 pauses the campaign and uses a separate camera. Tab selects furniture,
-the arrow keys move it, and R rotates it. Ctrl+S writes an editable schema 1
+the arrow keys move it, and R rotates it. Ctrl+Z and Ctrl+Y undo and redo
+workspace furniture edits. Ctrl+S writes an editable schema 1
 prefab under `ModConfigs/bytenull1.mapbuilder.nativeprototype/Prefabs`
 in the game's save profile. F2 switches to the walkthrough and back.
 Walk with WASD, look with the mouse, and press E while pointing at nearby

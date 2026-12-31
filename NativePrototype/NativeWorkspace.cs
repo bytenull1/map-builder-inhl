@@ -28,6 +28,9 @@ internal sealed class NativeWorkspace : IDisposable
     private readonly Guid[] furniture;
     private readonly RaycastHit[] interactionHits = new RaycastHit[32];
     private readonly HashSet<Guid> walkthroughEdits = [];
+    private readonly Stack<FurnitureEdit> undo = new();
+    private readonly Stack<FurnitureEdit> redo = new();
+    private readonly record struct FurnitureEdit(int Index, Pose Before, Pose After);
     private readonly Pose? approachEntry;
     private readonly GameObject? approachFloor;
     private readonly string? approachUnavailable;
@@ -139,16 +142,39 @@ internal sealed class NativeWorkspace : IDisposable
             StationFile.Write(path, draft, draft.Name, File.Exists(path), catalog);
             UpdateStatus("Saved prefab");
         }
+        if (keys[Key.LeftCtrl].isPressed)
+        {
+            if (keys[Key.Z].wasPressedThisFrame) Replay(undo, redo, reverse: true);
+            if (keys[Key.Y].wasPressedThisFrame) Replay(redo, undo, reverse: false);
+            return;
+        }
         if (furniture.Length == 0) return;
         Vector3 shift = Vector3.right * (Press(keys, Key.RightArrow) - Press(keys, Key.LeftArrow)) +
             Vector3.forward * (Press(keys, Key.UpArrow) - Press(keys, Key.DownArrow));
         bool turn = keys[Key.R].wasPressedThisFrame;
         if (shift.Equals(Vector3.zero) && !turn) return;
-        Guid id = furniture[selected];
-        Pose pose = draft.Modules[id].Pose;
-        draft.SetPose(id, new Pose(pose.position + shift * 0.25f,
-            turn ? Quaternion.Euler(0f, 15f, 0f) * pose.rotation : pose.rotation));
+        Pose pose = draft.Modules[furniture[selected]].Pose;
+        Pose updated = new(pose.position + shift * 0.25f,
+            turn ? Quaternion.Euler(0f, 15f, 0f) * pose.rotation : pose.rotation);
+        ApplyFurniturePose(selected, updated);
+        undo.Push(new FurnitureEdit(selected, pose, updated));
+        redo.Clear();
+    }
+
+    private void Replay(Stack<FurnitureEdit> source, Stack<FurnitureEdit> destination, bool reverse)
+    {
+        if (source.Count == 0) return;
+        FurnitureEdit edit = source.Peek();
+        ApplyFurniturePose(edit.Index, reverse ? edit.Before : edit.After);
+        destination.Push(source.Pop());
+    }
+
+    private void ApplyFurniturePose(int index, Pose pose)
+    {
+        Guid id = furniture[index];
+        draft.SetPose(id, pose);
         projection.Apply(draft.Modules[id]);
+        selected = index;
         ShowOverview();
     }
 
@@ -311,7 +337,7 @@ internal sealed class NativeWorkspace : IDisposable
     private void UpdateStatus(string title)
     {
         string controls = walking ? "WASD move · Mouse look · E rotate furniture · F2 workspace · F1 return to campaign"
-            : "Tab select furniture · Arrows move · R rotate · Ctrl+S save prefab · F2 walkthrough · F1 return to campaign";
+            : "Tab select furniture · Arrows move · R rotate · Ctrl+Z undo · Ctrl+Y redo · Ctrl+S save · F2 walkthrough · F1 return";
         if (!walking && approachEntry.HasValue) controls += " · F3 dock approach";
         string module = !walking && furniture.Length > 0 ? System.Environment.NewLine + draft.Modules[furniture[selected]].AssetId : "";
         status.text = $"{draft.Name} · {title}{module}{System.Environment.NewLine}{controls}";

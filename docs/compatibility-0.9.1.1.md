@@ -5,6 +5,48 @@ and game hooks. The native prototype uses the game's built-in loader.
 Stock Windows 0.9.1.1 fails before any BepInEx patcher runs because platform
 detection calls the absent `System.Reflection.Module.GetPEKind`.
 
+## Built-in loader and BepInEx
+
+| | Built-in loader | BepInEx 5 with HarmonyX |
+| --- | --- | --- |
+| Installation | A game-specific package under `Mods/<package>/` with a `mod.json` manifest. The game's Mods menu controls enablement and trust. | An external Doorstop bootstrap loads the preloader and chainloader. Plugins live under `BepInEx/plugins/`, preloader patchers under `BepInEx/patchers/`. |
+| Integration | `GameMod` callbacks, manifest dependencies, console commands, asset bundles, game-profile configuration and per-mod save data through `ModContext`. The mod uses APIs present in the shipped game. | Unity plugins with BepInEx dependency metadata, configuration and logs. HarmonyX can intercept selected game methods. The preloader can patch assemblies before they load. |
+| When to use it | Use it on a stock install for packages whose features fit the game API. It removes the external bootstrap and Unity library override from that install. | Use it for existing plugins and features that depend on early initialization, method interception, or Unity APIs absent from the stock build. The Windows setup below supplies the required libraries. |
+
+The built-in loader is useful today for localization, mod-owned save data
+and supported gameplay. Each package needs an entry point for its loader.
+EntrypointPatcher configures the BepInEx startup path. Built-in packages
+use the game's own startup path.
+
+On stock Windows, the five native gameplay packages can load together
+without the external bootstrap. A manifest translation can be selected
+in the main and campaign menus and restored from the game profile.
+Removing the Russian translation package lets the stock loader resolve
+the saved selection to English.
+
+### Loader and game API limitations
+
+- **Game lifecycle.** The game's callbacks support in-game mods and
+  mod-owned data. Full Map Builder campaign integration needs the
+  [load, registration, save and teardown hooks](#game-api-needed-for-native-campaign-persistence)
+  below. This is the main blocker for feature parity.
+- **Mod implementation.** The native NPC walker handles loaded floors,
+  selected stairs and stock gates. Whole-station navigation, independent
+  zero-gravity movement and higher-level NPC behavior still need native
+  implementations. Map Builder's native editor handles furniture edits,
+  undo, redo and prefab export. The legacy editor and gameplay playtest
+  have additional UI and game integration requirements.
+- **Managed stripping.** The shipped Windows player lacks managed
+  members required by some mods and by the BepInEx bootstrap. A documented
+  preservation policy or supported modding references would help authors
+  target a stable surface. Preserved members must also be present at runtime.
+- **Reload and dependencies.** Reload recreates mod instances and clears
+  registrations. The loader caches DLLs by path and timestamp in the
+  shared Mono process, and resolves dependencies by simple assembly name.
+  Restart the game after changing DLLs. Coexistence of conflicting library
+  versions is unverified. Documenting dependency resolution and which
+  changes require a restart would help mod authors package updates.
+
 ## Unity libraries by platform
 
 Use the BepInEx package for your game platform. If your build needs a DLL
