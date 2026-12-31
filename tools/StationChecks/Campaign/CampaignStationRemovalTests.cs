@@ -97,9 +97,9 @@ public sealed class CampaignStationRemovalTests
         records.Stations[1].PendingRemoval = false;
         Guid potModule = Guid.NewGuid();
         records.Stations[0].Furniture[potModule] = 1000500u;
-        var shipFurnitureOnRemoved = new FurnitureData(500u, 1000012u);
-        var stationFurnitureOnShip = new FurnitureData(1000500u, 4125u);
-        var shipFurnitureOnKept = new FurnitureData(501u, 1000022u);
+        var shipFurnitureOnRemoved = new FurnitureData(500u, 1000012u, "ShipChair");
+        var stationFurnitureOnShip = new FurnitureData(1000500u, 4125u, prefabName: null);
+        var shipFurnitureOnKept = new FurnitureData(501u, 1000022u, "ShipChair");
         save.SaveObjectData(shipFurnitureOnRemoved);
         save.SaveObjectData(stationFurnitureOnShip);
         save.SaveObjectData(shipFurnitureOnKept);

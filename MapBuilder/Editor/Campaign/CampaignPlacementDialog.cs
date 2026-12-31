@@ -96,7 +96,7 @@ internal sealed class CampaignPlacementDialog(GameManager game)
 
         GUILayout.Label("Click to place · Shift+drag or middle-drag to rotate · Scroll to zoom · Right-drag to pan", styles.WrappedLabel);
         Rect rect = GUILayoutUtility.GetRect(1f, Mathf.Max(90f, height - 318f), GUILayout.ExpandWidth(true));
-        float radius = CampaignDocking.Radius(dock, mapFootprint);
+        float radius = CampaignFlightMap.Radius(dock, mapFootprint);
         float scale = Mathf.Min(rect.width, rect.height) / (2f * mapSpan);
         Vector2 ToScreen(Vector2 point) => rect.size * 0.5f + Vector2.Scale(point - mapCenter, new Vector2(scale, -scale));
         Vector2 ToMap(Vector2 point) => mapCenter + Vector2.Scale(point - rect.center, new Vector2(1f, -1f)) / scale;

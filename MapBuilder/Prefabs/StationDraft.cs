@@ -137,7 +137,8 @@ internal sealed class StationDraft
 
     internal void Undo()
     {
-        if (!undo.TryPop(out var command)) return;
+        if (undo.Count == 0) return;
+        Command command = undo.Pop();
         command.Revert();
         redo.Push(command);
         history = command.Before;
@@ -146,7 +147,8 @@ internal sealed class StationDraft
 
     internal void Redo()
     {
-        if (!redo.TryPop(out var command)) return;
+        if (redo.Count == 0) return;
+        Command command = redo.Pop();
         command.Apply();
         undo.Push(command);
         history = command.After;
@@ -283,7 +285,7 @@ internal sealed class StationDraft
         if (module.AssetId != StockCatalog.KeypadId) return;
         if (doorId is { } door && (!modules.TryGetValue(door, out StationModule? target) || !StockCatalog.IsLinkableDoor(target.AssetId)))
             return;
-        string? normalizedPin = string.IsNullOrWhiteSpace(pinCode) ? null : pinCode.Trim();
+        string? normalizedPin = pinCode == null || string.IsNullOrWhiteSpace(pinCode) ? null : pinCode.Trim();
         if (doorId.HasValue && normalizedPin == null) normalizedPin = StockCatalog.DefaultPinCode;
         SetModule(module, module with { ControlsDoorId = doorId, PinCode = doorId.HasValue ? normalizedPin : null });
     }
@@ -317,7 +319,7 @@ internal sealed class StationDraft
             !Enum.IsDefined(typeof(ShipWallStyle), style) || module.ShipWall(slot) == style) return;
         var walls = module.ShipWalls == null
             ? new Dictionary<string, ShipWallStyle>(StringComparer.Ordinal)
-            : new Dictionary<string, ShipWallStyle>(module.ShipWalls, StringComparer.Ordinal);
+            : module.ShipWalls.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         if (style == ShipWallStyle.Default) walls.Remove(slot);
         else walls[slot] = style;
         SetModule(module, module with { ShipWalls = walls.Count == 0 ? null : new ReadOnlyDictionary<string, ShipWallStyle>(walls) });

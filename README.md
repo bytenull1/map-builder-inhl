@@ -38,6 +38,12 @@ You can install the mod via a mod manager (such as Thunderstore Mod Manager or r
    directly into the same game folder. The DLL embeds the asset catalog and template stations.
 3. Launch the game.
 
+If BepInEx reports missing runtime members on v0.9.1.1, see the
+[Unity DLL override instructions](docs/compatibility-0.9.1.1.md).
+
+For installation through the game's Mods menu, see the
+[native prototype instructions](NativePrototype/README.md).
+
 > To see the log while playing, set `Enabled = true` under `[Logging.Console]` in `BepInEx/config/BepInEx.cfg`.
 
 ### Package layout

@@ -7,9 +7,6 @@ namespace MapBuilder;
 
 internal static class CampaignEvaExterior
 {
-    internal const string RoomProperty = "evaRoomId";
-    internal const string AtmosphereProperty = "evaAtmosphereId";
-    internal const string AmbiguousProperty = "ambiguousLegacyEva";
     internal const uint LegacyRoomId = uint.MaxValue - 10000u;
     internal const uint LegacyAtmosphereId = LegacyRoomId - 1u;
 

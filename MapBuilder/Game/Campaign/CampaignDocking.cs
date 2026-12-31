@@ -8,8 +8,6 @@ namespace MapBuilder;
 
 internal static class CampaignDocking
 {
-    private const float DetectionRadius = 75f;
-
     internal static Guid FindAutomaticAirlock(StationDraft draft)
     {
         foreach (StationModule module in draft.Modules.Values.Where(module => module.AssetId == StockCatalog.DockId)
@@ -47,8 +45,7 @@ internal static class CampaignDocking
     internal static Vector3 DockInteriorPoint(Pose pose) =>
         pose.position - pose.forward * (StockCatalog.DockInsideOffset + 0.35f) + Vector3.up * 0.1f;
 
-    internal static float Radius(StationModule dock, Bounds footprint) => Mathf.Max(DetectionRadius,
-        CampaignFlightMap.MapPoint(dock.Pose.position + dock.Pose.forward * StockCatalog.DockOutsideOffset).magnitude + 20f,
-        new Vector2(Mathf.Max(Mathf.Abs(footprint.min.x), Mathf.Abs(footprint.max.x)),
-            Mathf.Max(Mathf.Abs(footprint.min.z), Mathf.Abs(footprint.max.z))).magnitude + 10f);
+    internal static Pose ApproachEntry(Pose collar) => new(
+        collar.position + collar.forward * (StockCatalog.DockOutsideOffset + 0.70f) + Vector3.up * 0.08f,
+        collar.rotation * new Quaternion(0f, 1f, 0f, 0f));
 }

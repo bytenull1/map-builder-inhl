@@ -1,0 +1,9 @@
+{
+  "id": "bytenull1.mapbuilder.nativeprototype",
+  "name": "Map Builder Native Prototype",
+  "author": "bytenull1",
+  "version": "0.2.0",
+  "gameVersion": "0.9.1.1",
+  "description": "Stock station prefab workspace and interactive walkthrough.",
+  "assemblies": ["MapBuilder.NativePrototype.dll"]
+}

@@ -62,9 +62,7 @@ internal sealed class StationPlaytest : IDisposable
         StationRoom entryRoom = dock is { } selectedDock ? CampaignDocking.FindAirlock(draft, selectedDock.Id).Room :
             draft.UniqueRoomAt(draft.EntryPoint.position) ??
             throw new InvalidDataException("Set the playtest spawn on a floor inside exactly one room.");
-        Pose entry = dock is { } selected ? new Pose(
-            selected.Pose.position + selected.Pose.forward * (StockCatalog.DockOutsideOffset + 0.70f) + Vector3.up * 0.08f,
-            selected.Pose.rotation * Quaternion.Euler(0f, 180f, 0f)) : draft.EntryPoint;
+        Pose entry = dock is { } selected ? CampaignDocking.ApproachEntry(selected.Pose) : draft.EntryPoint;
         var sources = Resolve(gameScene, draft, catalog);
 
         objects = new PlaytestObjects(gameScene);

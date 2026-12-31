@@ -165,8 +165,9 @@ Map Builder writes a vanilla-safe `<save>.json` alongside `<save>.mapbuilder` on
   warnings and floating objects. Ship furniture moved onto a custom station resets to its home room
   on the ship.
 - Stock loose items carried by the player, stored in ship containers, or dropped in ship rooms stay
-  in `<save>.json`. Station-origin furniture requires Map Builder because vanilla furniture is
-  preplaced in the scene and cannot spawn from `Resources`.
+  in `<save>.json`. Map Builder rebuilds station-origin furniture from its saved station module and
+  applies the saved furniture state by ID. These records leave `PrefabName` unset to prevent the
+  game from spawning a second copy. Older records without that field load the same way.
 
 If you uninstall Map Builder, play and save in vanilla, and later reinstall Map Builder, the
 sidecar's vanilla fingerprint detects the divergence and restores placed stations and their

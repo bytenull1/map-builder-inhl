@@ -50,7 +50,7 @@ internal static class CampaignStationAssembly
 
             var trigger = root.AddComponent<SphereCollider>();
             trigger.isTrigger = true;
-            trigger.radius = Radius(dock, Footprint(draft, id => sources.TryGetValue(id, out var entry) ? entry.Geometry : null));
+            trigger.radius = CampaignFlightMap.Radius(dock, Footprint(draft, id => sources.TryGetValue(id, out var entry) ? entry.Geometry : null));
             station = root.AddComponent<CampaignStation>();
             station.Data = new SpaceObjectData(stationId);
             station.Data.gameObjectData.Position = position;

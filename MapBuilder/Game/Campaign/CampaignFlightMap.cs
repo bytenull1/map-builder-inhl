@@ -9,6 +9,11 @@ namespace MapBuilder;
 
 internal static class CampaignFlightMap
 {
+    internal static float Radius(StationModule dock, Bounds footprint) => Mathf.Max(75f,
+        MapPoint(dock.Pose.position + dock.Pose.forward * StockCatalog.DockOutsideOffset).magnitude + 20f,
+        new Vector2(Mathf.Max(Mathf.Abs(footprint.min.x), Mathf.Abs(footprint.max.x)),
+            Mathf.Max(Mathf.Abs(footprint.min.z), Mathf.Abs(footprint.max.z))).magnitude + 10f);
+
     // The ship steers about Y only. The stock map/coordinate tablet displays negated world X and Z.
     internal static Vector2 MapPoint(Vector3 world) => new(-world.x, -world.z);
     internal static Vector3 FlightPosition(Vector2 point) => new(-point.x, 0f, -point.y);

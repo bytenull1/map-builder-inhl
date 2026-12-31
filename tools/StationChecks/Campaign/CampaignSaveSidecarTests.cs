@@ -19,8 +19,10 @@ public sealed class CampaignSaveSidecarTests
         TypeNameHandling = TypeNameHandling.Auto
     };
 
-    [Fact]
-    public void PartitionProducesVanillaSafeSaveWithoutMutatingLiveSaveAndRestoresOnModdedLoad()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PartitionProducesVanillaSafeSaveWithoutMutatingLiveSaveAndRestoresOnModdedLoad(bool legacyFurniture)
     {
         StationDraft draft = StationFile.Read(FixturePath("Solar Annex.station.json"), Catalog);
         Guid airlock = draft.Modules.Values.First(module => module.AssetId == StockCatalog.DockId).Id;
@@ -50,9 +52,12 @@ public sealed class CampaignSaveSidecarTests
         var shipFloorSuit = new GrabbableData(1001367u, shipRoomId, "Pilot_Suit");
         var cratedItem = new GrabbableData(1001368u, stationRoomId, "CannedFish");
         var shipCrateInv = new ArrayInventoryData(shipCrateInvId, 4) { items = [cratedItem.ID, 0u, 0u, 0u] };
-        var shipFurnitureOnStation = new FurnitureData(500u, stationRoomId);
+        var shipFurnitureOnStation = new FurnitureData(500u, stationRoomId, "ShipChair");
         shipFurnitureOnStation.GameObjectData.Position = new Vector3(5f, 0f, 5f);
-        var stationFurnitureOnShip = new FurnitureData(1001500u, shipRoomId);
+        var stationFurnitureOnShip = new FurnitureData(1001500u, shipRoomId, prefabName: null);
+        stationFurnitureOnShip.GameObjectData.Position = new Vector3(2f, 0f, 3f);
+        Guid furnitureModule = draft.Modules.Values.First(module => module.Id != airlock).Id;
+        placement.Furniture[furnitureModule] = stationFurnitureOnShip.ID;
 
         save.SaveObjectData(outerDoor);
         save.SaveObjectData(lockerSuit);
@@ -94,7 +99,16 @@ public sealed class CampaignSaveSidecarTests
         Assert.NotNull(vanillaSave.GetObjectData(shipFloorSuit.ID));
         Assert.NotNull(vanillaSave.GetObjectData(cratedItem.ID));
 
-        // Modded reload restores everything identically.
+        if (legacyFurniture)
+        {
+            JObject sidecar = JObject.Parse(sidecarJson);
+            var furnitureRecord = sidecar[CampaignSaveSidecar.ObjectsDataProperty]!.Children<JObject>()
+                .Single(entry => entry.Value<uint>("ID") == stationFurnitureOnShip.ID);
+            furnitureRecord.Remove("PrefabName");
+            sidecarJson = sidecar.ToString(Formatting.None);
+        }
+
+        // Modded reload restores everything identically, including furniture saved before PrefabName existed.
         SaveData moddedSave = JsonConvert.DeserializeObject<SaveData>(vanillaJson, SaveJsonSettings)!;
         var warnings = new List<string>();
         Assert.True(CampaignSaveSidecar.Restore(moddedSave, vanillaJson, sidecarJson, SaveJsonSettings, warning: warnings.Add));
@@ -108,9 +122,14 @@ public sealed class CampaignSaveSidecarTests
         Assert.Equal(0f, moddedSave.PlayerData.gravity);
         Assert.Equal(new Vector3(12f, 3f, -4f), moddedSave.PlayerData.GameObjectData.Position);
         Assert.NotNull(moddedSave.GetObjectData(lockerSuit.ID));
-        Assert.NotNull(moddedSave.GetObjectData(shipFurnitureOnStation.ID));
-        Assert.NotNull(moddedSave.GetObjectData(stationFurnitureOnShip.ID));
-        Assert.Single(CampaignStationRecords.SavedPlacements(moddedSave)!.Stations);
+        var restoredShipFurniture = Assert.IsType<FurnitureData>(moddedSave.GetObjectData(shipFurnitureOnStation.ID));
+        Assert.Equal("ShipChair", restoredShipFurniture.PrefabName);
+        var restoredStationFurniture = Assert.IsType<FurnitureData>(moddedSave.GetObjectData(stationFurnitureOnShip.ID));
+        Assert.Null(restoredStationFurniture.PrefabName);
+        Assert.Equal(shipRoomId, restoredStationFurniture.parentRoomID);
+        Assert.Equal(new Vector3(2f, 0f, 3f), restoredStationFurniture.GameObjectData.Position);
+        var restoredPlacement = Assert.Single(CampaignStationRecords.SavedPlacements(moddedSave)!.Stations);
+        Assert.Equal(stationFurnitureOnShip.ID, restoredPlacement.Furniture[furnitureModule]);
     }
 
     [Fact]
@@ -130,7 +149,7 @@ public sealed class CampaignSaveSidecarTests
         save.PlayerData.currentRoomID = stationRoomId;
         save.PlayerData.currentEnvironmentID = atmosphereId;
         var lockerSuit = new GrabbableData(1001365u, stationRoomId, "Space_Suit");
-        var shipFurniture = new FurnitureData(500u, stationRoomId);
+        var shipFurniture = new FurnitureData(500u, stationRoomId, "ShipChair");
         save.SaveObjectData(lockerSuit);
         save.SaveObjectData(shipFurniture);
 
@@ -142,7 +161,7 @@ public sealed class CampaignSaveSidecarTests
         SaveData editedVanilla = JsonConvert.DeserializeObject<SaveData>(vanillaJson, SaveJsonSettings)!;
         editedVanilla.dockedStation = "ShipyardStation";
         editedVanilla.worldTime = 999u;
-        var recreatedFurniture = new FurnitureData(500u, 10u);
+        var recreatedFurniture = new FurnitureData(500u, 10u, "ShipChair");
         recreatedFurniture.GameObjectData.Position = new Vector3(1f, 2f, 3f);
         editedVanilla.SaveObjectData(recreatedFurniture);
         string editedVanillaJson = JsonConvert.SerializeObject(editedVanilla, Formatting.Indented, SaveJsonSettings);
@@ -182,6 +201,41 @@ public sealed class CampaignSaveSidecarTests
         SaveData vanillaSave = JsonConvert.DeserializeObject<SaveData>(vanillaJson, SaveJsonSettings)!;
         Assert.Equal("ShipyardStation", vanillaSave.dockedStation);
         Assert.False(((PowerableData)vanillaSave.GetObjectData(30u)).enabled);
+    }
+
+    [Theory]
+    [InlineData("{\"version\":2}")]
+    [InlineData(null)]
+    public void BaseWriteMustSucceedBeforeReplacingOrDeletingSidecar(string? nextSidecar)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "MapBuilderSidecarTest_" + Guid.NewGuid().ToString("N"));
+        string basePath = Path.Combine(dir, "Slot.A.json");
+        string sidecarPath = CampaignSaveSidecar.PathFor(dir, "Slot.A");
+        const string originalSidecar = "{\"version\":1}";
+        const string newSave = "{\"WorldTime\":2}";
+        var errors = new List<string>();
+        try
+        {
+            Directory.CreateDirectory(basePath);
+            File.WriteAllText(sidecarPath, originalSidecar);
+
+            Exception? error = Record.Exception(() =>
+                CampaignSaveSidecar.WriteBaseAndSidecar(basePath, newSave, nextSidecar, errors.Add));
+
+            Assert.True(error is IOException or UnauthorizedAccessException, $"Unexpected write result: {error}");
+            Assert.Equal(originalSidecar, File.ReadAllText(sidecarPath));
+            Assert.Empty(errors);
+
+            Directory.Delete(basePath);
+            CampaignSaveSidecar.WriteBaseAndSidecar(basePath, newSave, nextSidecar, errors.Add);
+            Assert.Equal(newSave, File.ReadAllText(basePath));
+            Assert.Equal(nextSidecar, CampaignSaveSidecar.ReadText(sidecarPath));
+            Assert.Empty(errors);
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
     }
 
     [Fact]
