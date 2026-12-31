@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -24,7 +26,6 @@ internal static class CampaignSaveBindings
     private static readonly ConditionalWeakTable<SaveData, Dictionary<uint, Grabbable>> CampaignItemLookup = new();
     private static readonly Stack<string> ReadFileNames = new();
     private static int loadGameDepth;
-    private static (string SaveName, string? SidecarJson)? pendingSidecarWrite;
 
     private static ManualLogSource? campaignLog;
 
@@ -39,8 +40,6 @@ internal static class CampaignSaveBindings
             prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(BeginLoadGame)),
             finalizer: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(EndLoadGame)));
         harmony.Patch(CampaignMethod(typeof(SaveParser), nameof(SaveParser.WriteSaveFile), typeof(SaveData)),
-            postfix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(CommitSidecarWrite)),
-            finalizer: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(ClearPendingSidecarWrite)),
             transpiler: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(RouteSaveWrite)));
         harmony.Patch(CampaignMethod(typeof(SaveParser), nameof(SaveParser.ReadSaveFile), typeof(string)),
             prefix: new HarmonyMethod(typeof(CampaignSaveBindings), nameof(BeginReadSaveFile)),
@@ -81,10 +80,31 @@ internal static class CampaignSaveBindings
 
     private static IEnumerable<CodeInstruction> RouteSaveWrite(IEnumerable<CodeInstruction> instructions)
     {
-        MethodInfo write = SymbolExtensions.GetMethodInfo(() =>
+        MethodInfo serialize = SymbolExtensions.GetMethodInfo(() =>
             JsonConvert.SerializeObject(new object(), Formatting.None, (JsonSerializerSettings?)null));
-        MethodInfo replacement = ((Delegate)SerializeStations).Method;
-        return ReplaceSaveCall(instructions, write, replacement);
+        MethodInfo write = SymbolExtensions.GetMethodInfo(() => File.WriteAllText(string.Empty, string.Empty));
+        List<CodeInstruction> code = instructions.ToList();
+        int index = code.FindIndex(instruction => instruction.Calls(serialize));
+        if (index < 0 || index + 1 >= code.Count || !code[index + 1].Calls(write) ||
+            HasEntryPoint(code[index + 1]) ||
+            code.FindIndex(index + 1, instruction => instruction.Calls(serialize)) >= 0)
+            throw new MissingMethodException("Campaign saves require serialization directly before the base file write.");
+
+        // The helper consumes the destination and serializer arguments together.
+        code[index].operand = ((Delegate)WriteStations).Method;
+        code[index + 1].opcode = OpCodes.Nop;
+        code[index + 1].operand = null;
+        return code;
+    }
+
+    private static bool HasEntryPoint(CodeInstruction instruction)
+    {
+        // Unity's HarmonyX exposes a Label type the netstandard reference cannot resolve.
+#pragma warning disable CUST004
+        FieldInfo? labels = typeof(CodeInstruction).GetField("labels");
+        return labels?.GetValue(instruction) is not System.Collections.ICollection { Count: 0 } ||
+            instruction.blocks.Count != 0;
+#pragma warning restore CUST004
     }
 
     private static IEnumerable<CodeInstruction> RouteSaveRead(IEnumerable<CodeInstruction> instructions)
@@ -111,22 +131,19 @@ internal static class CampaignSaveBindings
         if (!found) throw new MissingMethodException($"Campaign placement requires a save parser call to {original}.");
     }
 
-    private static string SerializeStations(object value, Formatting formatting, JsonSerializerSettings settings)
+    private static void WriteStations(string path, object value, Formatting formatting, JsonSerializerSettings settings)
     {
         if (value is not SaveData save)
-            return JsonConvert.SerializeObject(value, formatting, settings);
-        if (CampaignStationRecords.SavedPlacements(save) is not { HasData: true } records)
         {
-            if (!string.IsNullOrEmpty(save.fileName))
-                pendingSidecarWrite = (save.fileName, null);
-            return JsonConvert.SerializeObject(value, formatting, settings);
+            File.WriteAllText(path, JsonConvert.SerializeObject(value, formatting, settings));
+            return;
         }
 
-        var (vanillaJson, sidecarJson) = CampaignSaveSidecar.Partition(
-            save, records, formatting, settings, CaptureFallbackContext());
-        if (!string.IsNullOrEmpty(save.fileName))
-            pendingSidecarWrite = (save.fileName, sidecarJson);
-        return vanillaJson;
+        var (vanillaJson, sidecarJson) = CampaignStationRecords.SavedPlacements(save) is { HasData: true } records
+            ? CampaignSaveSidecar.Partition(save, records, formatting, settings, CaptureFallbackContext())
+            : (JsonConvert.SerializeObject(save, formatting, settings), (string?)null);
+        CampaignSaveSidecar.WriteBaseAndSidecar(path, vanillaJson, sidecarJson,
+            message => campaignLog?.LogError(message));
     }
 
     private static VanillaFallbackContext CaptureFallbackContext()
@@ -159,31 +176,6 @@ internal static class CampaignSaveBindings
             return airlock.transform.position;
         }
         return ship.transform.position;
-    }
-
-    private static void CommitSidecarWrite()
-    {
-        if (pendingSidecarWrite is not { } pending) return;
-        pendingSidecarWrite = null;
-        string saveName = pending.SaveName;
-        if (string.IsNullOrEmpty(saveName)) return;
-        string sidecarPath = CampaignSaveSidecar.PathFor(SaveParser.SaveFilesPath, saveName);
-        if (pending.SidecarJson == null)
-        {
-            CampaignSaveSidecar.TryDelete(sidecarPath);
-            return;
-        }
-        try { CampaignSaveSidecar.WriteAtomically(sidecarPath, pending.SidecarJson); }
-        catch (Exception error)
-        {
-            campaignLog?.LogError($"[campaign] Could not write sidecar '{sidecarPath}': {error}");
-        }
-    }
-
-    private static Exception? ClearPendingSidecarWrite(Exception? __exception)
-    {
-        pendingSidecarWrite = null;
-        return __exception;
     }
 
     private static void BeginReadSaveFile(string __0) => ReadFileNames.Push(__0 ?? string.Empty);

@@ -38,6 +38,23 @@ internal static class CampaignSaveSidecar
     internal static string PathFor(string saveDirectory, string saveName) =>
         Path.Combine(saveDirectory, saveName + Extension);
 
+    internal static void WriteBaseAndSidecar(string basePath, string vanillaJson, string? sidecarJson, Action<string> logError)
+    {
+        File.WriteAllText(basePath, vanillaJson);
+        string sidecarPath = Path.ChangeExtension(basePath, Extension);
+        if (sidecarJson == null)
+        {
+            TryDelete(sidecarPath);
+            return;
+        }
+
+        try { WriteAtomically(sidecarPath, sidecarJson); }
+        catch (Exception error)
+        {
+            logError($"[campaign] Could not write sidecar '{sidecarPath}': {error}");
+        }
+    }
+
     internal static void WriteAtomically(string path, string contents)
     {
         string? directory = Path.GetDirectoryName(path);

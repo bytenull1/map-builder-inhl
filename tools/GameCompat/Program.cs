@@ -98,9 +98,8 @@ FindMethod("PilotDisplay", "Scan");
 var saveData = FindType("SaveData");
 if (saveData != null)
 {
-    CheckCall(FindMethod("SaveParser", "WriteSaveFile", saveData.FullName), "SaveParser.WriteSaveFile",
-        "Newtonsoft.Json.JsonConvert", "SerializeObject", "System.Object", "Newtonsoft.Json.Formatting",
-        "Newtonsoft.Json.JsonSerializerSettings");
+    var writer = FindMethod("SaveParser", "WriteSaveFile", saveData.FullName);
+    CheckSaveWrite(writer);
 }
 CheckCall(FindMethod("SaveParser", "ReadSaveFile", "System.String"), "SaveParser.ReadSaveFile",
     "Newtonsoft.Json.JsonConvert", "DeserializeObject", "System.String", "Newtonsoft.Json.JsonSerializerSettings");
@@ -263,10 +262,26 @@ MethodDefinition? FindMethod(string owner, string name, params string[] paramete
 void CheckCall(MethodDefinition? body, string description, string owner, string name, params string[] parameters)
 {
     if (body?.HasBody == true && body.Body.Instructions.Any(instruction =>
-        instruction.OpCode.Code is Code.Call or Code.Callvirt && instruction.Operand is MethodReference method &&
-        method.DeclaringType.FullName == owner && method.Name == name && ParametersMatch(method, parameters))) return;
+        Calls(instruction, owner, name, parameters))) return;
     problems.Add($"{description} call to {owner}.{name}({string.Join(", ", parameters)})");
 }
+
+void CheckSaveWrite(MethodDefinition? writer)
+{
+    if (writer?.HasBody == true)
+    {
+        var serializers = writer.Body.Instructions.Where(instruction =>
+            Calls(instruction, "Newtonsoft.Json.JsonConvert", "SerializeObject", "System.Object",
+                "Newtonsoft.Json.Formatting", "Newtonsoft.Json.JsonSerializerSettings")).ToArray();
+        if (serializers.Length == 1 && serializers[0].Next is { } write &&
+            Calls(write, "System.IO.File", "WriteAllText", "System.String", "System.String")) return;
+    }
+    problems.Add("SaveParser.WriteSaveFile must call JsonConvert.SerializeObject directly before File.WriteAllText");
+}
+
+static bool Calls(Instruction instruction, string owner, string name, params string[] parameters) =>
+    instruction.OpCode.Code is Code.Call or Code.Callvirt && instruction.Operand is MethodReference method &&
+    method.DeclaringType.FullName == owner && method.Name == name && ParametersMatch(method, parameters);
 
 static bool ParametersMatch(MethodReference method, string[] parameters) =>
     method.Parameters.Select(parameter => parameter.ParameterType.FullName).SequenceEqual(parameters);

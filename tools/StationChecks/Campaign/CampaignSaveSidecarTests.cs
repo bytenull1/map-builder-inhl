@@ -203,6 +203,41 @@ public sealed class CampaignSaveSidecarTests
         Assert.False(((PowerableData)vanillaSave.GetObjectData(30u)).enabled);
     }
 
+    [Theory]
+    [InlineData("{\"version\":2}")]
+    [InlineData(null)]
+    public void BaseWriteMustSucceedBeforeReplacingOrDeletingSidecar(string? nextSidecar)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "MapBuilderSidecarTest_" + Guid.NewGuid().ToString("N"));
+        string basePath = Path.Combine(dir, "Slot.A.json");
+        string sidecarPath = CampaignSaveSidecar.PathFor(dir, "Slot.A");
+        const string originalSidecar = "{\"version\":1}";
+        const string newSave = "{\"WorldTime\":2}";
+        var errors = new List<string>();
+        try
+        {
+            Directory.CreateDirectory(basePath);
+            File.WriteAllText(sidecarPath, originalSidecar);
+
+            Exception? error = Record.Exception(() =>
+                CampaignSaveSidecar.WriteBaseAndSidecar(basePath, newSave, nextSidecar, errors.Add));
+
+            Assert.True(error is IOException or UnauthorizedAccessException, $"Unexpected write result: {error}");
+            Assert.Equal(originalSidecar, File.ReadAllText(sidecarPath));
+            Assert.Empty(errors);
+
+            Directory.Delete(basePath);
+            CampaignSaveSidecar.WriteBaseAndSidecar(basePath, newSave, nextSidecar, errors.Add);
+            Assert.Equal(newSave, File.ReadAllText(basePath));
+            Assert.Equal(nextSidecar, CampaignSaveSidecar.ReadText(sidecarPath));
+            Assert.Empty(errors);
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        }
+    }
+
     [Fact]
     public void SidecarFileHelpersWriteReadAndDeleteCleanly()
     {
