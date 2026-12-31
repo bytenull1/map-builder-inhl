@@ -30,7 +30,7 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
             throw new InvalidDataException("Choose a point on the flight map and enter a finite station yaw.");
         var sources = Resolve(game.gameObject.scene, draft, catalog);
         Bounds footprint = Footprint(draft, id => sources[id].Geometry);
-        if (PlacementProblem(game, name, MapPoint(position), Radius(dock, footprint), ReadMap(game)) is { } problem)
+        if (PlacementProblem(game, name, MapPoint(position), CampaignFlightMap.Radius(dock, footprint), ReadMap(game)) is { } problem)
             throw new InvalidDataException(problem);
 
         if (global)
@@ -132,7 +132,7 @@ internal sealed class CampaignStations(IReadOnlyList<StockAsset> catalog, Manual
                 Guid airlock = station.Airlock ?? FindAutomaticAirlock(draft);
                 var (dock, _) = FindAirlock(draft, airlock);
                 StationSources sources = Resolve(game.gameObject.scene, draft, catalog, allowMissing: true, cache: sourceCache);
-                float clearance = Radius(dock, Footprint(draft, id => sources.TryGetValue(id, out var entry) ? entry.Geometry : null));
+                float clearance = CampaignFlightMap.Radius(dock, Footprint(draft, id => sources.TryGetValue(id, out var entry) ? entry.Geometry : null));
                 string name = CampaignPlacement.AvailableName(station.Name, candidate =>
                     NameTaken(game, candidate) || SavedNameTaken(save, candidate));
                 Vector2? preferred = station.Position is { } fixedPosition ? MapPoint(fixedPosition) : (Vector2?)null;

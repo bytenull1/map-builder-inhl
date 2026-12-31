@@ -22,7 +22,7 @@ public sealed class NativeMapMod : GameMod
         Context.RegisterCommand("mapbuilder_open", "mapbuilder_open [prefab]", "Open a station prefab in the native workspace.",
             args => Open(args.Length == 0 ? Sample : string.Join(" ", args)));
         Context.RegisterCommand("mapbuilder_open_saved", "mapbuilder_open_saved <save> <station>",
-            "Open a campaign sidecar station as a prefab copy.",
+            "Open a saved campaign station as a prefab copy.",
             args => args.Length < 2 ? "Enter the save filename and station name." :
                 Open(string.Join(" ", args, 1, args.Length - 1), args[0]));
         Context.RegisterCommand("mapbuilder_close", "mapbuilder_close", "Return to the campaign.",
@@ -70,9 +70,10 @@ public sealed class NativeMapMod : GameMod
             string filename = sourceSave != null ? name + " (imported)" : name;
             string path = Path.Combine(profile, "Prefabs", filename + StationFile.Extension);
             StationDraft draft;
+            Guid? airlock = null;
             if (sourceSave != null)
             {
-                draft = NativeSavedStation.Open(sourceSave, name, catalog);
+                (draft, airlock) = NativeSavedStation.Open(SaveParser.SaveFilesPath, sourceSave, name, catalog);
             }
             else
             {
@@ -80,7 +81,7 @@ public sealed class NativeMapMod : GameMod
                 if (input == null) return $"Station prefab '{name}' was not found.";
                 draft = StationFile.Read(input, catalog);
             }
-            workspace = new NativeWorkspace(game, draft, catalog, path, Context.Log);
+            workspace = new NativeWorkspace(game, draft, catalog, path, airlock, Context.Log);
             return $"Map Builder opened '{draft.Name}'.";
         }
         catch (Exception error)

@@ -28,6 +28,11 @@ internal sealed class NativeWorkspace : IDisposable
     private readonly Guid[] furniture;
     private readonly RaycastHit[] interactionHits = new RaycastHit[32];
     private readonly HashSet<Guid> walkthroughEdits = [];
+    private readonly Pose? approachEntry;
+    private readonly GameObject? approachFloor;
+    private readonly string? approachUnavailable;
+    private Pose walkEntry;
+    private bool approaching;
     private int selected;
     private bool suspended;
     private bool paused;
@@ -38,7 +43,7 @@ internal sealed class NativeWorkspace : IDisposable
     private bool disposed;
 
     internal NativeWorkspace(GameManager game, StationDraft draft, IReadOnlyList<StockAsset> catalog, string path,
-        Action<string> log)
+        Guid? airlock, Action<string> log)
     {
         this.game = game;
         this.draft = draft;
@@ -51,7 +56,23 @@ internal sealed class NativeWorkspace : IDisposable
             cameraWasEnabled = campaignCamera.enabled;
             root.SetActive(false);
             root.transform.position = game.WorldAnchor.position + new Vector3(0f, 4096f, 0f);
-            projection = new NativeStationProjection(game.gameObject.scene, root.transform, draft, catalog, log);
+            projection = new NativeStationProjection(game.gameObject.scene, root.transform, draft, catalog, airlock, log);
+            if (airlock is { } collar)
+            {
+                try
+                {
+                    var (dock, _) = CampaignDocking.FindAirlock(draft, collar);
+                    if (!projection.HasCollarGate)
+                        throw new InvalidDataException("The selected collar's stock hatch is unavailable.");
+                    approachEntry = CampaignDocking.ApproachEntry(dock.Pose);
+                    approachFloor = CreateApproachFloor(dock.Pose);
+                }
+                catch (InvalidDataException error)
+                {
+                    approachUnavailable = error.Message;
+                    log(error.Message);
+                }
+            }
             furniture = draft.Modules.Values.Where(module =>
                 StockCatalog.Find(catalog, module.AssetId)?.Category is StockCategory.Furniture or StockCategory.Storage)
                 .Select(module => module.Id).ToArray();
@@ -92,7 +113,12 @@ internal sealed class NativeWorkspace : IDisposable
         if (keys[Key.F2].wasPressedThisFrame)
         {
             if (walking) ShowOverview();
-            else BeginWalk();
+            else BeginWalk(draft.EntryPoint, latched: false);
+        }
+        if (!walking && keys[Key.F3].wasPressedThisFrame)
+        {
+            if (approachEntry is { } entry) BeginWalk(entry, latched: true);
+            else UpdateStatus(approachUnavailable ?? "Import a campaign placement with a selected collar to test its approach");
         }
         if (walking)
         {
@@ -154,10 +180,24 @@ internal sealed class NativeWorkspace : IDisposable
         return text;
     }
 
+    private GameObject CreateApproachFloor(Pose collar)
+    {
+        GameObject floor = Child("Dock approach floor");
+        floor.SetActive(false);
+        floor.transform.SetLocalPositionAndRotation(collar.position, collar.rotation);
+        var collider = floor.AddComponent<BoxCollider>();
+        const float inside = -StockCatalog.DockInsideOffset - 0.1f;
+        const float outside = StockCatalog.DockOutsideOffset + StockCatalog.HorizontalStep * 1.5f;
+        collider.center = new Vector3(0f, -0.05f, (outside + inside) * 0.5f);
+        collider.size = new Vector3(StockCatalog.HorizontalStep, 0.1f, outside - inside);
+        return floor;
+    }
+
     private void ShowOverview()
     {
         walking = false;
         walker.enabled = false;
+        if (approachFloor != null) approachFloor.SetActive(false);
         ResetWalkthroughEdits();
         projection.OpenGates();
         Vector3 center = furniture.Length == 0 ? draft.EntryPoint.position : draft.Modules[furniture[selected]].Pose.position;
@@ -166,20 +206,23 @@ internal sealed class NativeWorkspace : IDisposable
         UpdateStatus("Prefab workspace");
     }
 
-    private void BeginWalk()
+    private void BeginWalk(Pose entry, bool latched)
     {
         ResetWalkthroughEdits();
-        Pose entry = draft.EntryPoint;
+        walkEntry = entry;
+        approaching = latched;
+        if (approachFloor != null) approachFloor.SetActive(latched);
+        walker.enabled = false;
         walker.transform.localPosition = entry.position + Vector3.up * (WalkerHalfHeight + 0.08f);
         walker.enabled = true;
         Physics.SyncTransforms();
-        projection.UpdateGates(walker.transform.position);
+        projection.UpdateGates(walker.transform.position, approaching);
         walking = true;
         fallSpeed = 0f;
         Vector3 forward = entry.rotation * Vector3.forward;
         yaw = Mathf.Atan2(forward.x, forward.z) * (180f / (float)Math.PI);
         pitch = 0f;
-        UpdateStatus("Walkthrough");
+        UpdateStatus(latched ? "Dock approach" : "Walkthrough");
     }
 
     private void Walk(InputKeyboard keys)
@@ -199,8 +242,8 @@ internal sealed class NativeWorkspace : IDisposable
         float floor = FloorUnder(feet);
         step.y = Mathf.Max(-fallSpeed * dt, floor - feet.y);
         walker.Move(step);
-        projection.UpdateGates(walker.transform.position);
-        if (walker.transform.localPosition.y < draft.EntryPoint.position.y - 12f) BeginWalk();
+        projection.UpdateGates(walker.transform.position, approaching);
+        if (walker.transform.localPosition.y < walkEntry.position.y - 12f) BeginWalk(walkEntry, approaching);
         float eyeOffset = walker.height * walker.transform.localScale.y * 0.4f;
         camera.transform.SetLocalPositionAndRotation(walker.transform.localPosition + Vector3.up * eyeOffset,
             Quaternion.Euler(pitch, yaw, 0f));
@@ -265,6 +308,7 @@ internal sealed class NativeWorkspace : IDisposable
     {
         string controls = walking ? "WASD move · Mouse look · E rotate furniture · F2 workspace · F1 return to campaign"
             : "Tab select furniture · Arrows move · R rotate · Ctrl+S save prefab · F2 walkthrough · F1 return to campaign";
+        if (!walking && approachEntry.HasValue) controls += " · F3 dock approach";
         string module = !walking && furniture.Length > 0 ? System.Environment.NewLine + draft.Modules[furniture[selected]].AssetId : "";
         status.text = $"{draft.Name} · {title}{module}{System.Environment.NewLine}{controls}";
     }

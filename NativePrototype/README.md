@@ -29,9 +29,16 @@ F1 or Escape restores the campaign view and controls.
 
 Use `mapbuilder_open_saved <save> <station>` to open a design from a
 matched pair of `<save>.json` and `<save>.mapbuilder` files in the game's
-`SaveFiles` directory. The workspace imports furniture poses whose saved
-room belongs to that station. Ctrl+S exports a separate prefab with
-` (imported)` appended to the station name. The campaign files stay intact.
+`SaveFiles` directory. Older saves with inline `MapBuilderStations`
+also import when there is no sidecar. The workspace imports furniture poses
+whose saved room belongs to that station. Ctrl+S exports a separate prefab
+with ` (imported)` appended to the station name. The campaign files stay intact.
+
+In an imported placement with a valid saved collar, press **F3** to start
+on the ship side of that collar. Walk across the temporary approach floor
+and through its open hatch. **F2** returns to the workspace. The selected
+collar comes from the placement, so this control is available when opening
+the placement itself.
 
 The walkthrough uses stock mesh copies and approximate collision.
 The full editor, stock device interactions, campaign station

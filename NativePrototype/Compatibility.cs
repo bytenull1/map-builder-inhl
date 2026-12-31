@@ -9,6 +9,7 @@ namespace MapBuilder
     internal readonly record struct StationPose(Vector3 position, Quaternion rotation)
     {
         internal static StationPose identity => new(Vector3.zero, Quaternion.identity);
+        internal Vector3 forward => rotation * Vector3.forward;
         internal Vector3 up => rotation * Vector3.up;
     }
 }

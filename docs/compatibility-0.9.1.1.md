@@ -60,21 +60,16 @@ See [Playtest](playtest.md) for the full campaign isolation requirements.
 
 ## Campaign saves
 
-Legacy campaign loading reads the `.mapbuilder` sidecar when
-`SceneLoader.LoadGame` reads the base save. `GameManager.Awake` uses those
-records to spawn loose items. The legacy hooks defer their station-room
-bindings until the station and its saved IDs register at scene load.
-`GameManager.Start` initializes the ship and player with those IDs.
-The built-in loader's `OnGameLoaded` runs after all of these steps.
+Campaign integration needs these lifecycle points.
 
-Legacy save serialization partitions the authored records into the sidecar
-and writes vanilla fallback records in the base save. The stock loader
-offers `OnSave` and `ModContext.SetSaveData` for mod-owned data. Stock
-`SaveParser.WriteSaveFile` subsequently serializes the game's `SaveData`
-directly. Its save events cannot substitute a fallback snapshot or veto
-a save. Full native placement needs lifecycle hooks for the pre-spawn
-restore, station and room registration, save partitioning, and
-transition cleanup before it can safely use existing campaign saves.
+| Lifecycle point | Legacy integration and stock boundary |
+| --- | --- |
+| Load the selected save, before scene activation | Legacy intercepts `SaveParser.ReadSaveFile` only during `SceneLoader.LoadGame`. This merges the sidecar before `GameManager.Awake` spawns saved furniture and loose items and keeps menu previews read-only. The stock mod API provides no callback here. |
+| Register the station and finish item parenting | Legacy defers `Grabbable.ApplyData` room binding during spawn. At Unity's `sceneLoaded` it builds stations, registers station, atmosphere, and room IDs, and rebinds items. This precedes `Autopilot.Start` resolving `DockedStation` by name and `GameManager.Start` initializing the player. The stock loader dispatches `OnGameLoaded` after `CheckLoadedScene` signals readiness at the end of the frame. |
+| Partition the snapshot and commit the sidecar | Legacy intercepts serialization inside `SaveParser.WriteSaveFile` and writes the sidecar from a postfix. The stock writer catches its own write errors, so returning from that method does not guarantee the base write succeeded. Stock `OnSave` and `ModContext.SetSaveData` store mod-owned data. `WriteSaveFile` still serializes the live `SaveData` directly. Its events provide no veto, replacement snapshot, or failure callback for restoring a temporarily edited snapshot. |
+| Clean up on transition and save deletion | Stock `OnGameUnloaded` is dispatched from `GameManager.OnDestroy` and can release preview objects. Legacy closes Playtest before a transition and hooks `SaveParser.DeleteSaveFile` and `ClearSaveFiles` to delete sidecars. The stock mod API provides no pre-transition or save-deletion callbacks. |
+
+Campaign persistence requires all of the restore and write hooks above.
 The station JSON and sidecar formats are described in
 [Station prefabs](station-prefabs.md) and [Campaign stations](campaign-stations.md).
 The [native prototype](../NativePrototype/README.md) can import a sidecar

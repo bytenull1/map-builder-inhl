@@ -10,10 +10,11 @@ internal sealed class NativeStationProjection
     private readonly Dictionary<Guid, Transform> modules = [];
     private readonly Dictionary<Collider, (Guid Id, string Title)> furniture = [];
     private readonly List<NativePreviewGate> gates = [];
+    private NativePreviewGate? collarGate;
     internal int Renderers { get; private set; }
 
     internal NativeStationProjection(Scene scene, Transform root, StationDraft draft, IReadOnlyList<StockAsset> catalog,
-        Action<string> log)
+        Guid? airlock, Action<string> log)
     {
         var sources = new Dictionary<string, (StockAsset? Asset, Transform? Source)>(StringComparer.Ordinal);
         var missing = new HashSet<string>(StringComparer.Ordinal);
@@ -43,7 +44,8 @@ internal sealed class NativeStationProjection
                 Mathf.Abs(scale.y), Mathf.Abs(scale.z));
             Material? finish = found.Material != null ? Resources.Load<Material>(found.Material) : null;
             int before = Renderers;
-            bool isGate = module.AssetId is StockCatalog.DoorId or StockCatalog.BoardingHatchId;
+            bool selectedCollar = module.Id == airlock && module.AssetId == StockCatalog.DockId;
+            bool isGate = selectedCollar || module.AssetId is StockCatalog.DoorId or StockCatalog.BoardingHatchId;
             Dictionary<Transform, Transform>? copies = isGate ? [] : null;
             CopyMeshes(entry.Source, geometry, finish, found, copies, rootNode: true);
             if (Renderers == before) missing.Add(module.AssetId);
@@ -51,7 +53,10 @@ internal sealed class NativeStationProjection
             {
                 Gate? stock = FindGate(entry.Source);
                 if (stock != null && copies != null && NativePreviewGate.Copy(stock, copies) is { } gate)
+                {
                     gates.Add(gate);
+                    if (selectedCollar) collarGate = gate;
+                }
                 else
                     missing.Add(found.Id + " (moving leaves)");
             }
@@ -99,10 +104,13 @@ internal sealed class NativeStationProjection
         return detector == null ? null : detector.Door;
     }
 
-    internal void UpdateGates(Vector3 walker)
+    internal bool HasCollarGate => collarGate != null;
+
+    internal void UpdateGates(Vector3 walker, bool latched)
     {
         bool moved = false;
-        foreach (NativePreviewGate gate in gates) moved |= gate.Update(walker);
+        foreach (NativePreviewGate gate in gates)
+            moved |= latched && gate == collarGate ? gate.SetOpen(true) : gate.Update(walker);
         if (moved) Physics.SyncTransforms();
     }
 

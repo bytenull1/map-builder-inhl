@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../MapBuilder/Prefabs/StationDraft.cs;../MapBuilder/Prefabs/StationFile.cs;../MapBuilder/Prefabs/StationWiring.cs;../MapBuilder/Game/Stock/StockCatalog.cs" />
+    <Compile Include="../MapBuilder/Data/PackIdentity.cs;../MapBuilder/Game/Campaign/CampaignPlacementCodec.cs;../MapBuilder/Game/Campaign/CampaignDocking.cs" />
     <Reference Include="$(GameManagedDir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(GameManagedDir)/Newtonsoft.Json.dll" Private="false" />
     <Reference Include="$(GameManagedDir)/UnityEngine.CoreModule.dll" Private="false" />

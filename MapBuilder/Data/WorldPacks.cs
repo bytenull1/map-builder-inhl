@@ -9,25 +9,6 @@ using UnityEngine;
 
 namespace MapBuilder;
 
-internal readonly record struct PackIdentity(string PackId, string StationKey)
-{
-    internal static IEqualityComparer<PackIdentity> IgnoreCaseComparer { get; } = new OrdinalIgnoreCaseEqualityComparer();
-
-    public override string ToString() => $"{PackId}/{StationKey}";
-
-    private sealed class OrdinalIgnoreCaseEqualityComparer : IEqualityComparer<PackIdentity>
-    {
-        public bool Equals(PackIdentity x, PackIdentity y) =>
-            string.Equals(x.PackId, y.PackId, StringComparison.OrdinalIgnoreCase) &&
-            string.Equals(x.StationKey, y.StationKey, StringComparison.OrdinalIgnoreCase);
-
-        public int GetHashCode(PackIdentity obj) =>
-            HashCode.Combine(
-                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.PackId),
-                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.StationKey));
-    }
-}
-
 internal sealed record WorldPackStation(PackIdentity Identity, string Name, Guid? Airlock, Vector3? Position,
     float Yaw, float Radius, int Seed, Func<StationDraft> ReadPrefab);
 
