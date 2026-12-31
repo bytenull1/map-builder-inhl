@@ -66,11 +66,33 @@ Campaign integration needs these lifecycle points.
 | --- | --- |
 | Load the selected save, before scene activation | Legacy intercepts `SaveParser.ReadSaveFile` only during `SceneLoader.LoadGame`. This merges the sidecar before `GameManager.Awake` spawns saved furniture and loose items and keeps menu previews read-only. Stock needs a callback after the player confirms the load and before the scene activates, with access to the selected `SaveData`. |
 | Register the station and finish item parenting | Unity's `sceneLoaded` runs after saved objects spawn in Awake and before Start. Legacy defers `Grabbable.ApplyData` room binding, builds and registers station, atmosphere, and room IDs at `sceneLoaded`, and rebinds items before autopilot and player initialization. Stock `OnGameLoaded` arrives after initialization. |
-| Configure docking and show the station on the map | A fresh `Docker` needs its serialized docking point, gate, entry room, and refillers wired. Stock exposes getters for the docking point and gate. There is no public API to wire these references. `PilotDisplay.Scan` creates map icons only when its icon list is empty. Stations placed later need a way to add an icon or refresh the list. |
+| Configure docking and show the station on the map | Stock Windows can wire a fresh `Docker` through its serialized fields before activation. The station can expose stable station, atmosphere, and room IDs to `GameManager.FindObjectByID` at `sceneLoaded`. `PilotDisplay.Scan` creates icons only when its list is empty. A late station can initialize one stock icon with itself as the owner and insert it into the existing list before a scan. These paths use private fields. A game API could provide typed setup, registration and icon removal. |
 | Partition the snapshot and commit the sidecar | Legacy replaces the serialization and write calls inside `SaveParser.WriteSaveFile` and commits the paired sidecar after the base write returns. Stock catches write exceptions. Its public `OnFileSaved` event runs after the base write and preview sync. Its absence also covers preview-sync failures after a successful write. Stock `OnSave` and `ModContext.SetSaveData` store mod-owned data. The writer serializes the live `SaveData` and exposes no replacement snapshot, veto, or failure callback for reverting temporary mutations. |
 | Clean up on transition and save deletion | Stock `OnGameUnloaded` is dispatched from `GameManager.OnDestroy` and can release preview objects. Legacy closes Playtest before a transition and hooks `SaveParser.DeleteSaveFile` and `ClearSaveFiles` to delete sidecars. The stock mod API provides no pre-transition or save-deletion callbacks. |
 
 Campaign persistence requires all of the restore and write hooks above.
+
+## Game API needed for native campaign persistence
+
+- Dispatch a confirmed-load callback with the canonical save path and selected
+  `SaveData` before starting scene activation. The callback must be able to
+  merge stored objects into the instance that `GameManager.Awake` reads.
+  Menu previews and canceled confirmations must skip it.
+- Expose a pre-Start registration phase, after Awake spawns saved objects.
+  Allow station registrations and room/item binding to complete before
+  autopilot and the player resolve their saved IDs. A mod can use Unity's
+  `sceneLoaded` for that phase if the game supports deferred room binding
+  for saved items that resolve their parent during Awake.
+- Give saving mods the destination and a replaceable snapshot for serialization,
+  including world objects, player, ship and mod data. Keep gameplay's live
+  snapshot separate. Report the result of the actual base write with the
+  destination, write identity and fingerprint of the committed bytes.
+  Report preview synchronization separately so preview failure cannot hide
+  a successful base write. Sidecar replacement or removal depends on a
+  matching successful write.
+- Dispatch a pre-transition event for workspace teardown and a successful
+  deletion event with the canonical paths removed, including bulk deletion.
+
 The station JSON and sidecar formats are described in
 [Station prefabs](station-prefabs.md) and [Campaign stations](campaign-stations.md).
 The [native prototype](../NativePrototype/README.md) can import a sidecar
